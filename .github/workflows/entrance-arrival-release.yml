@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   mobile-entrance:
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/live-entrance-arrival-20261128'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/live-entrance-arrival-20261128' || github.head_ref == 'fix/entrance-boot-recovery-20261129' || github.head_ref == 'release/valley-ritual-entrance-current-20261129'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
