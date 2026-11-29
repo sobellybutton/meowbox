@@ -5436,6 +5436,12 @@ function pawHomeFloorGoal(p,bounds=pawHomeBounds,epsilon={x:0,y:0}){
 }
 // Preserve the exact finger location instead of browser-adjusted synthetic
 // clicks, which can otherwise snap a nearby floor tap to a piece of furniture.
+// Keep the original actor proportions on wider illustrated rooms. Height
+// is measured in the room's own plane, not in viewport pixels.
+function pawHomeRoomActorHeight(y,plate=-1){
+ const h=Math.max(23,Math.min(29,23+(Number.isFinite(y)?y-68:0)*6/26));
+ return h*(plate===0?.86:plate===1||plate===2?1.06:1)
+}
 function pawHomeTouchTap(start,end,elapsed){
  return !!start&&!!end&&start.id===end.id&&[start.x,start.y,end.x,end.y,elapsed].every(Number.isFinite)&&elapsed>=0&&elapsed<=650&&Math.hypot(start.x-end.x,start.y-end.y)<=8
 }
@@ -5600,7 +5606,7 @@ function pawHomeItemBlock(stage,im){
 function pawHomeStageBlocks(stage){
  return [...stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')].map(im=>pawHomeItemBlock(stage,im)).filter(Boolean)
 }
-function pawHomeActorHeight(y,stage){const h=Math.max(23,Math.min(29,23+(Number.isFinite(y)?y-68:0)*6/26));return stage?.dataset.pawHomeIllustrated==='true'?h*.86:h}
+function pawHomeActorHeight(y,stage){return pawHomeRoomActorHeight(y,stage?.dataset.pawHomeIllustrated==='true'?Number(stage.dataset.pawHomePlate)||0:-1)}
 function pawHomeActorPosition(player,stage,point){
  player.style.setProperty('--paw-home-height',pawHomeActorHeight(point.y,stage)+'%');
  let shadow=stage.querySelector('.pawHomeContactShadow');
@@ -16566,7 +16572,7 @@ const pawHomeShellFailed=new Set();
 function pawHomeRefreshShell(stage,theme){
  const zone=komorebiZone,plate=pawHomePlates[zone],eligible=!!plate&&!pawHomeShellFailed.has(zone)&&pawHomeShellEligible(theme.id,komorebiZone,komorebiFinishes(),mbHomeObjects(komorebiZone),hideoutPrefs.display.length);
  if(eligible&&stage.dataset.pawHomeIllustrated!=='true'){
-  stage.dataset.pawHomeIllustrated='true';stage.dataset.pawHomePlate=String(zone);stage.style.setProperty('--paw-home-aspect',plate.width+' / '+plate.height);stage.style.setProperty('--paw-home-furniture-scale',zone===0?'.72':'.60');stage.innerHTML='';
+  stage.dataset.pawHomeIllustrated='true';stage.dataset.pawHomePlate=String(zone);stage.style.setProperty('--paw-home-aspect',plate.width+' / '+plate.height);stage.style.setProperty('--paw-home-furniture-scale',zone===0?'.72':'.68');stage.innerHTML='';
   const shell=element('img','',stage,'pawHomeShell');shell.alt='';shell.setAttribute('aria-hidden','true');shell.draggable=false;
   shell.onerror=()=>{pawHomeShellFailed.add(zone);if(stage.isConnected)hideoutPage()};shell.src='assets/visual/staging/2026-11-27-b/room/shells/'+plate.asset+'.webp'
  }else if(!eligible&&stage.dataset.pawHomeIllustrated==='true'){
@@ -16660,3 +16666,13 @@ const pawRoomCompositionCSS=document.createElement('style');pawRoomCompositionCS
 // Standing character art is not a control: its transparent sprite area must
 // not consume a tap intended for the floor. Seated travellers retain stand.
 const pawHomeFloorTargetStyle=document.createElement('style');pawHomeFloorTargetStyle.textContent='#game #content .hideoutScene[data-paw-walkable=true] .hideoutPlayer:not([data-paw-home-seat]){pointer-events:none!important}#game #content .hideoutScene[data-paw-walkable=true] .hideoutPlayer[data-paw-home-seat]{pointer-events:auto!important}';document.head.append(pawHomeFloorTargetStyle);
+
+// Give the wider room painting a little more of the portrait leaf without
+// stretching its geometry. All walking and furniture coordinates still use
+// the same measured stage. Taller phones get breathing room above and below.
+const pawHomeExpansionComposition=document.createElement('style');pawHomeExpansionComposition.textContent=`
+#game #content.hideoutRoomView .hideoutScene:is([data-paw-home-plate="1"],[data-paw-home-plate="2"]) .hideoutPlayer:not([data-paw-home-seat]){max-height:32%!important}
+@media (max-width:600px) and (orientation:portrait){
+ #game #content.hideoutRoomView .hideoutScene:is([data-paw-home-plate="1"],[data-paw-home-plate="2"]){width:calc(100% + 12px)!important;max-width:calc(100% + 12px)!important;margin:clamp(12px,4vh,32px) -6px clamp(10px,3vh,24px)!important}
+}
+`;document.head.append(pawHomeExpansionComposition);

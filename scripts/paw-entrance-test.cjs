@@ -293,6 +293,15 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
           await (width<900?stage.tap({position:{x:target.x,y:target.y}}):stage.click({position:{x:target.x,y:target.y}}));
           await page.waitForFunction(goal=>{const p=pawHomePositions.get(String(komorebiZone));return !pawHomeWalk&&p&&Math.hypot(p.x-goal.x,p.y-goal.y)<2},target.logical,{timeout:12000});
           assert(await stage.evaluate(s=>getComputedStyle(s.querySelector('.hideoutPlayer')).pointerEvents==='none'),'Standing sprite cannot intercept a floor tap');
+          if(process.env.PAW_HOME_EXPANDED_COMPOSITION==='1'){
+           const layout=await stage.evaluate(s=>{
+            const r=s.getBoundingClientRect(),a=s.querySelector('.hideoutPlayer'),ar=a.getBoundingClientRect(),q=document.querySelector('#content').getBoundingClientRect();
+            return {actorRatio:ar.height/r.height,roomWidth:r.width,contentWidth:q.width,left:r.left,right:r.right,viewport:innerWidth,ratio:r.width/r.height,expected:pawHomePlates[komorebiZone].width/pawHomePlates[komorebiZone].height}
+           });
+           assert(layout.actorRatio>=.24&&layout.actorRatio<=.32,'Expanded standing traveller occupies appropriate room height: '+JSON.stringify(layout));
+           assert(Math.abs(layout.ratio-layout.expected)<.025,'Expansion artwork is not stretched: '+JSON.stringify(layout));
+           assert(layout.left>=0&&layout.right<=layout.viewport+1,'Room painting stays within viewport');
+          }
           await shot('room-expanded-'+zone);
          }
         }catch(error){
