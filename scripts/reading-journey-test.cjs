@@ -32,13 +32,50 @@ async function run(page,name,touch){
   }
   await dialogueButton('Make a keepsake').waitFor();
  }
+ async function tableReady(){
+  await page.evaluate(async()=>{
+   const api=await pawLoadReadingModule(),im=pawReadingImage(api,'tarot',true);
+   if(!await pawReadyPicture(im,4500)||!await pawPrepareTarotArt())throw Error('Painted reading assets unavailable');
+  });
+ }
+ async function flipSpread(count){
+  for(let i=0;i<count;i++){
+   const q=await page.waitForFunction(i=>{
+    const h=hit.find(v=>v.id==='paw-table-reveal-'+i);
+    if(!h||state.readStage!=='cards'||state.readFlip[i]>=0||t-pawTarotRevealLastDraw>.3)return false;
+    const p={x:h.x+h.w/2,y:h.y+h.h/2};
+    return at(p)===h?p:false;
+   },i);
+   const {x,y}=await q.jsonValue();await world(x,y);
+   await page.waitForFunction(i=>state.readFlip[i]>=0,i,{timeout:5000});
+  }
+  await page.waitForFunction(()=>state.readSaved&&state.readFlip.every(v=>t-v>=.72));
+ }
+ async function readFromTable(count){
+  const q=await page.waitForFunction(()=>{
+   const h=hit.find(v=>v.id==='paw-table-reveal-0');
+   return h&&state.readStage==='cards'&&{x:h.x+h.w/2,y:h.y+h.h/2};
+  });
+  const {x,y}=await q.jsonValue();await world(x,y);
+  for(let i=0;i<count;i++){
+   await dialogueButton('Back to the table').waitFor();
+   const card=await page.evaluate(i=>tarotDeck[state.readCards[i].i][0],i);
+   assert((await page.locator('#line').innerText()).includes(card),'Physical card identity missing');
+   const more=dialogueButton('Tell me more');
+   for(let j=0;j<24&&await more.isVisible();j++)await click(more);
+   await click(dialogueButton(i===count-1?'Reflect on the whole reading':'Next card'));
+  }
+  await liveSpread(count);
+ }
  const showGame=()=>page.evaluate(()=>{
+  closeTalk();
   proposal.hidden=true;$('arrival').hidden=true;$('page').style.display='none';
   avatar=0;zh=false;document.documentElement.lang='en';
  });
  await goto();
  await page.waitForFunction(()=>typeof openTarotReading==='function'&&typeof yueReadingHub==='function');
  await showGame();
+ await tableReady();
  // Isolate the table with a deterministic spread; the actual flip and reading controls are used.
  await page.evaluate(()=>{
   scene='fortune';room='tarot';activity=null;start('love');
@@ -47,18 +84,10 @@ async function run(page,name,touch){
   ],readFlip:[-1,-1,-1]});
  });
  await page.waitForFunction(()=>cam.scale>0&&activity==='love');
- const slots=await page.evaluate(()=>Array.from({length:3},(_,i)=>readingActivitySlot(i,3,W<H)));
- for(const [i,{x,y}] of slots.entries()){
-  await page.waitForFunction(({x,y,i})=>{const h=at({x,y});return activity==='love'&&state.readStage==='cards'&&state.readFlip[i]<0&&h&&Math.abs(h.x+h.w/2-x)<8&&Math.abs(h.y+h.h/2-y)<8},{x,y,i});
-  await world(x,y);
-  await page.waitForFunction(i=>state.readFlip[i]>=0,i,{timeout:5000});
- }
- await page.waitForFunction(()=>state.readSaved);
+ await flipSpread(3);
  await page.waitForFunction(()=>readingArtwork().naturalWidth===1024&&readingArtwork().naturalHeight===2180);
  await shot('local-tarot-faces');
- await page.waitForFunction(()=>state.readFlip.every(v=>t-v>=.72));
- await world(298,touch?755:650);
- await liveSpread(3);
+ await readFromTable(3);
  await shot('work-reading');
  await click(dialogueButton('Make a keepsake'));
  await page.locator('.meowShareStatus').getByText('Ready to share or save.').waitFor();
@@ -85,22 +114,14 @@ async function run(page,name,touch){
  await page.locator('.readingAside').filter({hasText:/拒绝会议邀请/}).waitFor({timeout:5000});
 
  // Open the extended spread at the table and flip each card with actual input.
- await showGame();
+ await showGame();await tableReady();
  await page.evaluate(()=>{
   room='tarot';start('love');
   Object.assign(state,{readSpreadSize:5,readTopic:1,tarotTone:'playful',readStage:'cards',
    readCards:[0,1,2,4,5].map(i=>({i,rev:i===2})),readFlip:Array(5).fill(-1)});
  });
- const extendedSlots=await page.evaluate(()=>fiveReadingLayout(W<H));
- for(const [i,{x,y}] of extendedSlots.entries()){
-  await page.waitForFunction(({x,y,i})=>{const h=at({x,y});return activity==='love'&&state.readSpreadSize===5&&state.readStage==='cards'&&state.readFlip[i]<0&&h&&Math.abs(h.x+h.w/2-x)<8&&Math.abs(h.y+h.h/2-y)<8},{x,y,i});
-  await world(x,y);
-  await page.waitForFunction(i=>state.readFlip[i]>=0,i,{timeout:5000});
- }
- await page.waitForFunction(()=>state.readSaved);
- await page.waitForFunction(()=>state.readFlip.every(v=>t-v>=.72));
- await world(400,touch?700:625);
- await liveSpread(5);
+ await flipSpread(5);
+ await readFromTable(5);
  await shot('five-reading');
  await click(dialogueButton('Make a keepsake'));
  await click(page.getByRole('button',{name:/WeChat/}));

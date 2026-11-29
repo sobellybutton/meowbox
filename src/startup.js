@@ -10566,7 +10566,7 @@ document.addEventListener('keydown',event=>{
   let index=pawTarotKeyboard.get(q);
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)){
    event.preventDefault();
-   index=index===undefined?pawTarotKeyFirst(chosen):pawTarotKeyMove(index,key,W<H,chosen);
+   index=index===undefined?pawTarotKeyFirst(chosen):pawTarotKeyMove(index,key,t-pawTarotTableLastDraw<.3||W<H,chosen);
    if(index!==null)pawTarotKeyboard.set(q,index);
   }else if(key==='Enter'||key===' '){
    event.preventDefault();
@@ -10581,6 +10581,7 @@ document.addEventListener('keydown',event=>{
   const move=pawTarotNumberAction(q,key,t);if(!move)return;
   event.preventDefault();
   if(move.action==='reveal')readingReveal(move.i);
+  else if(t-pawTarotRevealLastDraw<.3) pawTarotCardConversation(move.i);
   else if(move.action==='five-detail')fiveReadingDetail(q.readCards[move.i],move.i);
   else readingShow(move.i)
  }else if(stage==='focus'&&key==='Escape'){
@@ -16441,6 +16442,10 @@ drawActivity=function(...args){
   const size=Math.min(17/Math.max(.08,cam.scale),plate.w*.045);
   activityFitText(settled?tr('Choose '+count+' · '+chosen.length+'/'+count,'选 '+count+' 张 · '+chosen.length+'/'+count):tr('Laying out the cards…','正在铺牌……'),centerX,plate.y+plate.h*.395,size,plate.w*.48,'#fff0d2');
   if(settled&&!chosen.length)label(tr('Shuffle again','重新洗牌'),centerX,plate.y+plate.h*.60,()=>{if(!pawTarotFrameMatches(state,frame,W<H)||pawArcadeInputBlocked())return;pawOpenCardChoice(true);physicalFx('paper',.6)});
+  const selectedIndex=pawTarotKeyboard.get(state),focus=slots[selectedIndex];
+  if(settled&&focus&&!chosen.includes(selectedIndex)){
+   ctx.save();try{ctx.strokeStyle='#fff3bf';ctx.lineWidth=2/Math.max(.08,cam.scale);ctx.strokeRect(focus.x-focus.w/2-3,focus.y-focus.h/2-3,focus.w+6,focus.h+6)}finally{ctx.restore()}
+  }
   pawTarotTableLastDraw=t;
  }finally{ctx.restore()}
  if(settled&&!pawArcadeInputBlocked()&&pawTarotFinishSelection(state,count,t,reduced))hint("Let's turn them over, one at a time.","我们一张一张翻开吧。");
