@@ -1,10 +1,10 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require('playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webkit}=require('playwright');
 const size=process.env.PAW_VIEWPORT||'390x844',language=process.env.PAW_LANGUAGE||'EN',cn=language!=='EN';
-const [width,height]=size.split('x').map(Number);
+const [width,height]=size.split('x').map(Number),spread=Number(process.env.PAW_SPREAD||1);assert([1,3,5].includes(spread));
 fs.mkdirSync('test-results/tarot-chair',{recursive:true});
 (async()=>{
- const browser=await chromium.launch(),page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,deviceScaleFactor:1});
+ const browser=await (process.env.PAW_BROWSER==='webkit'?webkit:chromium).launch(),page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,deviceScaleFactor:1});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const tap=loc=>loc.tap({timeout:15000}),wait=(fn,arg=null,timeout=30000)=>page.waitForFunction(fn,arg,{timeout}),shot=name=>page.screenshot({path:'test-results/tarot-chair/'+size+'-'+name+'.png'});
  try{
@@ -22,22 +22,37 @@ fs.mkdirSync('test-results/tarot-chair',{recursive:true});
  await wait(()=>t-pawTarotHostLastDraw<.3);await shot('seated');assert(await page.evaluate(()=>pawRoomImageReady(pawTarotChairImage(avatar??0))));
  // The fortune teller greets the seated traveller automatically. No hidden guide.
  await wait(()=>room==='tarot'&&!activity&&talkOpen);
- const choice=page.locator('#choices').getByRole('button',{name:cn?'今日指引 · 一张牌':'Daily guidance · 1 card',exact:true});
+ const names={1:['1 card · Guidance','一张牌 · 指引'],3:['3 cards · Clarity','三张牌 · 解惑'],5:['5 cards · Reflection','五张牌 · 深思']};
+ const choice=page.locator('#choices').getByRole('button',{name:names[spread][cn?1:0],exact:true});
  await choice.waitFor({state:'visible',timeout:10000});await shot('consultation');
- await tap(choice);await wait(()=>room==='tarot'&&activity==='tarot');
+ await tap(choice);
+ if(spread>1){await wait(()=>room==='tarot'&&!activity&&talkOpen);assert.equal(await page.locator('#choices button').count(),4);await tap(page.locator('#choices button').nth(1))}
+ await wait(n=>room==='tarot'&&activity===(n===1?'tarot':'love')&&state.readStage==='choose',spread);
+ assert(await page.evaluate(n=>n===1||state.readSpreadSize===n,spread));
  await wait(()=>c.dataset.pawTarotSeat==='seated'&&t-pawTarotWashLastDraw<.5&&t-pawTarotHostLastDraw<.5);await shot('reading-seat');
  await wait(()=>state.readStage==='choose'&&pawTarotFanSettled(state,t,residentReducedMotion.matches)&&t-pawTarotTableLastDraw<.3&&t-pawTarotHostLastDraw<.3);await shot('selection');
- const slot=await page.evaluate(()=>{const im=pawReadingImage(pawReadingAPI(),'tarot'),p=pawReadingCoverPlate(livingBounds(),im.naturalWidth,im.naturalHeight),q=pawTarotTableSlots(p)[5];return {x:q.x*cam.scale+cam.ox,y:q.y*cam.scale+cam.oy}});
- await page.touchscreen.tap(slot.x,slot.y);await wait(()=>state.readStage==='cards'&&state.readCards?.length===1&&t-pawTarotRevealLastDraw<.3);await shot('chosen');
- const reveal=await page.evaluate(()=>{const im=pawReadingImage(pawReadingAPI(),'tarot'),p=pawReadingCoverPlate(livingBounds(),im.naturalWidth,im.naturalHeight),q=pawTarotRevealSlots(p,1)[0];return {x:q.x*cam.scale+cam.ox,y:q.y*cam.scale+cam.oy}});
- // Exercise the actual settled face and immediate second tap in reduced motion.
+ const point=async(id)=>page.evaluate(id=>{const h=hit.find(q=>q.id===id),r=c.getBoundingClientRect();if(!h)throw Error('Missing visible target '+id);return {x:r.left+(h.x+h.w/2)*cam.scale+cam.ox,y:r.top+(h.y+h.h/2)*cam.scale+cam.oy}},id);
+ for(let i=0;i<spread;i++){
+  const id='paw-pick-card-'+i;
+  await wait(id=>hit.some(v=>v.id===id),id);
+  const q=await point(id);await page.touchscreen.tap(q.x,q.y);
+  await wait(n=>state.pawSelectedCards?.length===n,i+1)
+ }
+ await wait(n=>state.readStage==='cards'&&state.readCards?.length===n&&t-pawTarotRevealLastDraw<.3,spread);await shot('chosen');
+ assert(await page.evaluate(()=>new Set(state.readCards.map(v=>v.i)).size===state.readCards.length),'Duplicate selected cards');
  if(cn){await page.emulateMedia({reducedMotion:'reduce'});await wait(()=>residentReducedMotion.matches)}
- await page.touchscreen.tap(reveal.x,reveal.y);
- if(cn){await wait(()=>state.readFlip[0]>=0);assert(await page.evaluate(()=>t-state.readFlip[0]>=.72),'reduced-motion face must be settled');}
- else await wait(()=>state.readFlip[0]>=0&&t-state.readFlip[0]>.75);
- await shot('flipped');
- await page.touchscreen.tap(reveal.x,reveal.y);await wait(()=>state.readStage==='focus'&&talkOpen);await shot('meaning');
- await tap(page.locator('#choices').getByRole('button',{name:cn?'回到牌桌':'Back to the table',exact:true}));await wait(()=>state.readStage==='cards'&&!talkOpen);
+ await wait(()=>hit.some(v=>v.id==='paw-table-reveal-0'));
+ const reveal=await point('paw-table-reveal-0');await page.touchscreen.tap(reveal.x,reveal.y);
+ for(let i=0;i<spread;i++){
+  await wait(i=>state.readStage==='focus'&&state.readFocus===i&&talkOpen&&state.readFlip[i]>=0,i);
+  assert((await page.locator('#line').innerText()).trim().length>15,'Missing first interpretation');
+  await shot('meaning-'+i);
+  if(i+1<spread)await tap(page.locator('#choices').getByRole('button',{name:cn?'翻下一张牌':'Turn another card',exact:true}));
+ }
+ await tap(page.locator('#choices').getByRole('button',{name:cn?'聊聊整体牌意':'Bring the reading together',exact:true}));
+ await shot('whole-reading');
+ await tap(page.locator('#choices').getByRole('button',{name:cn?'看看牌阵':'Look at the spread',exact:true}));await wait(()=>state.readStage==='cards'&&!talkOpen);
+ assert(await page.evaluate(n=>state.readFlip.length===n&&state.readFlip.every(v=>v>=0),spread));
  await tap(page.locator('#back'));await wait(()=>room==='tarot'&&!activity);
  await tap(page.locator('#back'));await wait(()=>!room&&!activity&&!transitioning);
  await shot('departed');assert.deepEqual(errors,[]);console.log('PASS Tarot indoor approach, rendered seat, consultation and return');

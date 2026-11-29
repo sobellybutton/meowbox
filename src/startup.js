@@ -497,13 +497,18 @@ roomActions.quiz=curatedSingleStation(roomActions.quiz,'quiz','Discover yourself
 roomActions.story=curatedSingleStation(roomActions.story,'story','Choose a different life','选择另一种人生');
 roomActions.match=curatedSingleStation(roomActions.match,'match','Conversation cards','相处话题卡');
 if(indoorStages.tarot?.stations?.tarot)indoorStages.tarot.stations.tarot=[400,440,400,615];
+function pawTarotStartTopic(size){
+ if(room!=='tarot'||activity||![3,5].includes(size))return;
+ const visit=pawHostVisit;
+ return say(tr('Fortune Teller','占卜师'),tr('What’s been on your mind lately? You can keep the details to yourself.','最近有什么心事？细节可以留在心里。'),readingTopics.map((v,i)=>[tr(...v),()=>{if(room!=='tarot'||activity||pawHostVisit!==visit)return;closeTalk();start('love');if(activity==='love'){state.readSpreadSize=size;readingTopic(i);if(state.readStage==='deck')pawOpenCardChoice(true)}}]));
+}
 const curatedDiscoveryActionBefore=action;
 action=function(id){
  if(room==='tarot'&&id==='tarot'){
-  closeTalk();return say(tr('Fortune Teller','占卜师'),tr('Something on your mind? Take your time. The cards aren’t going anywhere.','心里有事？慢慢来，牌又不会跑。'),[
-   [tr('Daily guidance · 1 card','今日指引 · 一张牌'),()=>{closeTalk();start('tarot')}],
-   [tr('Find some clarity · 3 cards','三牌解惑 · 三张牌'),()=>{closeTalk();start('love')}],
-   [tr('Keep exploring','继续逛逛'),closeTalk]
+  closeTalk();return say(tr('Fortune Teller','占卜师'),tr('Something on your mind? Let’s see what the cards say.','心里有事？来，看看牌怎么说。'),[
+   [tr('1 card · Guidance','一张牌 · 指引'),()=>{closeTalk();start('tarot')}],
+   [tr('3 cards · Clarity','三张牌 · 解惑'),()=>pawTarotStartTopic(3)],
+   [tr('5 cards · Reflection','五张牌 · 深思'),()=>pawTarotStartTopic(5)]
   ])
  }
  if(room==='quiz'&&id==='quiz'){
@@ -885,13 +890,8 @@ function tarotToneChoice(next){
 }
 const tarotMoodTopicBefore=readingTopic;
 readingTopic=function(i){
- if(state.readStage!=='topic'||!Number.isInteger(i)||i<0||i>3)return tarotMoodTopicBefore(i);
- const active=state,finish=(gentle)=>{if(state!==active)return;closeTalk();if(gentle){state.tarotTone='gentle';tarotMoodTopicBefore(i)}else tarotToneChoice(()=>{if(state===active)tarotMoodTopicBefore(i)})};
- return say(tr('Fortune Teller','占卜师'),tr('What brought you here? You can keep the details to yourself.','今天为什么来？细节可以留在心里。'),[
- ...tarotMoodChoices[i].map((v,j)=>[tr(...v),()=>finish(j===2)]),
- [tr('My own question, quietly','心里有自己的问题'),()=>finish(true)],
- [tr('Back to the topics','返回主题'),closeTalk]
- ])
+ if(activity!=='love'||state.readStage!=='topic'||!Number.isInteger(i)||i<0||i>=readingTopics.length)return;
+ closeTalk();state.tarotTone='gentle';return tarotMoodTopicBefore(i)
 };
 /* PAW_TAROT_SNAPSHOT_BEGIN */
 function tarotShareSnapshot(source,deckLength=tarotDeck.length){
@@ -14259,21 +14259,27 @@ function pawCloseYueDesk(){
  pane.style.display='none';delete pane.dataset.pawYueDesk;delete pane.dataset.pawYueExpanded;
  $('content').replaceChildren();return true
 }
+function pawYueChooseSubject(){
+ if(room!=='destiny')return;
+ const visit=pawHostVisit;
+ function choose(subject){if(room!=='destiny'||pawHostVisit!==visit)return;if(subject==='other')yueClearProfile('other');yueSubject=subject;if(visit)visit.subjectChosen=true;yueReadingHub()}
+ say(tr('Master Yue','月师傅'),tr('Whose fortune are we looking into today?','今天想替谁看看？'),[[tr('Mine','我自己'),()=>choose('self')],[tr('Someone else’s','其他人'),()=>choose('other')]])
+}
 function pawYueDeskChoose(kind){
  if(room!=='destiny')return;
- function open(subject){if(room!=='destiny')return;yueSubject=subject;closeTalk();if(kind==='chart')destinyPage();else if(kind==='year')yueZodiacAlmanac();else starSignPage()}
- say(tr('Master Yue','月师傅'),tr('Is this reading for you, or someone else?','这次是想看看自己，还是替别人看看？'),[[tr('For me','看自己'),()=>open('self')],[tr('For someone else','帮别人看看'),()=>open('other')],[tr('Back','返回'),()=>yueReadingHub()]])
+ closeTalk();if(kind==='chart')destinyPage();else if(kind==='year')yueZodiacAlmanac();else starSignPage()
 }
 yueReadingHub=function(...args){
  if(room!=='destiny'){pawCloseYueDesk();return}
  pawCloseYueDesk();$('page').style.display='none';closeTalk();
  pawYueAdoptSeatedVisit(pawHostVisit,room,activity,transitioning,()=>pawHostFamilyReady('destiny'));
  if(!pawHostVisit?.ready)pawWarmReadingHost('destiny');
- say(tr('Master Yue','月师傅'),tr('What shall we look at today?','今天想看些什么？'),[
- [tr('My year ahead','生肖流年'),()=>pawYueDeskChoose('year')],
- [tr('My birth chart','生辰命盘'),()=>pawYueDeskChoose('chart')],
+ if(pawHostVisit?.id==='destiny'&&!pawHostVisit.subjectChosen)return pawYueChooseSubject();
+ say(tr('Master Yue','月师傅'),tr('What shall we look at next?','接下来想看些什么？'),[
+ [tr('Year ahead','生肖流年'),()=>pawYueDeskChoose('year')],
+ [tr('Birth chart','生辰命盘'),()=>pawYueDeskChoose('chart')],
  [tr('Weekly star signs','本周星座'),()=>pawYueDeskChoose('stars')],
- [tr('Just visiting','只是来坐坐'),closeTalk]])
+ [tr('Read for someone else','换个人看看'),()=>pawYueChooseSubject()]])
 };
 destinyConsultMenu=function(){closeTalk();return yueReadingHub()};
 const pawYueDeskPageBefore=page;
@@ -14414,7 +14420,7 @@ function pawYueDeskPresent(kind){
  const q=$('content'),pane=$('page'),form=q.querySelector(kind==='year'?'.yueAlmanacForm':'.astroForm'),out=q.querySelector(kind==='year'?'.yueAlmanacPaper':'.astroResult');
  pane.dataset.pawYueDesk='true';
  q.querySelector('.yueCompactHost')?.remove();
- const nav=q.querySelector(':scope > .row button:first-child');if(nav){nav.textContent=tr('‹ Talk to Yue','‹ 与月师傅聊');nav.onclick=()=>yueReadingHub()}
+ const nav=q.querySelector(':scope > .row button:first-child');if(nav){nav.textContent='×';nav.classList.add('pawYueCloseReading');nav.setAttribute('aria-label',tr('Return to Master Yue','返回月师傅对话'));nav.title=tr('Return to Master Yue','返回月师傅对话');nav.parentElement.classList.add('pawYueReadingHeader');nav.onclick=()=>yueReadingHub()}
  if(form&&['year','chart'].includes(kind)){
   pawYueQuestionSteps(form,out,kind);
   // A consultation starts with the relevant question, not repeated menus.
@@ -15753,20 +15759,32 @@ function pawTarotCardConversation(index=state.readFocus){
  const name=tr(d[0],d[1])+' · '+orient(v.rev);
  const reflection=run.readCards.length===5?fiveReadingPrompt(run.readTopic,index):topicReflection(run.readTopic,index);
  const aside=tarotCommentary(d[0],v.rev,run.readTopic,run.tarotTone);
- const parts=[name,...[arcanaReading(d,v.rev),reflection,aside&&tr(...aside)].filter(Boolean).flatMap(pawChatPhrases)];
- function speak(step){
+ const position=run.readCards.length===5?fiveReadingPositions[index]:run.readCards.length===3?readingPositions[index]:null;
+ const heading=position?tr(...position)+' · '+name:name;
+ const basic=[heading,arcanaReading(d,v.rev)].filter(Boolean).join('\n\n');
+ const detail=[reflection,aside&&tr(...aside)].filter(Boolean).join('\n\n');
+ function speak(deeper=false){
   if(!valid())return;
   $('page').style.display='none';
   const choices=[];
-  if(step+1<parts.length)choices.push([tr('Tell me more','再说说'),()=>speak(step+1)]);
-  else if(index+1<run.readCards.length&&run.readFlip[index+1]>=0&&t-run.readFlip[index+1]>=.72)choices.push([tr('Next card','下一张牌'),()=>pawTarotCardConversation(index+1)]);
-  else if(run.readFlip.every(v=>v>=0&&t-v>=.72))choices.push([tr('Reflect on the whole reading','聊聊整体牌意'),()=>openTarotReading(tarotShareSnapshot(run))]);
-  if(step>0)choices.push([tr('Previous thought','上一段'),()=>speak(step-1)]);
-  choices.push([tr('Back to the table','回到牌桌'),()=>{if(valid())readingReturnSpread()}]);
-  say(tr('Fortune Teller','占卜师'),parts[step],choices);
+  if(!deeper&&detail)choices.push([tr('Reflect on this card','细想这张牌'),()=>speak(true)]);
+  const next=run.readFlip.findIndex((v,i)=>i!==index&&v<0);
+  if(next>=0)choices.push([tr('Turn another card','翻下一张牌'),()=>{if(valid()){readingReturnSpread();readingReveal(next)}}]);
+  else if(run.readFlip.every(v=>v>=0&&t-v>=.72))choices.push([tr('Bring the reading together','聊聊整体牌意'),()=>pawTarotWholeConversation(run)]);
+  choices.push([tr('Look at the spread','看看牌阵'),()=>{if(valid())readingReturnSpread()}]);
+  say(tr('Fortune Teller','占卜师'),deeper?detail:basic,choices);
   $('dialogue').setAttribute('data-paw-tarot-conversation','true');
  }
- speak(0)
+
+ speak(false)
+}
+function pawTarotWholeConversation(run){
+ if(room!=='tarot'||state!==run||!['tarot','love'].includes(activity))return;
+ const entry=tarotShareSnapshot(run);if(!entry||!run.readFlip.every(v=>v>=0&&t-v>=.72))return;
+ const names=entry.cards.map(v=>tr(...tarotDeck[v.i].slice(0,2))+' · '+orient(v.rev));
+ const words=entry.cards.length===3?readingConnection(entry):entry.cards.length===5?tr('Look at '+names[0]+' as the situation, and '+names[1]+' as the challenge. '+names[2]+' offers a possible resource; '+names[3]+' invites a small practical step. Keep '+names[4]+' in mind as another perspective. What feels useful to you?','把'+names[0]+'当作现状，'+names[1]+'当作挑战。'+names[2]+'提醒你可用的助力，'+names[3]+'提示一个实际的小行动。最后的'+names[4]+'提供另一种视角。哪些对你有启发？'):tr('Take one useful thought from '+names[0]+' into your day. The card offers reflection, not a prediction.','从'+names[0]+'带走一点有用的启发。牌意是反思，不是预言。');
+ say(tr('Fortune Teller','占卜师'),words,[[tr('Look at the spread','看看牌阵'),()=>{if(state===run)readingReturnSpread()}],[tr('Make a keepsake','制作纪念牌卡'),()=>{if(state===run){closeTalk();shareReadingResult(entry)}}]]);
+ $('dialogue').setAttribute('data-paw-tarot-conversation','true')
 }
 readingFocusMeaning=function(){return pawTarotCardConversation(state.readFocus)};
 fiveReadingDetail=function(v,i){return pawTarotCardConversation(i)};
@@ -16503,6 +16521,11 @@ drawActivity=function(...args){
   }
   pawTarotRevealLastDraw=t;
  }finally{ctx.restore()}
+ if(run.readStage==='cards'&&!pawArcadeInputBlocked()){
+  run.pawSpokenCards??=[];
+  const next=run.readFlip.findIndex((v,i)=>v>=0&&t-v>=.72&&!run.pawSpokenCards.includes(i));
+  if(next>=0&&!run.pawSpeechQueued){run.pawSpeechQueued=true;queueMicrotask(()=>{run.pawSpeechQueued=false;if(state!==run||room!=='tarot'||run.readStage!=='cards'||pawArcadeInputBlocked())return;run.pawSpokenCards.push(next);pawTarotCardConversation(next)})}
+ }
 };
 
 
@@ -16712,3 +16735,115 @@ const pawRecoveryBookArt=document.createElement('style');pawRecoveryBookArt.text
 html #game .pawPassportTurningPaper{border:0;box-shadow:none;background-position:center}
 `;document.head.append(pawRecoveryBookArt);
 /* PAW_RECOVERY_BOOK_ART_END */
+
+/* PAW_STORY_RPG_FIRST_SLICE: keep the existing room navigation callback and compact the presentation. */
+const pawStoryRpgStyle=document.createElement('style');pawStoryRpgStyle.textContent=`
+html #game #dialogue[data-paw-chat-bar]:not(.pawWishWriting){left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(100%,720px)!important;max-width:720px!important;border-radius:10px 10px 0 0!important;padding-top:16px!important}
+html #game #dialogue[data-paw-chat-bar] #choices button{flex:1 1 125px!important;min-width:0!important;border-radius:5px!important;overflow-wrap:anywhere!important}
+html #game #dialogue[data-paw-chat-bar] #choices button:first-child{background:#f0dfba12!important;color:#fff2d8!important;border-color:#e2c99980!important}
+html #game #dialogue[data-paw-chat-bar] #choices button:focus-visible{outline:2px solid #f6d79a!important;outline-offset:-3px}
+html #game #page[data-paw-yue-desk=true] #content>.pawYueReadingHeader{position:sticky!important;top:0!important;z-index:12!important;display:flex!important;justify-content:flex-end!important;background:#f0e4cd!important;border-bottom:1px solid #ad9876!important}
+html #game #page[data-paw-yue-desk=true] .pawYueCloseReading{min-width:44px!important;min-height:44px!important;width:44px!important;padding:0!important;font-size:26px!important;line-height:1!important;border-radius:5px!important;box-shadow:none!important}
+html #game.pawExitView #back:not([hidden]){position:absolute!important;top:max(8px,env(safe-area-inset-top,0px))!important;bottom:auto!important;left:max(8px,calc(50% - 340px))!important;right:auto!important;transform:none!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;font-size:0!important;border-radius:7px!important;background:#29382fe8!important;color:#f2e2c2!important;border:1px solid #d4bd92!important;box-shadow:0 2px 6px #30251d44!important}
+html #game.pawExitView #back:not([hidden])::before{content:'';display:inline-block;width:24px;height:24px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 3h10v18H4zM11 12h10m-4-4 4 4-4 4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+`;document.head.append(pawStoryRpgStyle);
+
+/* PAW_ROOM_CONTINUATION_BEGIN */
+// Separate closing a reading, returning from an activity and leaving a room.
+// Keep the physical exit callback and existing route guards intact.
+function pawRoomNavigationMode(house,kind,paper,inline,transition,ready){
+ if(!house||transition||!ready)return '';
+ if(paper)return 'paper';
+ if(inline)return 'question';
+ return kind?'activity':'exit'
+}
+function pawRoomArtworkInset(view,plate,width){
+ if(!view||!plate||!Number.isFinite(width)||width<=0||!Number.isFinite(view.s)||view.s<=0)return {left:0,width:Math.max(0,width||0)};
+ const left=Math.max(0,Math.min(width,view.ox+plate.x*view.s)),right=Math.max(left,Math.min(width,view.ox+(plate.x+plate.w)*view.s));
+ return right-left>=120?{left,width:right-left}:{left:0,width}
+}
+/* PAW_ROOM_CONTINUATION_END */
+const pawRoomNavButton=$('back'),pawRoomGame=$('game'),pawRoomReadingPane=$('page');
+const pawRoomPaperClose=document.createElement('button');pawRoomPaperClose.type='button';pawRoomPaperClose.id='pawRoomPaperClose';pawRoomPaperClose.textContent='×';pawRoomPaperClose.hidden=true;pawRoomGame.append(pawRoomPaperClose);
+let pawRoomNavMode='',pawRoomPreviousHouse=null,pawRoomInsetKey='',pawRoomNavLabel='';
+function pawRoomPlacePaperClose(){
+ if(pawRoomNavMode!=='paper')return;
+ const pane=pawRoomReadingPane.getBoundingClientRect(),game=pawRoomGame.getBoundingClientRect();
+ pawRoomPaperClose.style.right=Math.max(8,game.right-pane.right+8)+'px';pawRoomPaperClose.style.top=Math.max(8,pane.top-game.top+8)+'px'
+}
+if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(pawRoomPlacePaperClose);observer.observe(pawRoomReadingPane);observer.observe(pawRoomGame)}
+window.addEventListener('resize',pawRoomPlacePaperClose);
+function pawRoomCloseReading(){
+ if(room!=='destiny'||pawRoomNavMode!=='paper'||pawRoomReadingPane.dataset.pawYueDesk!=='true')return;
+ yueReadingHub()
+}
+pawRoomPaperClose.onclick=pawRoomCloseReading;
+const pawRoomNavBefore=pawRoomNavButton.onclick;
+pawRoomNavButton.onclick=function(...args){
+ if(pawRoomNavMode==='paper'){pawRoomCloseReading();return}
+ if(pawRoomNavMode==='question'){closeTalk();yueReadingHub();return}
+ if(pawRoomNavMode==='exit'&&talkOpen)closeTalk();
+ return pawRoomNavBefore.apply(this,args)
+};
+const pawRoomNavigationSyncBefore=pawFocusView;
+pawFocusView=function(...args){
+ const result=pawRoomNavigationSyncBefore(...args);
+ if(pawRoomPreviousHouse==='destiny'&&room!=='destiny'){yueClearProfile('other');yueSubject='self'}
+ pawRoomPreviousHouse=room;
+ const pageOpen=pawRoomReadingPane.style.display==='block';
+ const paper=room==='destiny'&&pageOpen&&pawRoomReadingPane.dataset.pawYueDesk==='true';
+ const inline=room==='destiny'&&!!pawYueInline;
+ const mode=pageOpen&&!paper?'':pawRoomNavigationMode(room,activity,paper,inline,transitioning,proposal.hidden);
+ const labelKey=mode+':'+zh;
+ if(labelKey!==pawRoomNavLabel){
+  const changed=mode!==pawRoomNavMode;pawRoomNavLabel=labelKey;pawRoomNavMode=mode;pawRoomGame.dataset.pawRoomNav=mode;
+  const accessible=mode==='exit'?tr('Leave room','离开房间'):mode==='activity'?tr('Back to room','返回房间'):mode==='question'?tr('Return to Master Yue','返回月师傅对话'):'';
+  if(accessible){pawRoomNavButton.setAttribute('aria-label',accessible);pawRoomNavButton.title=accessible}else{pawRoomNavButton.removeAttribute('aria-label');pawRoomNavButton.removeAttribute('title')}
+  pawRoomPaperClose.hidden=mode!=='paper';
+  if(mode==='paper'){const label=tr('Return to Master Yue','返回月师傅对话');pawRoomPaperClose.setAttribute('aria-label',label);pawRoomPaperClose.title=label;if(changed)requestAnimationFrame(pawRoomPlacePaperClose)}
+ }
+ const bounds=!activity&&['tarot','destiny'].includes(room)&&pawReadingActive()?pawRoomArtworkInset(pawReadingCamera(pawReadingAPI(),W,H),pawReadingPlate,W):{left:0,width:W};
+ const insetKey=bounds.left+':'+bounds.width;
+ if(insetKey!==pawRoomInsetKey){pawRoomInsetKey=insetKey;pawRoomGame.style.setProperty('--paw-room-left',bounds.left+'px');pawRoomGame.style.setProperty('--paw-room-width',bounds.width+'px')}
+ return result
+};
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!event.repeat&&room==='destiny'&&pawRoomNavMode==='paper'){
+  event.preventDefault();event.stopImmediatePropagation();pawRoomCloseReading()
+ }
+},true);
+const pawRoomSignsBefore=starSignPage;
+starSignPage=function(...args){
+ const result=pawRoomSignsBefore(...args);
+ if(room!=='destiny')return result;
+ const q=$('content'),grid=q.querySelector('.signNotebookGrid'),out=q.querySelector('.signNotebookResult');
+ if(!grid||!out)return result;
+ for(const glyph of grid.querySelectorAll('.signTileSymbol'))glyph.textContent=glyph.textContent.replace(/[\uFE0E\uFE0F]/g,'')+'\uFE0E';
+ function reveal(){
+  if(!grid.isConnected||!out.firstElementChild)return;
+  const glyph=out.querySelector('.signNotebookSymbol');if(glyph)glyph.textContent=glyph.textContent.replace(/[\uFE0E\uFE0F]/g,'')+'\uFE0E';
+  grid.hidden=true;
+  if(!out.querySelector('.pawSignChange')){const btn=b(out,tr('Explore another sign','看看其他星座'),()=>{grid.hidden=false;out.replaceChildren();grid.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});pawRoomReadingPane.scrollTop=0});btn.className='pawSignChange'}
+  pawRoomReadingPane.scrollTop=0
+ }
+ grid.addEventListener('click',()=>queueMicrotask(reveal));if(out.firstElementChild)reveal();
+ return result
+};
+const pawRoomContinuationStyle=document.createElement('style');pawRoomContinuationStyle.textContent=`
+html #game[data-paw-room-nav=paper] #back,html #game[data-paw-room-nav=paper] #page .pawYueCloseReading{visibility:hidden!important;pointer-events:none!important}
+html #game #pawRoomPaperClose:not([hidden]){position:absolute;display:grid;place-items:center;z-index:150;width:44px;height:44px;padding:0;border:1px solid #b39b74;border-radius:6px;background:#f3e5c8;color:#435647;box-shadow:0 2px 5px #47362833;font:26px/1 Georgia,serif}
+html #game #pawRoomPaperClose[hidden]{display:none!important}
+html #game[data-paw-room-nav=exit] #back:not([hidden]),html #game[data-paw-room-nav=activity] #back:not([hidden]),html #game[data-paw-room-nav=question] #back:not([hidden]){position:absolute!important;top:max(8px,env(safe-area-inset-top,0px))!important;bottom:auto!important;left:calc(var(--paw-room-left,0px) + 8px)!important;right:auto!important;transform:none!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;padding:0!important;font-size:0!important;border-radius:7px!important;background:#29382fe8!important;color:#f2e2c2!important;border:1px solid #d4bd92!important;z-index:20!important}
+html #game[data-paw-room-nav=exit] #back:not([hidden])::before{content:'';display:inline-block;width:24px;height:24px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 3h10v18H4zM11 12h10m-4-4 4 4-4 4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+html #game:is([data-paw-room-nav=activity],[data-paw-room-nav=question]) #back:not([hidden])::before{content:'‹';font:32px/1 Georgia,serif;color:#f2e2c2}
+html #game #dialogue[data-paw-chat-bar]:not(.pawWishWriting){left:calc(var(--paw-room-left,0px) + var(--paw-room-width,100%) / 2)!important;width:min(var(--paw-room-width,100%),720px)!important}
+html #game #page[data-paw-yue-desk=true]{inset:auto!important;left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(calc(100% - 16px),720px)!important;max-width:720px!important;max-height:calc(100dvh - 24px)!important;box-sizing:border-box!important;border:5px double #a88e64!important;border-radius:5px!important;padding:48px 12px 14px!important}
+html #game #page[data-paw-yue-desk=true] #content>.pawYueReadingHeader{display:none!important}
+html #game #page[data-paw-yue-desk=true] .signNotebookGrid[hidden]{display:none!important}
+html #game #page[data-paw-yue-desk=true] .signTileSymbol,html #game #page[data-paw-yue-desk=true] .signNotebookSymbol{font-family:Georgia,"Noto Sans Symbols 2","DejaVu Sans",serif!important;font-variant-emoji:text;color:#986347!important}
+html #game #page[data-paw-yue-desk=true] .signNotebookGrid button{border-radius:3px!important;min-height:76px!important;box-shadow:none!important;background:#f5ead3!important;color:#514638!important}
+html #game #page[data-paw-yue-desk=true] .signNotebookGrid button[aria-pressed=true]{outline:2px solid #667c61!important}
+html #game #page[data-paw-yue-desk=true] .yueReadingEmblem .yueAlmanacSeal{width:auto!important;min-width:84px;max-width:100%!important;padding:5px 9px!important;box-sizing:border-box;white-space:nowrap;overflow-wrap:normal!important;word-break:normal!important;font-size:clamp(16px,3.7vw,23px)!important}
+html #game #page[data-paw-yue-desk=true] .yueReadingEmblem .yueSealSmall{min-width:0!important;font-size:14px!important}
+@media(orientation:portrait){html #game #page[data-paw-yue-desk=true]{width:calc(100% - 12px)!important;max-height:calc(100dvh - 12px)!important}}
+`;document.head.append(pawRoomContinuationStyle);
