@@ -30,6 +30,9 @@ check(pawHomeDirection(b,a)==='left','left facing');
 check(pawHomeDirection(a,{x:15,y:80})==='up','up facing');
 check(pawHomeDirection(a,{x:15,y:94})==='down','down facing');
 const approach=pawHomeObjectApproach(a,{x:50,y:82},[{l:40,r:60,u:76,d:88}]);check(!!approach,'object approach found');check(pawHomeSafe(approach,[{l:40,r:60,u:76,d:88}]),'approach clear');check(!!pawHomeRoute(a,approach,[{l:40,r:60,u:76,d:88}]),'approach reachable');check(pawHomeObjectApproach(a,{x:50,y:82},[{l:0,r:100,u:60,d:100}])===null,'unreachable furniture');check(pawHomeObjectApproach(a,{x:NaN,y:82},[])===null,'invalid furniture position');
+for(const id of ['bed','futon','lamp','shojiLamp','shelf','retroTV','displayCabinet']){check(pawHomeObjectInteractive(id),'interactive '+id);check(pawHomeRequiresApproach(id,{x:50,y:82}),'floor approach '+id)}
+for(const id of ['board','frame','chineseLantern']){check(pawHomeObjectInteractive(id),'wall interactive '+id);check(!pawHomeRequiresApproach(id,{x:50,y:82}),'wall direct '+id)}
+check(!pawHomeObjectInteractive('rug'),'rug is not an action');check(!pawHomeRequiresApproach('shelf',{x:50,y:48}),'wall shelf direct');check(!pawHomeRequiresApproach('bed',{x:NaN,y:80}),'invalid anchor');
 const now=100000000;
 check(pawTopicSeen('exchange','flowers',[['hong','bouquet',now-1]],now),'semantic topic across dialogue modes');
 check(!pawTopicSeen('exchange','flowers',[['hong','bouquet',now-86400001]],now),'topic expires');
@@ -49,3 +52,6 @@ assert.ok(!s.includes('pawCatalogueResume'),'only one catalogue scroll restorati
 assert.ok(s.includes("querySelector('.komorebiBook')!==book"),'stale rendered catalogue guard');
 assert.ok(s.includes('node.dataset.furnitureId===origin.id&&!node.hidden'),'never focus a filtered-out item');
 console.log('PASS: '+catalogueReturn()+' catalogue return context checks and 3 wiring checks');
+
+assert.ok(s.includes("item.dataset.pawHomeInteraction='true'"),'physical handlers installed on furniture before accessibility decoration');
+assert.ok(!s.includes("stage.querySelectorAll('.hideoutPlaced[role=button],.figureCabinetInRoom')"),'no dependency on roles assigned later');

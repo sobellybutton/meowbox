@@ -5319,7 +5319,7 @@ hideoutPage=function(...args){
  for(const item of stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')){
   const id=item.dataset.furnitureId;
   if(typeof item.onclick!=='function'||item.tagName==='BUTTON')continue;
-  if(!['board','frame','shelf','lamp','shojiLamp','retroTV','displayCabinet','bed','futon'].includes(id))continue;
+  if(!['board','frame','shelf','lamp','shojiLamp','chineseLantern','retroTV','displayCabinet','bed','futon'].includes(id))continue;
   item.tabIndex=0;item.setAttribute('role','button');item.setAttribute('aria-label',item.alt||id);
   item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();item.click()}});
   if(['board','frame','shelf','retroTV','displayCabinet'].includes(id)){
@@ -5432,6 +5432,13 @@ function pawHomeObjectApproach(start,anchor,blocks,bounds=pawHomeBounds){
  const options=offsets.map(([x,y])=>({x:anchor.x+x,y:anchor.y+y})).filter(v=>pawHomeSafe(v,blocks,bounds)).sort((a,b)=>Math.hypot(a.x-start.x,a.y-start.y)-Math.hypot(b.x-start.x,b.y-start.y));
  return options.find(v=>pawHomeRoute(start,v,blocks,bounds))||null
 }
+// The accessibility wrapper assigns roles after this walk wrapper has run.
+function pawHomeObjectInteractive(id){
+ return ['board','frame','shelf','lamp','shojiLamp','chineseLantern','retroTV','displayCabinet','bed','futon'].includes(id)
+}
+function pawHomeRequiresApproach(id,anchor){
+ return pawHomeObjectInteractive(id)&&!['board','frame','chineseLantern'].includes(id)&&Number.isFinite(anchor.x)&&Number.isFinite(anchor.y)&&anchor.y>=pawHomeBounds.u
+}
 function pawHomeDirection(a,b,aspect=1){
  const dx=(b.x-a.x)*aspect,dy=b.y-a.y;
  return Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')
@@ -5524,13 +5531,17 @@ hideoutPage=function(...args){
   if(goal.y<pawHomeBounds.u||goal.y>pawHomeBounds.d+3)return;
   if(!pawHomeMoveTo(stage,player,point,key,goal,note))note.textContent=tr('A piece of furniture is in the way.','这边被家具挡住啦。')
  });
- for(const item of stage.querySelectorAll('.hideoutPlaced[role=button],.figureCabinetInRoom')){
-  const old=item.onclick;if(typeof old!=='function')continue;
+ for(const item of stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')){
+  const id=item.dataset.furnitureId||(item.classList.contains('figureCabinetInRoom')?'displayCabinet':'');
+  const old=item.onclick;if(typeof old!=='function'||!pawHomeObjectInteractive(id))continue;
+  item.dataset.pawHomeInteraction='true';
+  // Wall fixtures remain directly usable; every floor fixture uses the
+  // same collision-checked approach even when already visually nearby.
   item.onclick=function(...args){
    const anchor={x:parseFloat(item.style.left),y:parseFloat(item.style.top)};
-   if(!Number.isFinite(anchor.x)||!Number.isFinite(anchor.y)||anchor.y<pawHomeBounds.u||Math.hypot(anchor.x-point.x,anchor.y-point.y)<13){pawHomeStop();return old.apply(this,args)}
+   if(!pawHomeRequiresApproach(id,anchor)){pawHomeStop();return old.apply(this,args)}
    const goal=pawHomeObjectApproach(point,anchor,pawHomeStageBlocks(stage));
-   if(!goal||!pawHomeMoveTo(stage,player,point,key,goal,note,()=>old.apply(item,args))){pawHomeStop();note.textContent=tr('Move a little furniture to reach this spot.','挪一挪家具，才能走到这里。');return}
+   if(!goal||!pawHomeMoveTo(stage,player,point,key,goal,note,()=>{if(item.isConnected&&stage.contains(item))old.apply(item,args)})){pawHomeStop();note.textContent=tr('Move a little furniture to reach this spot.','挪一挪家具，才能走到这里。');return}
   }
  }
  stage.addEventListener('keydown',e=>{
