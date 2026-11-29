@@ -12901,7 +12901,7 @@ const pawRearGardenChooseBefore=pawGardenChoose;
 pawGardenChoose=function(run,kind){
  if(!run?.pawRearGarden)return pawRearGardenChooseBefore(run,kind);
  if(run!==state||!pawRearGardenActive()||pawArcadeInputBlocked()||run.pawGardenLeaving||!['feed','seat'].includes(kind))return;
- const q=run.pawGardenWalk;if(!q||q.route.length||t-run.gardenFeedAt<1.2)return;
+ const q=run.pawGardenWalk;if(!q||q.route.length||run.pawRearFeedPrepare||t-run.gardenFeedAt<1.2)return;
  if(kind==='seat'&&run.gardenSitting){gardenSeat();run.pawRearStandAt=t;return}
  if(run.gardenSitting){gardenSeat();if(run.gardenSitting)return;run.pawRearStandAt=t;run.pawRearPendingKind=kind;return}
  if(Number.isFinite(run.pawRearStandAt)&&t-run.pawRearStandAt<.45)return;
@@ -12938,6 +12938,26 @@ function pawRearFeedHand(id,x,y,scale){
  return [x-(point[0]-rec.foot[0])*k,y+(point[1]-rec.foot[1])*k]
 }
 
+/* PAW_REAR_FEED_PREP_BEGIN */
+function pawRearFeedTick(q,now,blocked,reduced=false){
+ if(!q||!Number.isFinite(now))return false;
+ const dt=Math.max(0,Math.min(.05,now-q.last));q.last=now;
+ if(blocked)return false;
+ q.age=reduced?.85:Math.min(.85,q.age+dt);return q.age>=.85
+}
+function pawRearFeedLean(age){
+ const ease=f=>{f=Math.max(0,Math.min(1,f));return f*f*(3-2*f)};
+ return -.19*ease(age/.28)*(1-ease((age-.43)/.42))
+}
+function pawRearFeedPrepAngle(age){
+ const f=Math.max(0,Math.min(1,age/.42));return -.27*Math.sin(Math.PI*f)
+}
+function pawRearFeedRotate(hand,foot,angle){
+ const dx=hand[0]-foot[0],dy=hand[1]-foot[1];return [foot[0]+dx*Math.cos(angle)-dy*Math.sin(angle),foot[1]+dx*Math.sin(angle)+dy*Math.cos(angle)]
+}
+/* PAW_REAR_FEED_PREP_END */
+function pawRearFeedReady(){return Object.entries(pawKoiFeedArt.assets).every(([key,a])=>{const im=pawRearFeedImages[key];return im?.complete&&im.naturalWidth===a.w&&im.naturalHeight===a.h})}
+
 /* PAW_REAR_OBJECT_CONTACT_BEGIN */
 // Keep one illustrated actor in perspective. Deeper positions are smaller.
 function pawRearContactScale(v){return Math.max(1.25,Math.min(1.72,1.5+(v-.65)*1.4))}
@@ -12951,7 +12971,7 @@ function pawRearObjectRect(p,v,camera,screen,min=44){
 let pawRearControlRun=null,pawRearControlKey='';
 function pawRearObjectControls(run){
  const el=$('gameControls');if(!el||state!==run||!pawRearGardenActive())return;
- const busy=pawArcadeInputBlocked()||document.hidden||run.pawGardenLeaving||run.pawGardenWalk.route.length||run.pawRearPendingKind||t-run.gardenFeedAt<1.2||t-(run.pawRearStandAt??-Infinity)<.45;
+ const busy=pawArcadeInputBlocked()||document.hidden||run.pawGardenLeaving||run.pawGardenWalk.route.length||run.pawRearPendingKind||run.pawRearFeedPrepare||t-run.gardenFeedAt<1.2||t-(run.pawRearStandAt??-Infinity)<.45;
  const key=String(zh)+'|'+run.gardenSitting;
  if(pawRearControlRun!==run||pawRearControlKey!==key||!el.classList.contains('pawRearObjects')){
   el.replaceChildren();el.classList.remove('mb5ActivityAssist');el.classList.add('pawGardenControls','pawRearObjects');pawRearControlRun=run;pawRearControlKey=key;
@@ -12986,6 +13006,7 @@ drawActivity=function(...args){
  if(!pawRearGardenActive())return pawRearGardenDrawBefore(...args);
  const run=state,q=run.pawGardenWalk,p=pawRearGardenPlate,b=livingBounds(),xy=(u,v)=>[p.x+p.w*u,p.y+p.h*v];
  const blocked=pawArcadeInputBlocked()||document.hidden;
+ if(run.pawRearExitQueued&&!blocked&&!run.pawRearFeedPrepare&&t-run.gardenFeedAt>=1.2){run.pawGardenLeaving={args:run.pawRearExitQueued};delete run.pawRearExitQueued;pawGardenClearControls()}
  if(run.pawRearPendingKind&&!blocked&&!run.pawGardenLeaving&&t-run.pawRearStandAt>=.45){const kind=run.pawRearPendingKind;delete run.pawRearPendingKind;pawGardenRoute(q,kind)}
  const prior=q.pos.slice(),arrive=pawGardenWalkTick(q,t,blocked,residentReducedMotion.matches);
  if(run.pawGardenLeaving){
@@ -12996,7 +13017,10 @@ drawActivity=function(...args){
     if(pawGardenRoute(q,'entry'))hint('Walking back to the temple…','沿石径返回大殿……')
    }
   }
- }else if(arrive==='feed')gardenFeed();else if(arrive==='seat')gardenSeat();
+ }else if(arrive==='feed'){
+  if(pawRearFeedReady()&&pawRearFeedHand(avatar??0,...xy(...q.pos),pawRearContactScale(q.pos[1])))run.pawRearFeedPrepare={age:0,last:t};else gardenFeed();
+ }else if(arrive==='seat')gardenSeat();
+ if(run.pawRearFeedPrepare&&pawRearFeedTick(run.pawRearFeedPrepare,t,blocked,residentReducedMotion.matches)){delete run.pawRearFeedPrepare;gardenFeed()}
  const dx=(q.pos[0]-prior[0])*p.w,dy=(q.pos[1]-prior[1])*p.h,moving=q.route.length>0;
  q.dir=pawDistrictFacing(q.dir,dx,dy);
  if(arrive==='feed')q.dir='left';
@@ -13024,8 +13048,13 @@ drawActivity=function(...args){
   const age=t-run.gardenFeedAt;
   const [x,y]=xy(...q.pos),scale=pawRearContactScale(q.pos[1]);
   const feeding=age>=0&&age<1.2&&!moving&&!run.gardenSitting&&!run.pawGardenLeaving&&Math.hypot(q.pos[0]-pawRearGardenNodes.feed[0],q.pos[1]-pawRearGardenNodes.feed[1])<.001;
-  const hand=feeding?pawRearFeedHand(avatar??0,x,y,scale):null,food=hand?pawKoiFeedArt.frame(age,hand,32*scale,Array.from({length:5},(_,i)=>xy(.24+i*.024,.605+(i%2)*.016)),25,still):null;
-  pawKoiFeedArt.draw(ctx,pawRearFeedImages,food?.jar||'closed',xy(.503,.667),49);
+  const prep=run.pawRearFeedPrepare,baseHand=prep||feeding?pawRearFeedHand(avatar??0,x,y,scale):null,lean=prep?pawRearFeedLean(prep.age):0;
+  const hand=baseHand&&prep?pawRearFeedRotate(baseHand,[x,y],lean):baseHand;
+  if(run.pawRearFeedOrigin?.at!==run.gardenFeedAt){
+   run.pawRearFeedOrigin={at:run.gardenFeedAt,hand:feeding&&hand&&pawRearFeedReady()?hand.slice():null,width:32*scale,reduced:still}
+  }
+  const origin=run.pawRearFeedOrigin,food=age>=0&&age<2.8&&origin?.hand?pawKoiFeedArt.frame(age,origin.hand,origin.width,Array.from({length:5},(_,i)=>xy(.24+i*.024,.605+(i%2)*.016)),25,origin.reduced):null;
+  pawKoiFeedArt.draw(ctx,pawRearFeedImages,prep?'open':food?.jar||'closed',xy(.503,.667),49);
   if(age>=0&&age<2.8){
    for(let j=0;j<5;j++){
     const particle=food?.particles.find(v=>v.index===j),pt=food?null:pawRearGardenPellet(j,age);if(particle&&!particle.landed)pawKoiFeedArt.draw(ctx,pawRearFeedImages,'pellet',particle.point,7);else if(pt){const point=xy(...pt);if(!pawKoiFeedArt.draw(ctx,pawRearFeedImages,'pellet',point,7))ellipse(...point,1.6,1.6,'#dfc28a')}
@@ -13040,8 +13069,15 @@ drawActivity=function(...args){
    if(seatAmount>=.98&&!run.pawRearSeatArt&&record&&pawPictureDecoded(im)&&im.naturalWidth===record.w&&im.naturalHeight===record.h)run.pawRearSeatArt=true;
    const painted=seatAmount>=.98&&run.pawRearSeatArt&&pawDrawRearSeated(im,id,a.hip,scale);
    if(!painted){ctx.save();try{ctx.translate(sx,sy);ctx.scale(-1,1);drawRitualPose(0,0,scale,{seat:seatAmount,bench:true})}finally{ctx.restore()}}
-  }else{delete run.pawRearSeatArt;backHuman(x,y,avatar??0,moving&&!residentReducedMotion.matches,q.dir||'up',scale)}
-  if(food?.scoop&&pawKoiFeedArt.draw(ctx,pawRearFeedImages,food.scoop,hand,32*scale))run.pawRearFeedVisual=food.scoop;
+  }else{
+   delete run.pawRearSeatArt;
+   if(prep&&hand&&lean){ctx.save();try{ctx.translate(x,y);ctx.rotate(lean);ctx.translate(-x,-y);backHuman(x,y,avatar??0,false,'left',scale)}finally{ctx.restore()}}
+   else backHuman(x,y,avatar??0,moving&&!residentReducedMotion.matches,q.dir||'up',scale);
+  }
+  if(prep&&hand){
+   const key=prep.age<.42?'empty':'full';
+   if(pawKoiFeedArt.draw(ctx,pawRearFeedImages,key,hand,32*scale,pawRearFeedPrepAngle(prep.age)))run.pawRearFeedVisual=key==='empty'?'retrieve':'lift';
+  }else if(feeding&&hand&&food?.scoop&&pawKoiFeedArt.draw(ctx,pawRearFeedImages,food.scoop,origin.hand,origin.width,food.angle))run.pawRearFeedVisual=food.scoop;
   const chimeAge=t-run.gardenChimeAt,catAge=t-run.pawCatAt,reduced=residentReducedMotion.matches;
   // Only the hanging paper tail moves. The beam, chain, bell and ceramic figures stay rigid.
   const breeze=reduced?0:Math.sin(t*1.45)*.42+Math.sin(t*.83)*.18;
@@ -13064,6 +13100,7 @@ const pawRearGardenExitBefore=$('back').onclick;
 $('back').onclick=function(...args){
  if(!pawRearGardenActive())return pawRearGardenExitBefore.apply(this,args);
  if(pawArcadeInputBlocked()||state.pawGardenLeaving)return;
+ if(state.pawRearFeedPrepare||t-state.gardenFeedAt<1.2){state.pawRearExitQueued=args;return}
  state.pawGardenLeaving={args};pawGardenClearControls();
  hint('Time to head back along the stone path.','沿石径慢慢走回去吧。')
 };
