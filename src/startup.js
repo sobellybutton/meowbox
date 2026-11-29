@@ -9805,10 +9805,16 @@ function pawTempleContactScale(camera,base=1.55){
  const c=Number.isFinite(camera)&&camera>0?camera:.65;
  return Math.max(base,Math.min(2.15,100/(94*c)))
 }
+// Reuse only the stock-free wooden face of the recovered painted holder.
+const pawIncenseHolderCrop={x:216,y:232,w:36,h:42,iw:388,ih:391};
+function pawIncenseHolderBox(rack){
+ const w=24,h=w*pawIncenseHolderCrop.h/pawIncenseHolderCrop.w;
+ return {x:rack.x-w/2,y:rack.y+4-h,w,h,lipY:rack.y+4-h}
+}
 function pawIncenseSupply(p,held,stage,age){
  const rack={x:p.x+p.w*.866,y:p.y+p.h*.543},count=Math.max(0,Math.min(3,Math.floor(held||0)));
  const taking=stage==='taking'&&count<3,removed=taking&&age>=.32;
- const slots=Array.from({length:3},(_,i)=>({x:rack.x+(i-1)*6,y:rack.y-8}));
+ const box=pawIncenseHolderBox(rack),slots=Array.from({length:3},(_,i)=>({x:rack.x+(i-1)*6,y:box.lipY}));
  return {rack,slots,count,removed,remaining:slots.slice(count+(removed?1:0)),pick:slots[Math.min(2,count)],flame:{x:rack.x+30,y:rack.y-24}}
 }
 function pawIncenseReturnFoot(p,age){
@@ -9833,13 +9839,15 @@ function pawIncenseLighting(hand,flame,age){
 function pawDrawIncenseSupply(supply){
  const {rack,remaining}=supply,x=rack.x,y=rack.y;
  ctx.save();try{
-  // A shallow lacquered box sits on the existing right counter.
-  ellipse(x,y+4,23,6,'#39291f38');
-  round(x-20,y-20,40,25,2,'#916443','#51382d');
-  round(x-17,y-19,34,12,1,'#59412e','#c9a474');
+  // Keep the existing countertop anchor; do not paste a second stall.
+  const box=pawIncenseHolderBox(rack),crop=pawIncenseHolderCrop,art=pawRecoveredImage('../../staging/2026-11-29-recovered-temple/incense-supply-counter.webp');
+  ellipse(x,y+4,17,5,'#39291f38');
+  ellipse(x,box.lipY,box.w/2,3.5,'#59412e');
   for(const p of remaining)incenseStem(p.x,p.y,0,false,39);
-  round(x-20,y-8,40,13,1,'#a77a4c','#60402e');
-  line(x-16,y-6,x+16,y-6,'#d4ad73',1.3);
+  if(pawRoomImageReady(art)&&art.naturalWidth===crop.iw&&art.naturalHeight===crop.ih){
+   ctx.drawImage(art,crop.x,crop.y,crop.w,crop.h,box.x,box.y,box.w,box.h);
+  }else round(box.x,box.y,box.w,box.h,1,'#a77a4c','#60402e');
+  line(box.x,box.lipY,box.x+box.w,box.lipY,'#c9a474',1.1);
   const cx=x+30;ellipse(cx,y+3,6,2.4,'#5c4533');round(cx-3,y-19,6,22,1,'#bc8053','#93633d');ellipse(cx,y-24,2.7,4.8,'#ffcf81');
  }finally{ctx.restore()}
 }
@@ -13772,7 +13780,7 @@ enter=function(id,...args){
  pawWarmRoomAssets=function(id){
   if(room||activity)return pawMappedWarmBefore(id);
   const decode=im=>{if(im&&!pawPictureDecoded(im))pawReadyPicture(im,4500)};
-  if(id==='temple'){decode(pawRecoveredImage('scenes/temple_approach_portrait.webp'));decode(pawHallArt());decode(pawWaterArt());decode(pawRearGardenArt());pawWarmRearSeated(avatar??0);return}
+  if(id==='temple'){decode(pawRecoveredImage('scenes/temple_approach_portrait.webp'));decode(pawHallArt());decode(pawRecoveredImage('../../staging/2026-11-29-recovered-temple/incense-supply-counter.webp'));decode(pawWaterArt());decode(pawRearGardenArt());pawWarmRearSeated(avatar??0);return}
   if(pawReadingRoomIds.includes(id)){pawLoadReadingModule().then(api=>decode(pawReadingImage(api,id)));pawWarmReadingHost(id);if(id==='tarot')pawPrepareTarotArt();return}
   if(Object.hasOwn(pawFoodRoomSpecs,id)){decode(pawFoodImage(id));return}
   if(id==='wishes'){decode(pawWishLobbyArt());return}
