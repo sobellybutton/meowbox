@@ -54,8 +54,8 @@ async function travelLoop(page,name,touch){
   assert(await page.evaluate(()=>indoorSafe(indoor.x,indoor.y)),'Arrival is outside walkable floor');
   // Inspect actual rendered room actors, not an artificial guest count.
   const visitors=await page.evaluate(()=>{
-   const reserved=pawGuestProtected(),obs=indoorObstacles();
-   return pawLocalVisitors.map(a=>({id:a.id,clear:pawGuestClear(a.x,a.y,reserved),safe:indoorSafe(a.x,a.y,obs),duplicate:!!a.guest&&npc.some(n=>n.popGuest===a.guest.id)}))
+   const reserved=pawGuestProtected(),obs=indoorObstacles(),gaps=pawMappedGuestGaps(pawReadingActive());
+   return pawLocalVisitors.filter(pawVisitorVisible).map(a=>({id:a.id,phase:a.phase,clearance:gaps.station,clear:pawGuestClear(a.x,a.y,['arriving','departing'].includes(a.phase)?pawGuestActiveFeet():reserved,gaps.station),safe:indoorSafe(a.x,a.y,obs),duplicate:!!a.guest&&npc.some(n=>n.popGuest===a.guest.id)}))
   });
   assert(visitors.every(a=>a.clear&&a.safe&&!a.duplicate),'Room visitor blocked a station, floor or existing identity: '+JSON.stringify(visitors));
   assert.equal(new Set(visitors.map(a=>a.id)).size,visitors.length,'Duplicate indoor visitor IDs');
@@ -157,8 +157,8 @@ async function travelLoop(page,name,touch){
  await station('destiny');
  await press(page.getByRole('button',{name:'My birth chart',exact:true}));
  await press(page.getByRole('button',{name:'For me',exact:true}));
- await page.locator('.astroForm').waitFor();
- assert.equal(await page.locator('#page').getAttribute('data-paw-yue-desk'),'true','Consultation stays at the study desk');
+ await page.locator('#dialogue[data-paw-yue-question] .pawYueGuidedForm').waitFor();
+ assert.equal(await page.locator('#page').isVisible(),false,'Birth questions must stay in the study dialogue');
  await shot('yue-desk');
  await backOutside();
 
@@ -209,7 +209,10 @@ async function travelLoop(page,name,touch){
  // A deliberate station tap walks to the platform and boards in one action.
  await press(page.locator('#dockTravel'));
  assert(await page.evaluate(()=>pawRoomVisitProgress(maps.fortune,pawRoomVisitMemory.fortune).count>=4),'Physical room visits were not recorded');
- assert(await page.locator('.pawVisitProgress progress').isVisible(),'Optional exploration progress stays in the travel journal');
+ const progress=page.locator('.pawVisitProgress progress');
+ const progressFold=page.locator('.pawBookFold').filter({has:page.locator('.pawVisitProgress')});
+ if(await progressFold.count()&&!await progress.isVisible())await press(progressFold.locator('summary'));
+ assert(await progress.isVisible(),'Optional exploration progress stays in the travel journal');
  await press(page.locator('.pawJournalDeparture').getByRole('button',{name:'Walk to station',exact:true}));
  await page.locator('.pawRailJourney').waitFor({state:'visible',timeout:24000});
  assert.equal(await page.locator('.pawStationPlatform').count(),0,'Station must not open a holding page');
