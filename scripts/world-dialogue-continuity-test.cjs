@@ -31,3 +31,27 @@ ${pick('/* PAW_SLIP_REFLECTION_BEGIN */','let pawPaperControlRun=')}
 const run=state;pawExplainTempleSlip(run);const keep=choices[0][1];keep();keep();state={paperStage:'open',paperNumber:2};pawExplainTempleSlip(state);const stale=choices[1][1];room='wishes';stale();return {kept,talkOpen};`)();
 ck(slipFlow.kept.length===1&&slipFlow.kept[0]===false);
 console.log('PASS '+checks+' combined shared dialogue and first-map reflection checks');
+
+
+const ext=fs.readFileSync('src/extensions.js','utf8');
+const clock=ext.slice(ext.indexOf('/* PAW_RITUAL_CLOCK_BEGIN */'),ext.indexOf('/* PAW_RITUAL_CLOCK_END */'));
+const moonApi=new Function(pick('/* PAW_TEMPLE_JOURNEY_BEGIN */','/* PAW_TEMPLE_JOURNEY_END */')+';return {pawFortuneNext,pawFortuneAction,pawFortuneFailureCount}')();
+const settle=new Function(`let state={},t=10,activity='moon',talkOpen=false,transitioning=false;const document={hidden:false},proposal={hidden:true},$=()=>({style:{display:'none'}});let rewards=0,notices=[];const physicalFx=()=>{},addItem=()=>rewards++,react=(en,cn)=>notices.push(en),hint=(en,cn)=>notices.push(en);${clock}
+return (failures,result,blocked=false)=>{state={pawFortuneNumber:2,pawFortuneFailures:failures,result,count:1,moonPending:true,tossUntil:9};talkOpen=blocked;rewards=0;notices=[];pawRitualAdvance();pawRitualAdvance();return {state,rewards,notices}};`)();
+for(const r of [1,2]){
+ for(let count=0;count<3;count++){
+  const x=settle(count,r);ck(x.state.pawFortuneFailures===count+1);ck(x.rewards===0);ck(x.notices.length===2);
+  ck(moonApi.pawFortuneNext(x.state,'moon',11,false)===null);
+  ck(moonApi.pawFortuneNext(x.state,'moon',12,false)===(count===2?'finish':'retry'));
+  ck(moonApi.pawFortuneAction(x.state,x.state,'moon',12,false,'retry')===(count<2));
+  ck(!moonApi.pawFortuneAction(x.state,{},'moon',12,false,'finish'));
+  ck(!moonApi.pawFortuneAction(x.state,x.state,'moon',12,true,'finish'));
+  if(count===2)ck(x.notices.every(v=>!/draw a new stick|draw again/i.test(v)));
+ }
+}
+for(let count=0;count<3;count++){
+ const x=settle(count,0);ck(x.rewards===1);ck(x.state.pawFortuneFailures===count);ck(moonApi.pawFortuneNext(x.state,'moon',12,false)==='receive')
+}
+const blocked=settle(2,1,true);ck(blocked.state.moonPending);ck(blocked.state.pawFortuneFailures===2);ck(blocked.rewards===0);
+ck((s.match(/state\.pawFortuneFailures=failures;/g)||[]).length===2);
+console.log('PASS '+checks+' combined dialogue and moon confirmation checks');
