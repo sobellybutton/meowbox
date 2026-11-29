@@ -184,6 +184,16 @@ wishPortraitCSS.textContent=`
 /* Wishing pool interaction repair: one visible instruction, compact playable
    stage, one affected fish per collision. Original flight/strength mechanics
    retained. The art is still interim, not a finished painted pond. */
+// Reserve the lower water edge for the bank actors. Account for the
+// rotated sprite's full bounding circle, not just its centre.
+function pawWishFishBounds(w,h,actorHeight){
+ const radius=Math.hypot(w*.16,h*.11)/2+4;
+ const top=Math.max(12,radius/h*100),side=Math.max(12,radius/w*100);
+ const bottom=Math.min(72,(h-actorHeight+Math.max(4,actorHeight*.045)-radius)/h*100);
+ return {left:Math.min(45,side),right:Math.max(55,100-side),top:Math.min(top,Math.max(5,bottom)),bottom:Math.max(5,bottom)}
+}
+let pawWishRitualProgress={coin:false,lantern:false};
+function pawWishResetRituals(){pawWishRitualProgress={coin:false,lantern:false}}
 function wishFishCollision(fish,x,y){
  let best=null,score=1;
  for(const f of fish){const d=((f.x-x)/8)**2+((f.y-y)/5)**2;if(d<score){best=f;score=d}}
@@ -224,7 +234,9 @@ animateWishKoi=function(pond,visitCurrent=()=>pond.isConnected&&$('page').style.
    const prevX=f.x,prevY=f.y;f.angle+=dt*f.speed*(reduce?.35:1);
    const goal=wishFishGoal(f,age,impact),reacting=impact?.fish===f&&!reduce,ease=Math.min(1,dt*(reacting?3:1.4));
    const gx=reacting?goal.x:50+Math.cos(f.angle)*31,gy=reacting?goal.y:45+Math.sin(f.angle)*27;
-   f.x=Math.max(9,Math.min(91,f.x+(gx-f.x)*ease));f.y=Math.max(12,Math.min(77,f.y+(gy-f.y)*ease));
+   const w=Math.max(1,pond.clientWidth),h=Math.max(1,pond.clientHeight),stage=pond.parentElement?.getBoundingClientRect();
+   const actorHeight=stage?Math.max(58,Math.min(132,stage.height*.17,stage.width*.34)):80,bounds=pawWishFishBounds(w,h,actorHeight);
+   f.x=Math.max(bounds.left,Math.min(bounds.right,f.x+(gx-f.x)*ease));f.y=Math.max(bounds.top,Math.min(bounds.bottom,f.y+(gy-f.y)*ease));
    const dx=f.x-prevX,dy=f.y-prevY;
    if(Math.hypot(dx,dy)>.001){const desired=Math.atan2(dy*pond.clientHeight,dx*pond.clientWidth)*180/Math.PI;const delta=((desired-f.heading+540)%360)-180;f.heading+=delta*Math.min(1,dt*5)}
    f.el.style.left=f.x+'%';f.el.style.top=f.y+'%';f.el.style.transform='translate(-50%,-50%) rotate('+f.heading+'deg)';
@@ -264,9 +276,16 @@ wishPond9=function(){page(tr('The wishing pool','锦鲤许愿池'),tr('Hold a wi
  const actor=element('canvas','',stage,'pawWishBankActors');actor.setAttribute('aria-hidden','true');
  const ag=actor.getContext('2d'),keeper=new Image();keeper.src='assets/visual/painted/garden-keeper/standing.webp';
  const k=((avatar??0)%4+4)%4;
- let gentle,takeCoin;const keyboardButtons=[];
+ let gentle,takeCoin,nextWish,returnGarden,again;let landed=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const syncToss=()=>{const unavailable=busy||done||!bankReady||!held;if(gentle)gentle.disabled=unavailable;for(const btn of keyboardButtons)btn.disabled=unavailable;if(takeCoin){takeCoin.hidden=held||done;takeCoin.disabled=!bankReady||busy}pond.setAttribute('aria-busy',String(busy))};
+ const syncToss=()=>{
+  if(gentle){gentle.hidden=!held||busy||done;gentle.disabled=!bankReady||busy||done}
+  if(takeCoin){takeCoin.hidden=held||done||!bankReady||busy;takeCoin.disabled=!bankReady||busy}
+  if(nextWish)nextWish.hidden=!landed||busy||pawWishRitualProgress.lantern;
+  if(returnGarden)returnGarden.hidden=!landed||busy;
+  if(again)again.hidden=!done||busy;
+  pond.setAttribute('aria-busy',String(busy))
+ };
  const source=()=>bank&&pondBox?pawWishCoinOrigin(bank,pondBox):{x:50,y:86};
  const home=()=>{const o=source();coin.style.left=o.x+'%';coin.style.top=o.y+'%';coin.style.opacity='1';coin.style.transform='translate(-50%,-50%)';coin.hidden=!bankReady||!held||done};
  coin.hidden=true;
@@ -281,6 +300,7 @@ wishPond9=function(){page(tr('The wishing pool','锦鲤许愿池'),tr('Hold a wi
    bank=pawWishBankGeometry(rect,pondBox)
   }
   if(!bank){requestAnimationFrame(drawBank);return}
+  if(takeCoin){takeCoin.style.left=Math.max(75,Math.min(rect.width-75,bank.foot.x))+'px';takeCoin.style.top=Math.max(70,Math.min(rect.height-100,bank.foot.y+10))+'px'}
   const dpr=Math.min(2,window.devicePixelRatio||1),width=Math.round(rect.width*dpr),height=Math.round(rect.height*dpr);
   if(actor.width!==width||actor.height!==height){actor.width=width;actor.height=height}
   ag.setTransform(dpr,0,0,dpr,0,0);ag.clearRect(0,0,rect.width,rect.height);
@@ -303,16 +323,16 @@ wishPond9=function(){page(tr('The wishing pool','锦鲤许愿池'),tr('Hold a wi
    ag.save();ag.translate(x,y-lower);ag.rotate(lean);ag.drawImage(im,0,0,im.naturalWidth,split,-w/2,-top,w,top);ag.restore()
   }
   ag.restore();
-  if(f>=1&&!bankReady){bankReady=true;syncToss();home();message.textContent=tr('At the bank. Take out a Paw Coin.','到池边啦，取出一枚爪爪币吧。')}
+  if(f>=1&&!bankReady){bankReady=true;syncToss();home();message.textContent=tr('Garden keeper: Take a coin and make a quiet wish.','守园人：取枚爪爪币，默默许个愿吧。')}
   if(bankReady&&!busy&&!done&&!origin)home();
   requestAnimationFrame(drawBank)
  }
  requestAnimationFrame(drawBank);
- function cancelFlight(){if(!pond.isConnected)return;origin=null;aim.hidden=true;pond.classList.remove('wishDragging');busy=false;home();syncToss();powerFill.style.width='0%';if(!done)message.textContent=tr('Ready when you are. Aim for the bowl.','准备好了再投，瞄准小碗。')}
+ function cancelFlight(){if(!pond.isConnected)return;origin=null;aim.hidden=true;pond.classList.remove('wishDragging');busy=false;home();syncToss();powerFill.style.width='0%';if(!done)message.textContent=tr('Take your time.','慢慢来，不着急。')}
  const clampWish=(v,min,max)=>Math.max(min,Math.min(max,v));
  // A deliberate drag lands where the finger aims; a short quick flick gets a modest boost.
  const destination=(dx,dy,ms)=>{const w=Math.max(1,pond.clientWidth),h=Math.max(1,pond.clientHeight),dist=Math.hypot(dx,dy)/h,speed=dist/Math.max(.08,ms/1000),gain=1+Math.min(.85,Math.max(0,(speed-.55)*.55))*Math.max(0,1-dist/.48);const o=source(),x=clampWish(o.x+dx/w*100*gain,4,96),y=clampWish(o.y+dy/h*100*gain,5,94);return{x,y,power:Math.min(1,dist*gain)}};
- function throwWish(x,y){if(!current()||!bankReady||!held||busy||done)return;const from=source();throwAt=performance.now();busy=true;syncToss();aim.hidden=true;pond.querySelectorAll('.wishFishSpeech').forEach(v=>v.remove());message.textContent=tr('There goes your wish…','心愿飞出去了……');let hit=Math.pow((x-50)/8.4,2)+Math.pow((y-39)/6,2)<=1;let startTime=performance.now();sound(520);const distance=Math.hypot((x-from.x)*pond.clientWidth/pond.clientHeight,y-from.y),duration=460+distance*5,arc=8+distance*.26;const rim=!hit&&Math.pow((x-50)/13.8,2)+Math.pow((y-39)/9.6,2)<=1;const landingX=rim?clampWish(x+(x>=50?1:-1)*(8+distance*.045),5,95):x,landingY=rim?clampWish(y+(y>=39?7:-7),5,93):y;let bounced=false;function frame(now){if(!current()){cancelFlight();return;}let f=Math.min(1,(now-startTime)/duration);coin.style.left=(from.x+(x-from.x)*f)+'%';coin.style.top=(from.y+(y-from.y)*f-arc*Math.sin(Math.PI*f))+'%';coin.style.transform='translate(-50%,-50%) rotateY('+(f*720)+'deg) scale('+(1-.55*f)+')';if(f<1){requestAnimationFrame(frame);return}if(rim&&!bounced){bounced=true;sound(780);const bowl=pond.querySelector('.wishBowl');bowl.animate([{transform:'translate(-50%,-50%) rotate(0deg)'},{transform:'translate(-50%,-50%) rotate(3deg)'},{transform:'translate(-50%,-50%) rotate(-2deg)'},{transform:'translate(-50%,-50%) rotate(0deg)'}],{duration:260});const bounceAt=performance.now();function rebound(at){if(!current()){cancelFlight();return;}const u=Math.min(1,(at-bounceAt)/310);coin.style.left=(x+(landingX-x)*u)+'%';coin.style.top=(y+(landingY-y)*u-7*Math.sin(Math.PI*u))+'%';coin.style.transform='translate(-50%,-50%) rotate('+(u*420)+'deg) scale(.45)';if(u<1)requestAnimationFrame(rebound);else{x=landingX;y=landingY;finish()}}requestAnimationFrame(rebound);return}finish()}function finish(){if(!current()){cancelFlight();return;}coin.hidden=true;const bumped=!hit&&koiLife.collision(x,y);koiLife.splash(x,y,hit,bumped);sound(hit?660:bumped?410:280);wishLanding(pond,x,y,hit,bumped);for(let n=0;n<3;n++){setTimeout(()=>{if(!current())return;let ripple=element('i','',pond,'wishRipple'+(hit?' gold':''));ripple.style.left=x+'%';ripple.style.top=y+'%';setTimeout(()=>ripple.remove(),1100)},n*150)}if(hit){done=true;held=false;busy=false;syncToss();const settled=element('img','',pond,'settledWishCoin');settled.src='assets/visual/painted/interface/paw-coin-hud.webp';settled.alt='';settled.style.left=x+'%';settled.style.top=y+'%';settled.animate([{transform:'translate(-50%,-50%) scale(.9)',opacity:1},{transform:'translate(-50%,-50%) scale(.65)',opacity:.85}],{duration:450,fill:'forwards'});message.textContent=tr(...townReaction('koi-hit',koiComedy.hit));addItem('Wishing coin','许愿铜钱');again.hidden=false}else{misses++;let lines=[['A little closer. Your wish is still yours.','差一点点，心愿还在。'],['The koi are curious. Try aiming a little higher.','锦鲤都来看热闹了，再往中间瞄一点。'],['Even the koi are cheering for you now. Take your time.','锦鲤都在替你加油了，慢慢来。']];const outcome=bumped?'fish':rim?'rim':y>48?'short':y<31?'long':'miss';message.textContent=tr(...townReaction('koi-'+outcome,koiComedy[outcome]));if(bumped)wishFishSpeech(pond,bumped,message.textContent);setTimeout(()=>{if(!current()){cancelFlight();return}held=false;home();busy=false;syncToss();message.textContent+=tr(' Take another coin to try again.',' 再取一枚试试吧。')},650)}}requestAnimationFrame(frame)}
+ function throwWish(x,y){if(!current()||!bankReady||!held||busy||done)return;const from=source();throwAt=performance.now();busy=true;syncToss();aim.hidden=true;pond.querySelectorAll('.wishFishSpeech').forEach(v=>v.remove());message.textContent=tr('There goes your wish…','心愿飞出去了……');let hit=Math.pow((x-50)/8.4,2)+Math.pow((y-39)/6,2)<=1;let startTime=performance.now();sound(520);const distance=Math.hypot((x-from.x)*pond.clientWidth/pond.clientHeight,y-from.y),duration=460+distance*5,arc=8+distance*.26;const rim=!hit&&Math.pow((x-50)/13.8,2)+Math.pow((y-39)/9.6,2)<=1;const landingX=rim?clampWish(x+(x>=50?1:-1)*(8+distance*.045),5,95):x,landingY=rim?clampWish(y+(y>=39?7:-7),5,93):y;let bounced=false;function frame(now){if(!current()){cancelFlight();return;}let f=Math.min(1,(now-startTime)/duration);coin.style.left=(from.x+(x-from.x)*f)+'%';coin.style.top=(from.y+(y-from.y)*f-arc*Math.sin(Math.PI*f))+'%';coin.style.transform='translate(-50%,-50%) rotateY('+(f*720)+'deg) scale('+(1-.55*f)+')';if(f<1){requestAnimationFrame(frame);return}if(rim&&!bounced){bounced=true;sound(780);const bowl=pond.querySelector('.wishBowl');bowl.animate([{transform:'translate(-50%,-50%) rotate(0deg)'},{transform:'translate(-50%,-50%) rotate(3deg)'},{transform:'translate(-50%,-50%) rotate(-2deg)'},{transform:'translate(-50%,-50%) rotate(0deg)'}],{duration:260});const bounceAt=performance.now();function rebound(at){if(!current()){cancelFlight();return;}const u=Math.min(1,(at-bounceAt)/310);coin.style.left=(x+(landingX-x)*u)+'%';coin.style.top=(y+(landingY-y)*u-7*Math.sin(Math.PI*u))+'%';coin.style.transform='translate(-50%,-50%) rotate('+(u*420)+'deg) scale(.45)';if(u<1)requestAnimationFrame(rebound);else{x=landingX;y=landingY;finish()}}requestAnimationFrame(rebound);return}finish()}function finish(){if(!current()){cancelFlight();return;}coin.hidden=true;const bumped=!hit&&koiLife.collision(x,y);koiLife.splash(x,y,hit,bumped);sound(hit?660:bumped?410:280);wishLanding(pond,x,y,hit,bumped);for(let n=0;n<3;n++){setTimeout(()=>{if(!current())return;let ripple=element('i','',pond,'wishRipple'+(hit?' gold':''));ripple.style.left=x+'%';ripple.style.top=y+'%';setTimeout(()=>ripple.remove(),1100)},n*150)}landed=true;pawWishRitualProgress.coin=true;if(hit){done=true;held=false;busy=false;syncToss();const settled=element('img','',pond,'settledWishCoin');settled.src='assets/visual/painted/interface/paw-coin-hud.webp';settled.alt='';settled.style.left=x+'%';settled.style.top=y+'%';settled.animate([{transform:'translate(-50%,-50%) scale(.9)',opacity:1},{transform:'translate(-50%,-50%) scale(.65)',opacity:.85}],{duration:450,fill:'forwards'});message.textContent=tr(...townReaction('koi-hit',koiComedy.hit))+(pawWishRitualProgress.lantern?tr(' Both wishes are with the garden now.',' 两份心愿都留在花园啦。'):tr(' Shall we hang a wish lantern too?',' 要不要也挂一盏心愿灯？'));addItem('Wishing coin','许愿铜钱');again.hidden=false}else{misses++;let lines=[['A little closer. Your wish is still yours.','差一点点，心愿还在。'],['The koi are curious. Try aiming a little higher.','锦鲤都来看热闹了，再往中间瞄一点。'],['Even the koi are cheering for you now. Take your time.','锦鲤都在替你加油了，慢慢来。']];const outcome=bumped?'fish':rim?'rim':y>48?'short':y<31?'long':'miss';message.textContent=tr(...townReaction('koi-'+outcome,koiComedy[outcome]));if(bumped)wishFishSpeech(pond,bumped,message.textContent);setTimeout(()=>{if(!current()){cancelFlight();return}held=false;home();busy=false;syncToss();message.textContent+=pawWishRitualProgress.lantern?tr(' Your wish is still yours.',' 心愿还是你的。'):tr(' You can also hang a wish lantern.',' 也可以去挂一盏心愿灯。')},650)}}requestAnimationFrame(frame)}
  // The whole lower bank is a generous touch target. Capture on the pond, not the image.
  pond.addEventListener('pointerdown',e=>{
   if(!current()||!bankReady||!held||busy||done||origin||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0))return;
@@ -325,7 +345,7 @@ wishPond9=function(){page(tr('The wishing pool','锦鲤许愿池'),tr('Hold a wi
  pond.addEventListener('pointermove',e=>{
   if(!current()||!origin||busy||origin.id!==e.pointerId)return;
   e.preventDefault();const v=destination(e.clientX-origin.x,e.clientY-origin.y,performance.now()-origin.at);
-  aim.hidden=false;aim.style.left=v.x+'%';aim.style.top=v.y+'%';powerFill.style.width=Math.min(100,v.power*100)+'%';
+  aim.hidden=true;powerFill.style.width=Math.min(100,v.power*100)+'%';
  });
  function cancelWishDrag(e){if(!origin||origin.id!==e.pointerId)return;origin=null;aim.hidden=true;pond.classList.remove('wishDragging');powerFill.style.width='0%'}
  pond.addEventListener('pointerup',e=>{
@@ -336,13 +356,14 @@ wishPond9=function(){page(tr('The wishing pool','锦鲤许愿池'),tr('Hold a wi
   const v=destination(dx,dy,elapsed);powerFill.style.width=Math.min(100,v.power*100)+'%';throwWish(v.x,v.y)
  });
  pond.addEventListener('pointercancel',cancelWishDrag);pond.addEventListener('lostpointercapture',cancelWishDrag);
- takeCoin=b(q,tr('Take a Paw Coin','取一枚爪爪币'),()=>{if(!current()||!bankReady||held||busy||done)return;held=true;home();syncToss();sound(440);message.textContent=tr('Hold a wish in your heart. Swipe from your coin towards the bowl.','心里默默许个愿，再从手中的铜钱向小碗滑动。')});
+ takeCoin=b(stage,tr('Take a Paw Coin','取一枚爪爪币'),()=>{if(!current()||!bankReady||held||busy||done)return;held=true;landed=false;home();syncToss();sound(440);message.textContent=tr('Make a wish, then flick your coin towards the bowl.','默默许个愿，再把爪爪币朝小碗滑出去。')});
+ takeCoin.classList.add('pawTakeWishCoin');
  gentle=b(q,tr('Toss gently','轻轻投币'),()=>throwWish(50,39));gentle.classList.add('pawGentleToss');syncToss();
- let keyboardAim=0,keyboardPower=47;const keyboard=element('details','',q);element('summary',tr('Alternative aiming controls','其他瞄准方式'),keyboard);const controls=element('div','',keyboard,'wishKeyboard');const readout=element('output','',controls);readout.setAttribute('aria-live','polite');function updateAim(){readout.textContent=tr('Angle ','角度 ')+keyboardAim+'° · '+tr('Power ','力度 ')+keyboardPower+'%';powerFill.style.width=keyboardPower+'%'};for(const [label,description,fn] of [['←',['Aim left','向左瞄准'],()=>keyboardAim=Math.max(-45,keyboardAim-5)],['→',['Aim right','向右瞄准'],()=>keyboardAim=Math.min(45,keyboardAim+5)],['−',['Less power','减小力度'],()=>keyboardPower=Math.max(10,keyboardPower-4)],['+',['More power','加大力度'],()=>keyboardPower=Math.min(90,keyboardPower+4)]]){const btn=b(controls,label,()=>{fn();updateAim()});btn.setAttribute('aria-label',tr(...description));keyboardButtons.push(btn)}keyboardButtons.push(b(controls,tr('Throw','投币'),()=>{const a=keyboardAim*Math.PI/180;const o=source();throwWish(clampWish(o.x+Math.sin(a)*keyboardPower*pond.clientHeight/pond.clientWidth,4,96),clampWish(o.y-Math.cos(a)*keyboardPower,5,94))}));updateAim();syncToss();
-let again=b(q,tr('Make another wish','再许一个愿'),()=>{if(!current()||busy)return;done=false;held=false;misses=0;syncToss();koiLife.reset();pond.querySelectorAll('.settledWishCoin').forEach(n=>n.remove());home();again.hidden=true;message.textContent=tr('Take another Paw Coin when you are ready.','准备好了，再取一枚爪爪币。')});again.hidden=true;
+again=b(q,tr('Toss again','再投一次'),()=>{if(!current()||busy)return;done=false;held=false;landed=false;misses=0;syncToss();koiLife.reset();pond.querySelectorAll('.settledWishCoin').forEach(n=>n.remove());home();again.hidden=true;message.textContent=tr('Take another Paw Coin when you are ready.','准备好了，再取一枚爪爪币。')});again.hidden=true;
  const finishVisit=()=>{if(!current())return;koiLife.stop();cancelFlight();$('page').style.display='none';hint('Take your wish with you, or visit another spot in the garden.','带着心愿慢慢走，也可以去花园的其他地方看看。')};
- b(q,tr('Hang a private wish','挂心愿牌'),()=>{if(!current())return;koiLife.stop();cancelFlight();$('page').style.display='none';start('wishes')});
- b(q,tr('Return to the garden','回到花园'),finishVisit);
+ nextWish=b(q,tr('Write a wish','写下心愿'),()=>{if(!current()||busy||!landed)return;koiLife.stop();cancelFlight();$('page').style.display='none';start('wishes')});
+ nextWish.classList.add('pawWishContinue');
+ returnGarden=b(q,tr('Return to the garden','回到花园'),finishVisit);syncToss();
 })};
 const wishCompactVisual=document.createElement('style');wishCompactVisual.textContent=`
 #content:has(.wishRitual) .wishRitual{width:min(100%,340px,calc(43dvh * 1.06))!important;aspect-ratio:4/5!important;max-height:50dvh!important;margin:6px auto!important;touch-action:none}
@@ -526,5 +547,9 @@ const pawWishBankStyle=document.createElement('style');pawWishBankStyle.textCont
 #game #content .pawWishGarden .pawWishBankActors{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 #game #content .pawWishGarden .wishRitual{overflow:visible!important;z-index:2}
 #game #content .pawWishGarden .pawCoinTray{display:none!important}
-#game #content .pawWishGarden .wishRitual .ritualCoin{width:clamp(14px,4vw,21px)!important;height:clamp(14px,4vw,21px)!important;object-fit:contain!important}
+#game #content .pawWishGarden .wishRitual .ritualCoin{width:clamp(24px,7vw,34px)!important;height:clamp(24px,7vw,34px)!important;object-fit:contain!important}
+#game #content .pawWishGarden .pawTakeWishCoin{position:absolute!important;z-index:9!important;transform:translate(-50%,-50%);width:max-content!important;max-width:85%!important;min-height:44px!important;padding:8px 14px!important;white-space:normal!important;color:#fff4d5!important;background:#40594a!important;border:1px solid #d7bb85!important;border-radius:8px!important;box-shadow:0 3px 8px #26382e80!important;font:600 15px/1.2 Georgia,"Songti SC",serif!important}
+#game #content .pawWishGarden .pawTakeWishCoin[hidden]{display:none!important}
+#game #content .pawGardenFooter .wishThrowGuide,#game #content .pawGardenFooter .wishPower,#game #content .pawWishGarden .wishThrowGuide,#game #content .pawWishGarden .wishPower{display:none!important}
+#game #content .pawGardenActions .pawWishContinue{background:#486353!important;border:1px solid #d6ba82!important;border-radius:7px!important;text-decoration:none!important;padding:7px 12px!important}
 `;document.head.append(pawWishBankStyle);

@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/wish-path-pace-test.cjs'
+      - 'scripts/paw-painted-wish-flow-test.cjs'
       - '.github/workflows/painted-wish-walk.yml'
   workflow_dispatch:
 permissions:

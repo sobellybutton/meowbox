@@ -38,10 +38,12 @@ fs.mkdirSync(out,{recursive:true});
   const old=await page.evaluate(()=>gardenWishes.length);
   await tapTarget('paw-wish-painted-hook-0');
   await wait(n=>gardenWishes.length===n+1&&state.gardenStage==='rise',old);await shot('hang');
-  await wait(()=>state.gardenStage==='write'&&!Number.isFinite(state.pawWishReturnAt)&&hit.some(h=>h.id==='paw-wish-painted-paper'));await shot('return-to-kiosk');
+  await wait(()=>state.gardenStage==='write'&&!Number.isFinite(state.pawWishReturnAt)&&talkOpen);await shot('return-to-kiosk');
   assert.equal(await page.evaluate(()=>gardenWishes.at(-1).text),'A little sunshine');
   assert.equal(await page.evaluate(()=>gardenWishes.length),old+1);
-  assert(await page.evaluate(()=>$('page').style.display!=='block'&&!talkOpen));
+  assert(await page.evaluate(()=>$('page').style.display!=='block'&&talkOpen&&pawWishRitualProgress.lantern));
+  await page.locator('#dialogue').getByRole('button',{name:text('Toss a Paw Coin','投一枚爪爪币'),exact:true}).tap();
+  await page.locator('.wishRitual').waitFor({timeout:12000});await page.locator('.pawTakeWishCoin').waitFor({state:'visible',timeout:12000});await shot('continued-to-pond');
   assert.deepEqual(errors,[]);console.log('PASS painted garden kiosk, real wish tap, lantern carry, hook, save and return');
  }catch(e){await shot('failure').catch(()=>{});throw e}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

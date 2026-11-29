@@ -13775,7 +13775,7 @@ enter=function(id,...args){
   if(!pawFoodAdmissionValid(request,pawWishLobbyAdmission,pawFoodAdmissionView())){if(pawWishLobbyAdmission===request)pawWishLobbyAdmission=null;return}
   pawWishLobbyAdmission=null;
   if(!ready||!pawRoomImageReady(im)){hint('The garden painting could not load. Tap its gate to try again.','花园画面暂未加载成功，请再次点击入口重试。');return}
-  pawWishLobbyVisit=true;return pawWishLobbyEnterBefore(id,...args)
+  pawWishLobbyVisit=true;pawWishResetRituals();return pawWishLobbyEnterBefore(id,...args)
  })
 };
 const pawWishLobbyLoopBefore=loop;
@@ -16768,7 +16768,7 @@ drawActivity=function(...args){
   if(!atRack||!pawWishHookCurrent(run,state,'wishes',room,activity,pawArcadeInputBlocked())||used.has(slot))return;
   gardenWishes.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),text:run.pendingGardenWish,date:new Date().toLocaleDateString(),slot});save('gardenWishesV1',gardenWishes);
   run.pendingGardenWish='';run.gardenStage='rise';run.gardenRise=t;run.gardenSlot=slot;run.pawWishRiseFrom={...held};delete run.pawWishWalkAt;pawWishPhysicalClock(run,t,false);
-  addItem('Wishing lantern','许愿灯');sound(660)
+  addItem('Wishing lantern','许愿灯');pawWishRitualProgress.lantern=true;run.pawWishFollowup=true;sound(660)
  };
  ctx.save();try{
   ctx.fillStyle='#526b57';ctx.fillRect(view.x,view.y,view.w,view.h);ctx.drawImage(im,plate.x,plate.y,plate.w,plate.h);
@@ -16794,7 +16794,18 @@ drawActivity=function(...args){
    if(lantern)gardenLantern(lantern.x,lantern.y,run.gardenSlot,lantern.scale);
    if(f>=1&&canTap&&!document.hidden){run.gardenStage='write';run.pawWishReturnAt=t;pawWishPhysicalClock(run,t,false);delete run.pawWishRiseFrom;hint('Your wish has found its place.','心愿找到自己的位置了。')}
   }else if(!returning||pose.done){
-   if(returning&&canTap&&!document.hidden)delete run.pawWishReturnAt;
+   if(returning&&canTap&&!document.hidden){
+    delete run.pawWishReturnAt;
+    if(run.pawWishFollowup){
+     delete run.pawWishFollowup;
+     const valid=()=>room==='wishes'&&activity==='wishes'&&state===run;
+     if(!pawWishRitualProgress.coin)say(tr('Garden keeper','守园人'),tr('Your lantern is in good company. Shall we toss a Paw Coin too?','心愿灯找到伴了。要不要再投一枚爪爪币？'),[
+      [tr('Toss a Paw Coin','投一枚爪爪币'),()=>{if(!valid())return;closeTalk();activity=null;action('coin')}],
+      [tr('Stay in the garden','在花园多待一会儿'),closeTalk]
+     ]);
+     else say(tr('Garden keeper','守园人'),tr('Both wishes are with the garden now. No need to chase the universe for a reply.','两份心愿都留在花园啦。不用催宇宙回消息。'),[[tr('Thank you','谢谢'),closeTalk]]);
+    }
+   }
    const q=g.paper;
    ctx.save();ctx.translate(q.x,q.y);ctx.scale(q.scale,q.scale);ctx.rotate(-.08);
    round(-52,-62,104,124,3,'#f6e6c2','#b99a67');for(let i=0;i<5;i++)line(-35,-30+i*14,34,-30+i*14,'#cfb98f',.8);txt('願',0,-39,22,'#9d5e44');ctx.restore();
