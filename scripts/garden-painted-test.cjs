@@ -192,3 +192,46 @@ console.log('Catalogue return and blind box scene ownership passed.');
  assert.ok(source.includes('pawWishHookCurrent(visit,state,visitRoom,room,activity,pawArcadeInputBlocked())'));
  console.log('PASS '+n+' lantern visit ownership and reduced-motion checks');
 }
+
+
+// The wish is written at the painted kiosk and carried along the bridge.
+{
+ const a=new Function(extract('/* PAW_WISH_PHYSICAL_ROUTE_BEGIN */','/* PAW_WISH_PHYSICAL_ROUTE_END */')+';return {pawWishPhysicalGeometry,pawWishPhysicalWalk,pawWishPhysicalAssigned}')();
+ const p={x:100,y:-65,w:600,h:600*1648/928},g=a.pawWishPhysicalGeometry(p);
+ assert.equal(g.slots.length,12);assert.equal(g.path.length,7);assert.ok(g.paper.x<p.x+p.w*.25);
+ assert.ok(g.path[0].x-g.paper.x>p.w*.12,'Traveller must not overlap kiosk paper');
+ assert.ok(g.writeLabel.y-g.path[0].y>p.h*.045,'Writing label must remain below the traveller');
+ assert.ok(g.path.at(-1).scale>=.58&&g.path.at(-1).x-g.rack.x>p.w*.14,'Rack label must not cover the traveller');
+ assert.ok(g.slots.every(q=>q.x>p.x+p.w*.7&&q.x<p.x+p.w*.92&&q.y<p.y+p.h*.26));
+ let n=0;
+ for(const reverse of [false,true])for(const reduced of [false,true])for(const age of [-1,0,.2,1,2,2.8,4]){
+  const pose=a.pawWishPhysicalWalk(g.path,age,reduced,reverse);assert.ok(g.path.every(q=>Number.isFinite(q.scale)));assert.ok([pose.x,pose.y,pose.scale].every(Number.isFinite));
+  assert.equal(pose.done,reduced||age>=2.8);if(pose.done){const end=reverse?g.path[0]:g.path.at(-1);assert.ok(Math.hypot(pose.x-end.x,pose.y-end.y)<1e-8)}n++
+ }
+ for(const count of [0,1,11,12,20])for(const carrying of [false,true]){
+  const rows=a.pawWishPhysicalAssigned(Array.from({length:count},(_,i)=>({id:i,slot:i%3})),carrying);assert.equal(rows.length,Math.min(count,carrying?11:12));assert.equal(new Set(rows.map(r=>r.slot)).size,rows.length);n++
+ }
+ assert.ok(s.includes('paw-wish-painted-paper'));assert.ok(s.includes('paw-wish-painted-hook-'));assert.ok(s.includes("pawWishHookCurrent(run,state,'wishes',room,activity,pawArcadeInputBlocked())"));
+ console.log('PASS '+n+' painted wish route, placement and saved slot checks');
+}
+
+
+
+// A slow image decode must not lock the traveller into fallback art for the whole seat visit.
+{
+ const source=fs.readFileSync(path.resolve(__dirname,'../src/startup.js'),'utf8');
+ const line=source.split('\n').find(l=>l.includes('run.pawRearSeatArt=true;'));
+ assert.ok(line);
+ const update=new Function('seatAmount','run','record','pawPictureDecoded','im',line);
+ let checks=0;
+ for(const record of [{w:206,h:280},{w:215,h:283},{w:222,h:280},{w:239,h:279}]){
+  const run={},im={naturalWidth:record.w,naturalHeight:record.h};
+  update(1,run,record,()=>false,im);assert.notEqual(run.pawRearSeatArt,true);checks++;
+  update(.5,run,record,()=>true,im);assert.notEqual(run.pawRearSeatArt,true);checks++;
+  update(1,run,record,()=>true,{...im,naturalWidth:0});assert.notEqual(run.pawRearSeatArt,true);checks++;
+  update(1,run,record,()=>true,im);assert.equal(run.pawRearSeatArt,true);checks++;
+  update(1,run,record,()=>false,im);assert.equal(run.pawRearSeatArt,true);checks++;
+ }
+ assert.ok(source.includes('delete run.pawRearSeatArt;backHuman'));
+ console.log('PASS '+checks+' delayed seated artwork checks across four travellers');
+}
