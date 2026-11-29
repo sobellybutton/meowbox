@@ -10,6 +10,10 @@ for(const stage of ['folded','opening','open','tied','kept']){
   const age=i/1000,p=api.pawSlipPose(stage,age,g),q=api.pawSlipTravellerContact(stage,age,p,g);
   assert([q.foot.x,q.foot.y,p.x,p.y,p.open,p.alpha].every(Number.isFinite)&&p.alpha>=0&&p.alpha<=1&&p.open>=0&&p.open<=1);
   if(q.hand){contacts++;assert(Math.hypot(q.hand.x-q.shoulder.x,q.hand.y-q.shoulder.y)<=48*q.scale+1e-7)}
+  if(q.walking){
+   assert.equal(p.open,0);assert.equal(p.alpha,1);assert(q.hand,'Folded paper must remain in reach during the walk');
+   assert(Math.abs(p.x-q.foot.x-18)<1e-7);assert(Math.abs(p.y-q.foot.y+84)<1e-7)
+  }
   n++;
  }
  counts[stage]=contacts;
