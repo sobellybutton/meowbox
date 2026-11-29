@@ -164,3 +164,29 @@ console.log('Resting ladle retry and exclusive held-tool ownership checks passed
  assert.deepEqual(a.pawAlcoveStickContact(g,{picked:false,shake:true}).hand,g.tubeGrip);
  console.log('PASS '+(n+2)+' physical stick approach and contact checks');
 }
+
+// Interrupting a fortune station walk must preserve the last visible
+// position and resume rather than skip directly to its destination.
+{
+ const a=new Function(get('TEMPLE_JOURNEY')+';return {pawFortuneTransferClock,pawFortuneTransferFrame}')();
+ const geo={stickFoot:{x:0,y:0},stickPickFoot:{x:20,y:0},moonFoot:{x:175,y:0}};
+ for(const kind of ['confirm','retry']){
+  const q={pawFortuneTransfer:kind,pawFortuneTransferAt:10};
+  a.pawFortuneTransferClock(q,10,false);a.pawFortuneTransferClock(q,10.25,false);
+  const before=a.pawFortuneTransferFrame(q,10.25,geo);
+  a.pawFortuneTransferClock(q,10.5,true);
+  a.pawFortuneTransferClock(q,20,true);
+  a.pawFortuneTransferClock(q,21,false);
+  const restored=a.pawFortuneTransferFrame(q,21,geo);
+  assert.ok(Math.abs(before.x-restored.x)<1e-7);
+  assert.equal(restored.done,false);
+  a.pawFortuneTransferClock(q,21.25,false);
+  const after=a.pawFortuneTransferFrame(q,21.25,geo);
+  assert.ok(kind==='retry'?after.x<restored.x:after.x>restored.x);
+  a.pawFortuneTransferClock(q,24,false);
+  assert.equal(a.pawFortuneTransferFrame(q,24,geo).done,true);
+ }
+ assert.equal(a.pawFortuneTransferClock({},100,true),false);
+ assert.equal(a.pawFortuneTransferClock({pawFortuneTransfer:'confirm',pawFortuneTransferAt:0},NaN,true),false);
+ console.log('PASS temple transfer interruption, return and resumed walk');
+}
