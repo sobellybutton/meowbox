@@ -31,6 +31,7 @@ fs.mkdirSync('test-results/tarot-chair',{recursive:true});
  assert(await page.evaluate(n=>n===1||state.readSpreadSize===n,spread));
  await wait(()=>c.dataset.pawTarotSeat==='seated'&&t-pawTarotWashLastDraw<.5&&t-pawTarotHostLastDraw<.5);await shot('reading-seat');
  await wait(()=>state.readStage==='choose'&&pawTarotFanSettled(state,t,residentReducedMotion.matches)&&t-pawTarotTableLastDraw<.3&&t-pawTarotHostLastDraw<.3);await shot('selection');
+ assert(await page.evaluate(()=>{const im=pawReadingImage(pawReadingAPI(),'tarot'),p=pawReadingCoverPlate(livingBounds(),im.naturalWidth,im.naturalHeight);return pawTarotTableSlots(p).every(q=>q.y-q.h/2>=p.y+p.h*.445&&q.y+q.h/2<=p.y+p.h*.505)}),'Card fan escapes painted tabletop');
  const point=async(id)=>page.evaluate(id=>{const h=hit.find(q=>q.id===id),r=c.getBoundingClientRect();if(!h)throw Error('Missing visible target '+id);return {x:r.left+(h.x+h.w/2)*cam.scale+cam.ox,y:r.top+(h.y+h.h/2)*cam.scale+cam.oy}},id);
  for(let i=0;i<spread;i++){
   const id='paw-pick-card-'+i;
@@ -46,6 +47,7 @@ fs.mkdirSync('test-results/tarot-chair',{recursive:true});
  for(let i=0;i<spread;i++){
   await wait(i=>state.readStage==='focus'&&state.readFocus===i&&talkOpen&&state.readFlip[i]>=0,i);
   assert((await page.locator('#line').innerText()).trim().length>15,'Missing first interpretation');
+  await wait(()=>t-pawTarotConversationTableLastDraw<.3);
   await shot('meaning-'+i);
   if(i+1<spread)await tap(page.locator('#choices').getByRole('button',{name:cn?'翻下一张牌':'Turn another card',exact:true}));
  }
