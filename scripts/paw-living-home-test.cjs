@@ -96,6 +96,12 @@ const finger={id:9,x:100,y:200};
 check(pawHomeTouchTap(finger,{id:9,x:104,y:205},100),'one short floor touch');
 check(pawHomeTouchTap(finger,{id:9,x:108,y:200},650),'inclusive tap threshold');
 for(const [end,ms] of [[{id:8,x:100,y:200},100],[{id:9,x:109,y:200},100],[{id:9,x:100,y:209},100],[{id:9,x:100,y:200},651],[{id:9,x:NaN,y:200},100],[null,100],[finger,-1]])check(!pawHomeTouchTap(finger,end,ms),'reject moved, cancelled or invalid touch');
+for(const y of [68,75,81,88,94]){
+ const base=pawHomeRoomActorHeight(y,-1),starter=pawHomeRoomActorHeight(y,0);
+ check(Math.abs(starter-base*.86)<1e-8,'starter scale preserved');
+ for(const zone of [1,2]){const expanded=pawHomeRoomActorHeight(y,zone);check(expanded/starter>1.2&&expanded<=32,'expanded actor scale and render cap')}
+}
+check(pawHomeRoomActorHeight(NaN,1)===pawHomeRoomActorHeight(68,1),'invalid depth fallback');
 const now=100000000;
 check(pawTopicSeen('exchange','flowers',[['hong','bouquet',now-1]],now),'semantic topic across dialogue modes');
 check(!pawTopicSeen('exchange','flowers',[['hong','bouquet',now-86400001]],now),'topic expires');
