@@ -6114,8 +6114,8 @@ proRender=function(...args){
   hero.querySelector('.rail-platform-sign')?.remove();
   const preview=element('picture','',hero,'pawFirstRailPainting');
   const wide=element('source','',preview);wide.media=pawWideArtworkMedia;wide.srcset='assets/visual/painted/recovered/scenes/station_landscape.webp';
-  const art=element('img','',preview);art.src='assets/visual/painted/recovered/scenes/station_portrait.webp';art.alt=tr('A nostalgic railway station, with a train waiting at the platform','怀旧火车站，列车正在站台等候');
-  art.onerror=()=>{art.onerror=null;wide.srcset='assets/visual/painted/journey/landscape.webp';art.src='assets/visual/painted/journey/portrait.webp'};
+  const art=element('img','',preview);art.src='assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-11/entrance-title-portrait.webp';art.alt=tr('A quiet painted railway station in the mountains','群山间宁静的彩绘火车站');
+  art.onerror=()=>{art.onerror=null;art.src='assets/visual/painted/recovered/scenes/station_portrait.webp';};
   const heading=foot.querySelector('h1');if(heading){const tag=element('p',tr('Pawradise railway','摸鱼小镇铁路'),foot,'pawFirstRailLabel');heading.before(tag)}
  }
  if(proStep===1||proStep===2){
@@ -9832,11 +9832,17 @@ function pawTempleContactScale(camera,base=1.55){
  const c=Number.isFinite(camera)&&camera>0?camera:.65;
  return Math.max(base,Math.min(2.15,100/(94*c)))
 }
+// Reuse only the stock-free wooden face of the recovered painted holder.
+const pawIncenseHolderCrop={x:216,y:232,w:36,h:42,iw:388,ih:391};
+function pawIncenseHolderBox(rack){
+ const w=24,h=w*pawIncenseHolderCrop.h/pawIncenseHolderCrop.w;
+ return {x:rack.x-w/2,y:rack.y+4-h,w,h,lipY:rack.y+4-h}
+}
 function pawIncenseSupply(p,held,stage,age){
- const rack={x:p.x+p.w*.866,y:p.y+p.h*.543},count=Math.max(0,Math.min(3,Math.floor(held||0)));
+ const rack={x:p.x+p.w*.810,y:p.y+p.h*.543},count=Math.max(0,Math.min(3,Math.floor(held||0)));
  const taking=stage==='taking'&&count<3,removed=taking&&age>=.32;
- const slots=Array.from({length:3},(_,i)=>({x:rack.x+(i-1)*6,y:rack.y-8}));
- return {rack,slots,count,removed,remaining:slots.slice(count+(removed?1:0)),pick:slots[Math.min(2,count)],flame:{x:rack.x+30,y:rack.y-24}}
+ const box=pawIncenseHolderBox(rack),slots=Array.from({length:3},(_,i)=>({x:rack.x+(i-1)*6,y:box.lipY}));
+ return {rack,slots,count,removed,remaining:slots.slice(count+(removed?1:0)),pick:slots[Math.min(2,count)],flame:{x:rack.x+22,y:rack.y-24}}
 }
 function pawIncenseReturnFoot(p,age){
  const f=Math.max(0,Math.min(1,age/1.1)),ease=v=>v*v*(3-2*v);
@@ -9856,18 +9862,26 @@ function pawIncenseLighting(hand,flame,age){
  const contact={x:flame.x-Math.sin(angle)*length,y:flame.y+Math.cos(angle)*length};
  return {angle,reach,grip:{x:hand.x+(contact.x-hand.x)*reach,y:hand.y+(contact.y-hand.y)*reach}};
 }
+// Stand on the clear aisle beside the counter, not in front of the stool.
+function pawIncenseSideFoot(p){return {x:p.x+p.w*.716,y:p.y+p.h*.610}}
+function pawIncenseInsertion(stage,age){
+ const u=stage==='placing'?Math.max(0,Math.min(1,(age-1.9)/.2)):0,f=u*u*(3-2*u);
+ return {length:39-14*f,spacing:3.8-.8*f,fan:.065*(1-f),released:stage==='placing'&&age>=2.1}
+}
 /* PAW_TEMPLE_OWNER_CONTACT_END */
 function pawDrawIncenseSupply(supply){
  const {rack,remaining}=supply,x=rack.x,y=rack.y;
  ctx.save();try{
-  // A shallow lacquered box sits on the existing right counter.
-  ellipse(x,y+4,23,6,'#39291f38');
-  round(x-20,y-20,40,25,2,'#916443','#51382d');
-  round(x-17,y-19,34,12,1,'#59412e','#c9a474');
+  // Keep the existing countertop anchor; do not paste a second stall.
+  const box=pawIncenseHolderBox(rack),crop=pawIncenseHolderCrop,art=pawRecoveredImage('../../staging/2026-11-29-recovered-temple/incense-supply-counter.webp');
+  ellipse(x,y+4,17,5,'#39291f38');
+  ellipse(x,box.lipY,box.w/2,3.5,'#59412e');
   for(const p of remaining)incenseStem(p.x,p.y,0,false,39);
-  round(x-20,y-8,40,13,1,'#a77a4c','#60402e');
-  line(x-16,y-6,x+16,y-6,'#d4ad73',1.3);
-  const cx=x+30;ellipse(cx,y+3,6,2.4,'#5c4533');round(cx-3,y-19,6,22,1,'#bc8053','#93633d');ellipse(cx,y-24,2.7,4.8,'#ffcf81');
+  if(pawRoomImageReady(art)&&art.naturalWidth===crop.iw&&art.naturalHeight===crop.ih){
+   ctx.drawImage(art,crop.x,crop.y,crop.w,crop.h,box.x,box.y,box.w,box.h);
+  }else round(box.x,box.y,box.w,box.h,1,'#a77a4c','#60402e');
+  line(box.x,box.lipY,box.x+box.w,box.lipY,'#c9a474',1.1);
+  const cx=supply.flame.x;ellipse(cx,y+3,6,2.4,'#5c4533');round(cx-3,y-19,6,22,1,'#bc8053','#93633d');ellipse(cx,y-24,2.7,4.8,'#ffcf81');
  }finally{ctx.restore()}
 }
 function pawPrayerStep(){
@@ -9886,7 +9900,7 @@ function pawPrayerStep(){
  // No second deity, table, burner, mat or furniture over the painting.
  if(pawRoomImageReady(pawHallArt())){
   const p=pawHallPlate,xy=(u,v)=>({x:p.x+p.w*u,y:p.y+p.h*v});
-  const side=xy(.76,.655),front=xy(.50,.65),offering=xy(.61,.572),supply=pawIncenseSupply(p,held,stage,age),rack=supply.rack,burner=xy(.50,.495);
+  const side=pawIncenseSideFoot(p),front=xy(.50,.65),offering=xy(.61,.572),supply=pawIncenseSupply(p,held,stage,age),rack=supply.rack,burner=xy(.50,.495);
   const blend=(a,b,v)=>({x:a.x+(b.x-a.x)*v,y:a.y+(b.y-a.y)*v});
   const ratio=duration=>poseEase(Math.max(0,Math.min(1,age/duration)));
   let foot=side,dir='right';
@@ -9901,7 +9915,7 @@ function pawPrayerStep(){
   const lighting=stage==='lighting'?pawIncenseLighting(hand,supply.flame,age):{angle:0,grip:hand};
   const lightAngle=lighting.angle;
   const grip=stage==='placing'?blend(hand,burner,poseEase(Math.max(0,Math.min(1,(age-1.25)/.65)))):lighting.grip;
-  const placed=!!state.prayerOffered||stage==='placing'&&age>=1.98;
+  const insertion=pawIncenseInsertion(stage,age),placed=!!state.prayerOffered||insertion.released;
   const shown=placed||['returnMat','complete'].includes(stage)?0:Math.min(3,held);
   // The empty supply stays on the counter throughout the ritual.
   pawDrawIncenseSupply({...supply,remaining:['walkMat','hold','bow','offer','placing','returnMat','complete'].includes(stage)?[]:supply.remaining});
@@ -9916,9 +9930,8 @@ function pawPrayerStep(){
    if(shown||pick){
     const shoulder={x:foot.x+(dir==='left'?-6:7)*sc,y:foot.y-48*sc+q.bow*9};
     ctx.save();try{
-     if(shown){pawIncenseArm(shoulder,grip,sc,true);for(let j=0;j<shown;j++)incenseStem(grip.x+(j-(shown-1)/2)*3.8,grip.y,lightAngle+(j-(shown-1)/2)*.065,lit,39,j===0)}
-     if(pick&&supply.removed)incenseStem(pick.x,pick.y,0,false,39);
-     pawIncenseArm(shoulder,pick||grip,sc,false)
+     if(shown){pawIncenseArm(shoulder,grip,sc,!!pick);for(let j=0;j<shown;j++)incenseStem(grip.x+(j-(shown-1)/2)*insertion.spacing,grip.y,lightAngle+(j-(shown-1)/2)*insertion.fan,lit,insertion.length,j===0)}
+     if(pick){pawIncenseArm(shoulder,pick,sc,false);if(supply.removed)incenseStem(pick.x,pick.y,0,false,39)}
     }finally{ctx.restore()}
    }
   }
@@ -10935,6 +10948,14 @@ function pawFortuneTransferFrame(q,now,g){
  const duration=Math.max(.8,Math.hypot(b.x-a.x,b.y-a.y)/155),f=Math.max(0,Math.min(1,(now-q.pawFortuneTransferAt)/duration)),u=f*f*(3-2*f);
  return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,done:f>=1,retry,direction:retry?'left':'right'}
 }
+// Keep a covered or hidden station walk at its last visible position.
+function pawFortuneTransferClock(q,now,blocked){
+ if(!q?.pawFortuneTransfer||!Number.isFinite(q.pawFortuneTransferAt)||!Number.isFinite(now))return false;
+ const prev=q.pawTransferClock;
+ if(prev&&prev.kind===q.pawFortuneTransfer&&prev.start===q.pawFortuneTransferAt&&now>=prev.now&&(prev.blocked||blocked))q.pawFortuneTransferAt+=now-prev.now;
+ q.pawTransferClock={kind:q.pawFortuneTransfer,start:q.pawFortuneTransferAt,now,blocked:!!blocked};
+ return true
+}
 function pawFortuneNext(q,kind,now,blocked){
  if(blocked||!q||q.pawFortuneTransfer||!pawFortuneSlipNumber(q.pawFortuneNumber))return null;
  if(kind==='sticks'&&q.stickDelivered)return 'confirm';
@@ -11017,7 +11038,7 @@ function pawFortuneMove(action,run=state){
  const n=run.pawFortuneNumber,from=activity,to=action==='retry'?'sticks':'moon';
  releaseWalkKeys();joystickReset();
  if(pawAlcoveActive()){
-  run.pawFortuneTransfer=action;run.pawFortuneTransferAt=t;
+  run.pawFortuneTransfer=action;run.pawFortuneTransferAt=t;pawFortuneTransferClock(run,t,false);
   hint(...(action==='retry'?['Return to the holder for another stick.','回到签筒旁，重新摇一支签。']:['Carry your stick to the moon blocks.','拿着签走到筊杯旁。']));mb5AssistSync(true);return true
  }
  activity=null;state={};roomIntro();updateHUD();
@@ -11039,7 +11060,11 @@ function pawFortuneMove(action,run=state){
 function pawFortuneConfirm(run=state){return pawFortuneMove('confirm',run)}
 function pawFortuneRetry(run=state){return pawFortuneMove('retry',run)}
 const pawFortuneWalkLoopBefore=loop;
-loop=function(...args){const result=pawFortuneWalkLoopBefore(...args);pawFortuneWalkTick();return result};
+function pawFortuneTransferTick(now){
+ if(room==='temple'&&['sticks','moon'].includes(activity))pawFortuneTransferClock(state,now,document.hidden||pawArcadeInputBlocked())
+}
+document.addEventListener('visibilitychange',()=>pawFortuneTransferTick(performance.now()/1000));
+loop=function(ms,...args){pawFortuneTransferTick(ms/1000);const result=pawFortuneWalkLoopBefore(ms,...args);pawFortuneWalkTick();return result};
 const pawFortuneAssistSpecBefore=mb5AssistSpec;
 mb5AssistSpec=function(kind,q,now){
  const next=pawFortuneNext(q,kind,now,false);
@@ -13799,7 +13824,7 @@ enter=function(id,...args){
  pawWarmRoomAssets=function(id){
   if(room||activity)return pawMappedWarmBefore(id);
   const decode=im=>{if(im&&!pawPictureDecoded(im))pawReadyPicture(im,4500)};
-  if(id==='temple'){decode(pawRecoveredImage('scenes/temple_approach_portrait.webp'));decode(pawHallArt());decode(pawWaterArt());decode(pawRearGardenArt());pawWarmRearSeated(avatar??0);return}
+  if(id==='temple'){decode(pawRecoveredImage('scenes/temple_approach_portrait.webp'));decode(pawHallArt());decode(pawRecoveredImage('../../staging/2026-11-29-recovered-temple/incense-supply-counter.webp'));decode(pawWaterArt());decode(pawRearGardenArt());pawWarmRearSeated(avatar??0);return}
   if(pawReadingRoomIds.includes(id)){pawLoadReadingModule().then(api=>decode(pawReadingImage(api,id)));pawWarmReadingHost(id);if(id==='tarot')pawPrepareTarotArt();return}
   if(Object.hasOwn(pawFoodRoomSpecs,id)){decode(pawFoodImage(id));return}
   if(id==='wishes'){decode(pawWishLobbyArt());return}
@@ -16166,7 +16191,8 @@ function pawBookAnimate(opening,backwards=false){
   const cover=element('img','',leaf,'pawPassportCoverArt');cover.src=pawBookCoverPath;cover.alt='';cover.decoding='async';
   cover.onerror=()=>cover.remove();
  }else{
-  element('div','',leaf,'pawPassportTurningPaper');
+  const paper=element('div','',leaf,'pawPassportTurningPaper');
+  paper.style.backgroundImage="url('"+(backwards?'assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-09/journal-leaf-right.webp':'assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-09/journal-leaf-left.webp')+"'),url('"+pawBookPaperPath+"')";paper.style.backgroundSize='100% 100%,220px auto';paper.style.backgroundRepeat='no-repeat,repeat';
   // A turning edge leaves the new chapter readable, even during rapid taps.
   leaf.style.width='26%';leaf.style.left=backwards?'auto':'9px';leaf.style.right=backwards?'6px':'auto';
  }
@@ -16590,3 +16616,18 @@ const pawRoomCompositionCSS=document.createElement('style');pawRoomCompositionCS
 #game #content.hideoutRoomView .pawRoomBelongings .pawPersonalShelf,#game #content.hideoutRoomView .pawRoomBelongings .pawRoomExpansionFold{margin:4px 0!important}
 #game #content.hideoutRoomView:has(.pawRoomBelongings) .hideoutPrimary{margin-top:5px!important;margin-bottom:0!important}
 `;document.head.append(pawRoomCompositionCSS);
+
+/* PAW_RECOVERY_BOOK_ART_BEGIN: use the uploaded original, keep live DOM and navigation. */
+const pawRecoveryBookArt=document.createElement('style');pawRecoveryBookArt.textContent=`
+@media(orientation:portrait){
+ html #game #page[data-paw-full-book]:has(#content),html #game #page[data-paw-full-book]:has(#content[data-paw-visual-theme] [data-paw-town-scene]){
+  background:url('assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-07/Pawradise_Dock_Asset_Batch_07/journal-page-portrait.webp') center/100% 100% no-repeat,#f1e5c8 url('assets/visual/painted/recovered/ui/paper_texture.webp') center/220px auto repeat!important;
+  background-attachment:scroll!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  padding:max(5dvh,env(safe-area-inset-top,0px)) max(7%,env(safe-area-inset-right,0px)) calc(68px + env(safe-area-inset-bottom,0px)) max(10%,env(safe-area-inset-left,0px))!important;
+ }
+ html #game #page[data-paw-full-book] #content{padding:0 0 10px!important;background:transparent!important;min-width:0!important}
+ html #game #page[data-paw-full-book] #content>.pawPassportHeader{background:#f4e7ca!important}
+}
+html #game .pawPassportTurningPaper{border:0;box-shadow:none;background-position:center}
+`;document.head.append(pawRecoveryBookArt);
+/* PAW_RECOVERY_BOOK_ART_END */
