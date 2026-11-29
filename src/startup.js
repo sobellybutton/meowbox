@@ -7218,7 +7218,7 @@ function pawTarotPick(pool,chosen,index,count){
  return [...chosen,index]
 }
 function pawTarotChoiceSlots(portrait){
- const cols=portrait?4:6,w=portrait?85:88,h=portrait?110:118,dx=portrait?76:72,dy=portrait?122:132;
+ const cols=portrait?4:6,w=portrait?85:88,h=portrait?110:118,dx=portrait?103:108,dy=portrait?142:146;
  return Array.from({length:12},(_,i)=>{
   const u=(i%cols-(cols-1)/2)/((cols-1)/2);
   return {x:400+u*(cols-1)/2*dx,y:(portrait?383:408)+Math.floor(i/cols)*dy+20*u*u,w,h,angle:u*.16,hitW:dx-4}
@@ -16297,7 +16297,7 @@ function pawBookDecorate(){
   const route=[key,q.querySelector(':scope > h1')?.textContent||'',selected?.dataset.district||selected?.textContent||''].join('|');
   pawBookLeaf=leaf;pawBookPrevious=key;
   // A saved diary entry, refreshed notices or other same-leaf rerender is not a new page.
-  if(route!==pawBookRouteSignature){pawBookRouteSignature=route;pane.scrollTop=0;if(key==='home'&&q.querySelector('.hideoutScene'))pawBookRemoveMotion();else pawBookAnimate(!old,!!old&&order.indexOf(key)<order.indexOf(old))}
+  if(route!==pawBookRouteSignature){pawBookRouteSignature=route;pane.scrollTop=0;if(key==='home'&&q.querySelector('.hideoutScene')){pawBookRemoveMotion();$('game').dataset.pawBookLastMotion='direct'}else if(!(old===key&&pawBookMotion?.dataset.motion==='open'))pawBookAnimate(!old,!!old&&order.indexOf(key)<order.indexOf(old))}
  }
 }
 const pawBookPageObserver=new MutationObserver(pawBookDecorate);
