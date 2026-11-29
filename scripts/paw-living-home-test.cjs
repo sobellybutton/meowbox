@@ -43,7 +43,17 @@ for(const id of ['readingChair','chineseBench']){
   check(box.flip===k.flip&&Math.abs(box.w/box.h-record.w/record.h)<1e-8,'original artwork proportions');
  }
 }
-check(pawHomeSeatKind('futon')===null&&pawHomeSeatKind('bed')===null,'no fabricated lying pose');
+for(const [id,asset] of [['bed','single-bed'],['futon','futon'],['zabuton','floor-cushion']]){
+ const kind=pawHomeSeatKind(id);
+ check(!!kind&&pawHomeObjectInteractive(id),'physical resting interaction '+id);
+ check(pawHomeSeatArtMatches(kind,'assets/visual/staging/2026-11-27-b/room/furniture/'+asset+'.webp'),'calibrated art '+id);
+ check(!pawHomeSeatArtMatches(kind,'data:image/svg+xml,legacy'),'do not use uncalibrated art '+id);
+ for(const record of [{w:206,h:280,hip:[71,214]},{w:215,h:283,hip:[82,225]},{w:222,h:280,hip:[82,223]},{w:239,h:279,hip:[88,225]}]){
+  const a={x:40,y:100,w:100,h:84},b=pawHomeSeatBox(kind,record,a,100);
+  check(Math.abs(b.x+b.w*record.hip[0]/record.w-(a.x+a.w*kind.u))<1e-7&&Math.abs(b.y+b.h*record.hip[1]/record.h-(a.y+a.h*kind.v))<1e-7,'resting hip contact '+id);
+ }
+}
+check(pawHomeSeatKind('rug')===null,'no invented floor sleeping pose');
 check(pawHomeSeatBox(pawHomeSeatKind('readingChair'),{w:206,h:280,hip:[71,214]},{x:0,y:0,w:0,h:100},100)===null,'invalid rendered furniture geometry');
 const wideBed={l:26,r:74,u:75,d:96},bedAnchor={x:50,y:93},walker={x:15,y:90};
 check(pawHomeObjectApproach(walker,bedAnchor,[wideBed])===null,'legacy fixed offsets cannot reach a wide bed');
@@ -63,7 +73,14 @@ for(let x=8;x<=92;x+=7)for(let y=65;y<=95;y+=3){
 const defaultFinish={wall:'plain',floor:'plain'},defaultItems=[{id:'futon',x:29,y:81,kind:'rest'},{id:'lamp',x:77,y:72,kind:'light'}];
 check(pawHomeShellEligible('morning',0,defaultFinish,defaultItems,0),'starter scene uses painted plate');
 check(!pawHomeShellEligible('moon',0,defaultFinish,defaultItems,0),'unmapped theme preserved');
-check(!pawHomeShellEligible('morning',1,defaultFinish,defaultItems,0),'expanded room preserved');
+check(pawHomeShellEligible('morning',1,defaultFinish,defaultItems,0)&&pawHomeShellEligible('morning',2,defaultFinish,defaultItems,0),'both painted expansions eligible');
+for(const zone of [1,2])for(let x=8;x<=92;x+=7)for(let y=65;y<=95;y+=3){
+ const p=pawHomePlateProject({x,y},zone),q=pawHomePlateInverse(p,zone);
+ check(!!q&&Math.hypot(x-q.x,y-q.y)<1e-5,'expanded room projection round trip');
+ check(p.x>0&&p.x<100&&p.y>40&&p.y<95,'painted floor coverage');
+}
+check(pawHomePlateInverse({x:55,y:90},2)===null,'L-shaped studio void rejects movement');
+for(const zone of [1,2]){const p=pawHomePlateProject({x:77,y:72},zone),l=pawHomeLightPoints([{id:'lamp',x:77,y:72}],zone)[0];check(Math.abs(l.x-p.x)<1e-6&&Math.abs(l.y-p.y+2)<1e-6,'expanded fixture light anchor')}
 check(!pawHomeShellEligible('morning',0,{wall:'wallBlue',floor:'plain'},defaultItems,0),'paid finish preserved');
 check(!pawHomeShellEligible('morning',0,defaultFinish,[...defaultItems,{id:'frame',x:40,y:35,kind:'wall'}],0),'wall art preserved');
 check(!pawHomeShellEligible('morning',0,defaultFinish,defaultItems,1),'displayed rewards preserved');
@@ -80,6 +97,21 @@ check(lightPoints.length===2,'only valid painted lamps illuminate the room');
 for(let i=0;i<2;i++){const p=pawHomePlateProject(lightItems[i]);check(Math.abs(lightPoints[i].x-p.x)<1e-7&&Math.abs(lightPoints[i].y-(p.y-2))<1e-7,'light anchored to projected fixture')}
 check(pawHomeLightPoints([]).length===0&&pawHomeLightPoints(null).length===0,'no phantom lamp glow');
 check(pawHomeLightPoints(Array.from({length:8},()=>({id:'lamp',x:50,y:80}))).length===4,'bounded lighting layers');
+const edgeGoal=pawHomeFloorGoal({x:9.8,y:67.9},pawHomeBounds,{x:.4,y:.3});
+check(edgeGoal?.x===10&&edgeGoal?.y===68,'pixel rounding at rear floor edge');
+check(pawHomeFloorGoal({x:9,y:67},pawHomeBounds,{x:.4,y:.3})===null,'wall tap rejected');
+check(pawHomeFloorGoal({x:90.2,y:94.1},pawHomeBounds,{x:.4,y:.3})?.y===94,'front floor edge clamped');
+check(pawHomeFloorGoal(null)===null&&pawHomeFloorGoal({x:50,y:40})===null,'invalid and wall positions rejected');
+const finger={id:9,x:100,y:200};
+check(pawHomeTouchTap(finger,{id:9,x:104,y:205},100),'one short floor touch');
+check(pawHomeTouchTap(finger,{id:9,x:108,y:200},650),'inclusive tap threshold');
+for(const [end,ms] of [[{id:8,x:100,y:200},100],[{id:9,x:109,y:200},100],[{id:9,x:100,y:209},100],[{id:9,x:100,y:200},651],[{id:9,x:NaN,y:200},100],[null,100],[finger,-1]])check(!pawHomeTouchTap(finger,end,ms),'reject moved, cancelled or invalid touch');
+for(const y of [68,75,81,88,94]){
+ const base=pawHomeRoomActorHeight(y,-1),starter=pawHomeRoomActorHeight(y,0);
+ check(Math.abs(starter-base*.86)<1e-8,'starter scale preserved');
+ for(const zone of [1,2]){const expanded=pawHomeRoomActorHeight(y,zone);check(expanded/starter>1.2&&expanded<=32,'expanded actor scale and render cap')}
+}
+check(pawHomeRoomActorHeight(NaN,1)===pawHomeRoomActorHeight(68,1),'invalid depth fallback');
 const now=100000000;
 check(pawTopicSeen('exchange','flowers',[['hong','bouquet',now-1]],now),'semantic topic across dialogue modes');
 check(!pawTopicSeen('exchange','flowers',[['hong','bouquet',now-86400001]],now),'topic expires');
@@ -102,3 +134,27 @@ console.log('PASS: '+catalogueReturn()+' catalogue return context checks and 3 w
 
 assert.ok(s.includes("item.dataset.pawHomeInteraction='true'"),'physical handlers installed on furniture before accessibility decoration');
 assert.ok(!s.includes("stage.querySelectorAll('.hideoutPlaced[role=button],.figureCabinetInRoom')"),'no dependency on roles assigned later');
+
+const slots=new Function(part('/* PAW_PAINTED_CABINET_BEGIN */','/* PAW_PAINTED_CABINET_END */')+'return Array.from({length:6},(_,i)=>pawCabinetSlot(i))')();
+for(const p of slots){assert.ok(p.x-p.w/2>=10&&p.x+p.w/2<=78);assert.ok(p.y-p.h>=10&&p.y<=78)}
+assert.ok(new Set(slots.map(p=>p.x+','+p.y)).size===6);
+assert.ok(slots[0].y===slots[1].y&&slots[2].y>slots[0].y&&slots[4].y>slots[2].y);
+console.log('PASS: 14 painted cabinet slot alignment assertions');
+
+const homeLayout=require('../src/home-layout.js');
+const floorCalls=[];const floorContext={save(){},restore(){},setTransform(...a){floorCalls.push(['transform',...a])},translate(){},scale(){},beginPath(){},moveTo(...a){floorCalls.push(['point',...a])},lineTo(...a){floorCalls.push(['point',...a])},closePath(){},fill(){},drawImage(...a){floorCalls.push(['draw',this.globalCompositeOperation,...a])},globalCompositeOperation:'source-over'};
+const canvas=(w,h)=>({width:w,height:h,getContext:()=>floorContext});
+const swatch={width:344,height:344},mask={width:421,height:466};
+for(const id of ['floorOak','floorTiles','floorTatami','floorChecker']){
+ const spec=homeLayout.paintedFloorSpec(0,id);assert.ok(spec.path.endsWith(id+'.webp')&&spec.mask.endsWith('starter-floor-mask.webp'));
+ floorCalls.length=0;const out=homeLayout.paintedFloorRaster(0,id,swatch,mask,canvas);
+ assert.ok(out.width===421&&out.height===466);
+ assert.ok(floorCalls.filter(v=>v[0]==='draw').length===17);
+ assert.ok(floorCalls[0][0]==='transform'&&floorCalls[0][5]===218&&floorCalls[0][6]===212);
+ assert.ok(JSON.stringify(floorCalls.filter(v=>v[0]==='point').map(v=>v.slice(1)))===JSON.stringify(spec.clip));
+ assert.ok(floorCalls.at(-1)[1]==='destination-in'&&floorCalls.at(-1)[2]?.width===421&&floorCalls.at(-1)[2]?.height===466&&floorContext.globalCompositeOperation==='source-over');
+}
+assert.ok(homeLayout.paintedFloorSpec(1,'floorOak')===null&&homeLayout.paintedFloorSpec(0,'wallBlue')===null);
+assert.ok(homeLayout.paintedFloorRaster(0,'floorOak',swatch,{width:420,height:466},canvas)===null);
+assert.ok(homeLayout.paintedFloorRaster(0,'floorOak',{width:344,height:342},mask,canvas)===null);
+console.log('PASS: 27 painted starter floor mapping and compositing assertions');
