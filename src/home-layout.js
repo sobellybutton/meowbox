@@ -140,7 +140,7 @@
  // Keep the material's axes aligned with the floor instead of the screen.
  function paintedFloorSpec(zone,id){
   if(zone!==0||!finishIds.floor.includes(id))return null;
-  return {path:finishSpec('floor',id).path,mask:'assets/visual/staging/2026-11-29-interactive-room/starter-floor-mask.webp',width:421,height:466,origin:[218,213],u:[171,101],v:[-188,131]}
+  return {path:finishSpec('floor',id).path,mask:'assets/visual/staging/2026-11-29-interactive-room/starter-floor-mask.webp',width:421,height:466,origin:[218,212],u:[172,108],v:[-189,115],clip:[[218,212],[390,320],[208,433],[29,327]]}
  }
  function paintedFloorRaster(zone,id,source,mask,makeCanvas){
   const spec=paintedFloorSpec(zone,id);if(!spec||!source||!mask||typeof makeCanvas!=='function')return null;
@@ -153,7 +153,14 @@
   for(let y=-1;y<=2;y++)for(let x=-1;x<=2;x++){
    g.save();g.translate(x+(x%2!==0?1:0),y+(y%2!==0?1:0));g.scale(x%2!==0?-1:1,y%2!==0?-1:1);g.drawImage(source,0,0,1,1);g.restore()
   }
-  g.restore();g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0,spec.width,spec.height);g.globalCompositeOperation='source-over';
+  g.restore();
+  // The recovered candidate mask's left vertex was 17 px below the actual
+  // inner timber edge. Trace the four observed interior corners instead.
+  // A full-size alpha canvas keeps the exterior transparent, including
+  // antialiased edges, without changing any room geometry.
+  const alpha=makeCanvas(spec.width,spec.height),ag=alpha.getContext('2d');if(!ag)return null;
+  ag.beginPath();spec.clip.forEach(([x,y],i)=>i?ag.lineTo(x,y):ag.moveTo(x,y));ag.closePath();ag.fillStyle='#fff';ag.fill();
+  g.globalCompositeOperation='destination-in';g.drawImage(alpha,0,0,spec.width,spec.height);g.globalCompositeOperation='source-over';
   return out
  }
  return Object.freeze({paintedFloorSpec,paintedFloorRaster,finishSpec,floorSample,finishRaster,shell,furniture,legacyFurniture,legacyIds:Object.keys(legacyArt),plans,project,cellExists,footprint,canPlace,nearestCell,anchor,upgradeAllowed,layoutIds:Object.keys(layouts),furnitureIds:Object.keys(catalog)});
