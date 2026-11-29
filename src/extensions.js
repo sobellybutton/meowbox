@@ -340,10 +340,14 @@ function pawRitualAdvance(){
  if(activity==='moon'&&state.moonPending&&t>=state.tossUntil){
   state.moonPending=false;physicalFx('wood',.8);
   const r=state.result;
-  if(Number.isInteger(state.pawFortuneNumber)&&state.pawFortuneNumber>=1&&state.pawFortuneNumber<=12)state.pawFortuneSettledAt=t;
+  if(Number.isInteger(state.pawFortuneNumber)&&state.pawFortuneNumber>=1&&state.pawFortuneNumber<=12){
+   state.pawFortuneSettledAt=t;
+   if(r!==0)state.pawFortuneFailures=Math.min(3,Math.max(0,Number.isInteger(state.pawFortuneFailures)?state.pawFortuneFailures:0)+1)
+  }
   if(r===0)addItem('Heaven’s approval','圣杯祝福');
   if(Number.isInteger(state.pawFortuneNumber)&&state.pawFortuneNumber>=1&&state.pawFortuneNumber<=12){
    if(r===0){react('Sheng Bei! Your stick is confirmed.','圣杯！此签已获确认。');hint('Confirmed. Your fortune slip is ready; take your time reading it.','圣杯确认啦，可以领签文了。不赶时间，慢慢看。')}
+   else if(state.pawFortuneFailures>=3){react(r===1?'Yin Bei. No slip this time.':'Xiao Bei. No slip this time.',r===1?'阴杯。这次暂不领签。':'笑杯。这次暂不领签。');hint('Three unsuccessful attempts. Try another time.','三次未获确认，改天再来吧。')}
    else{react(r===1?'Yin Bei. Draw a new stick; no fortune slip yet.':'Xiao Bei. Draw a new stick; no fortune slip yet.',r===1?'阴杯。请重新摇签，暂不能领签。':'笑杯。请重新摇签，暂不能领签。');hint('No slip yet. Return to the stick holder and draw again. Even answers take their time.','这支签暂时不能领，回签筒重新摇签吧。答案也有自己的节奏。')}
   }else react(['Yes!','No.','Try again.'][r],['圣杯！','阴杯。','笑杯。'][r]);return
  }

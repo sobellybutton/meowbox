@@ -110,8 +110,8 @@ fs.mkdirSync('test-results/organic-flow',{recursive:true});
    await wait(()=>state.pawRearKoiMotion.every(v=>v.gather>.85),null,5000);
    await shot('koi-response');
    await shot('koi-feeding-complete');
-  }
-  await click(page.locator('[data-paw-garden-control="seat"]'));
+   await click(page.locator('#dialogue').getByRole('button',{name:language==='EN'?'Rest on the bench':'长椅小坐',exact:true}));
+  }else await click(page.locator('[data-paw-garden-control="seat"]'));
   await wait(()=>activity==='secretGarden'&&state.gardenSitting&&!state.pawGardenWalk.route.length,null,20000);
   await wait(()=>state.pawRearSeatRendered===true&&t-state.gardenSeatAt>=.45,null,8000);
   assert(await page.evaluate(()=>{const q=state.pawGardenWalk,p=pawRearGardenPlate,a=pawRearBenchPose(p,pawRearContactScale(q.pos[1])),box=pawRearSeatedBox(avatar??0,a.hip,a.scale);return !!box&&Math.abs(box.x+box.w-box.hipX-a.hip.x)<.01&&Math.abs(box.y+box.hipY-a.hip.y)<.01}),'Seated pose must use the painted hip anchor');
@@ -131,6 +131,7 @@ fs.mkdirSync('test-results/organic-flow',{recursive:true});
   const returnPos=await page.evaluate(()=>({x:p.x,y:p.y,door:pawFortunePainting.doors.temple.approach}));
   assert(Math.hypot(returnPos.x-returnPos.door[0],returnPos.y-returnPos.door[1])<200,'Returned away from the temple doorway: '+JSON.stringify(returnPos));
   await shot('valley-return');
+  await wait(()=>!document.querySelector('.pawVisitDirection').hidden||pawRailNearStation(p,maps[scene].st.find(v=>v[0]==='station')));
   assert.deepEqual(errors,[]);console.log('PASS real arrival, physical rear garden seating and return, temple departure '+tag);
  }catch(e){await shot('failure').catch(()=>{});throw e}
  finally{await browser.close()}
