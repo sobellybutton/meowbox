@@ -11264,7 +11264,7 @@ function pawGardenControls(run){
  const el=$('gameControls');if(!el||run!==state||activity!=='secretGarden')return;
  if(pawArcadeInputBlocked()){el.hidden=true;return}
  if(run.pawGardenLeaving){el.hidden=true;return}
- const busy=!!run.pawGardenWalk?.route.length,key=String(zh)+'|'+run.gardenSitting+'|'+busy;
+ const busy=!!run.pawGardenWalk?.route.length||!!run.pawRearGarden&&t-run.gardenFeedAt<1.2,key=String(zh)+'|'+run.gardenSitting+'|'+busy;
  if(pawGardenControlsRun===run&&pawGardenControlsKey===key&&el.querySelectorAll('[data-paw-garden-control]').length===2){el.hidden=false;return}
  el.replaceChildren();el.classList.remove('mb5ActivityAssist');el.classList.add('pawGardenControls');el.hidden=false;pawGardenControlsRun=run;pawGardenControlsKey=key;
  for(const [name,en,cn] of [['feed','Feed koi','喂锦鲤'],['seat',run.gardenSitting?'Stand up':'Sit by pond',run.gardenSitting?'起身':'池边小坐']]){
@@ -12900,7 +12900,7 @@ const pawRearGardenChooseBefore=pawGardenChoose;
 pawGardenChoose=function(run,kind){
  if(!run?.pawRearGarden)return pawRearGardenChooseBefore(run,kind);
  if(run!==state||!pawRearGardenActive()||pawArcadeInputBlocked()||run.pawGardenLeaving||!['feed','seat'].includes(kind))return;
- const q=run.pawGardenWalk;if(!q||q.route.length)return;
+ const q=run.pawGardenWalk;if(!q||q.route.length||t-run.gardenFeedAt<1.2)return;
  if(kind==='seat'&&run.gardenSitting){gardenSeat();return}
  if(run.gardenSitting){gardenSeat();if(run.gardenSitting)return}
  if(pawGardenRoute(q,kind))hint(...({feed:['Walking to the pond…','走向锦鲤池……'],seat:['Walking to the bench…','走向长椅……'],chime:['Walking to the chime…','走向风铃……'],cats:['Walking to the lucky cats…','走向招财猫……']}[kind]))
@@ -12974,13 +12974,13 @@ drawActivity=function(...args){
   }
   const age=t-run.gardenFeedAt;
   const [x,y]=xy(...q.pos),scale=Math.max(1.35,Math.min(2.25,p.h*(pawRearGardenNodes.seat[1]-.558)/32));
-  const feeding=age>=0&&age<.8&&!moving&&!run.gardenSitting&&!run.pawGardenLeaving&&Math.hypot(q.pos[0]-pawRearGardenNodes.feed[0],q.pos[1]-pawRearGardenNodes.feed[1])<.001;
+  const feeding=age>=0&&age<1.2&&!moving&&!run.gardenSitting&&!run.pawGardenLeaving&&Math.hypot(q.pos[0]-pawRearGardenNodes.feed[0],q.pos[1]-pawRearGardenNodes.feed[1])<.001;
   const hand=feeding?pawRearFeedHand(avatar??0,x,y,scale):null,food=hand?pawKoiFeedArt.frame(age,hand,32*scale,Array.from({length:5},(_,i)=>xy(.24+i*.024,.605+(i%2)*.016)),25,still):null;
   pawKoiFeedArt.draw(ctx,pawRearFeedImages,food?.jar||'closed',xy(.503,.667),49);
   if(age>=0&&age<2.8){
    for(let j=0;j<5;j++){
     const particle=food?.particles.find(v=>v.index===j),pt=food?null:pawRearGardenPellet(j,age);if(particle&&!particle.landed)pawKoiFeedArt.draw(ctx,pawRearFeedImages,'pellet',particle.point,7);else if(pt){const point=xy(...pt);if(!pawKoiFeedArt.draw(ctx,pawRearFeedImages,'pellet',point,7))ellipse(...point,1.6,1.6,'#dfc28a')}
-    const f=Math.max(0,Math.min(1,(age-.66-j*.025)/1.65));
+    const f=Math.max(0,Math.min(1,(age-.96-j*.025)/1.65));
     if(f>0&&f<1){const [rx,ry]=xy(.24+j*.024,.605+(j%2)*.016);ctx.strokeStyle='rgba(242,239,207,'+(.6*(1-f))+')';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(rx,ry,2+f*17,1+f*5,0,0,TAU);ctx.stroke()}
    }
   }
@@ -12991,7 +12991,7 @@ drawActivity=function(...args){
    const painted=seatAmount>=.98&&run.pawRearSeatArt&&pawDrawRearSeated(im,id,a.hip,scale);
    if(!painted){ctx.save();try{ctx.translate(sx,sy);ctx.scale(-1,1);drawRitualPose(0,0,scale,{seat:seatAmount,bench:true})}finally{ctx.restore()}}
   }else{delete run.pawRearSeatArt;backHuman(x,y,avatar??0,moving&&!residentReducedMotion.matches,q.dir||'up',scale)}
-  if(food?.scoop)pawKoiFeedArt.draw(ctx,pawRearFeedImages,food.scoop,hand,32*scale);
+  if(food?.scoop&&pawKoiFeedArt.draw(ctx,pawRearFeedImages,food.scoop,hand,32*scale))run.pawRearFeedVisual=food.scoop;
   const chimeAge=t-run.gardenChimeAt,catAge=t-run.pawCatAt,reduced=residentReducedMotion.matches;
   // Only the hanging paper tail moves. The beam, chain, bell and ceramic figures stay rigid.
   const breeze=reduced?0:Math.sin(t*1.45)*.42+Math.sin(t*.83)*.18;
