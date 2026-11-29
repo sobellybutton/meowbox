@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   mobile:
-    if: github.event_name != 'pull_request' || github.head_ref == 'release/hall-room-daily-notices-20261128' || github.head_ref == 'fix/my-room-physical-contact-20261129' || github.head_ref == 'fix/my-room-seating-20261129' || github.head_ref == 'fix/my-room-furniture-perimeter-20261129'
+    if: github.event_name != 'pull_request' || github.head_ref == 'release/hall-room-daily-notices-20261128' || github.head_ref == 'fix/my-room-physical-contact-20261129' || github.head_ref == 'fix/my-room-seating-20261129' || github.head_ref == 'fix/my-room-furniture-perimeter-20261129' || github.head_ref == 'fix/my-room-illustrated-starter-20261129'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -21,10 +21,11 @@ jobs:
       PAW_BROWSER: ${{ matrix.browser }}
       PAW_VIEWPORT: '390x844'
       PAW_LANGUAGE: ${{ matrix.language }}
-      PAW_HOME_SEATING: ${{ (github.head_ref == 'fix/my-room-seating-20261129' || github.head_ref == 'fix/my-room-furniture-perimeter-20261129') && '1' || '0' }}
+      PAW_HOME_SEATING: ${{ (github.head_ref == 'fix/my-room-seating-20261129' || github.head_ref == 'fix/my-room-furniture-perimeter-20261129' || github.head_ref == 'fix/my-room-illustrated-starter-20261129') && '1' || '0' }}
+      PAW_HOME_ILLUSTRATED: ${{ github.head_ref == 'fix/my-room-illustrated-starter-20261129' && '1' || '0' }}
       PAW_MOTION: no-preference
       PAW_FOUNDATION: '1'
-      PAW_HOME_PHYSICAL: ${{ (github.head_ref == 'fix/my-room-physical-contact-20261129' || github.head_ref == 'fix/my-room-seating-20261129' || github.head_ref == 'fix/my-room-furniture-perimeter-20261129') && '1' || '0' }}
+      PAW_HOME_PHYSICAL: ${{ (github.head_ref == 'fix/my-room-physical-contact-20261129' || github.head_ref == 'fix/my-room-seating-20261129' || github.head_ref == 'fix/my-room-furniture-perimeter-20261129' || github.head_ref == 'fix/my-room-illustrated-starter-20261129') && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
