@@ -1,0 +1,52 @@
+name: Pawradise recovered artwork journey
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  journey:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/recovered-art-temple-and-book-20261129'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            viewport: 360x640
+            language: EN
+          - browser: webkit
+            viewport: 390x844
+            language: 中文
+          - browser: chromium
+            viewport: 1280x720
+            language: EN
+    env:
+      PAW_BROWSER: ${{ matrix.browser }}
+      PAW_VIEWPORT: ${{ matrix.viewport }}
+      PAW_LANGUAGE: ${{ matrix.language }}
+      PAW_MOTION: no-preference
+      PAW_FOUNDATION: '1'
+      PAW_FULL_BOOK: '1'
+      PAW_OPENING_EXPERIENCE: '1'
+      PAW_CHINESE_BRAND: '1'
+      PAW_RECOVERED_BOOK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build.cjs
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          python3 -m http.server 8772 >/tmp/recovered-journey.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8772/index.html >/dev/null && break; sleep 1; done
+          node scripts/paw-entrance-test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recovered-art-${{ matrix.browser }}-${{ matrix.viewport }}-${{ matrix.language }}
+          path: test-results/entrance/
