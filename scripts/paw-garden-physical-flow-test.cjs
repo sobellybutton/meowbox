@@ -87,6 +87,19 @@ fs.mkdirSync('test-results/organic-flow',{recursive:true});
   assert.equal(await page.locator('[data-paw-garden-control]:visible').count(),2);
   assert.equal(await page.locator('[data-paw-garden-control="chime"]:visible,[data-paw-garden-control="cats"]:visible').count(),0);
   await shot('rear-garden');
+  if(process.env.PAW_RECOVERED_KOI==='1'){
+   await page.evaluate(async()=>{await Promise.all(Object.values(pawRearFeedImages).map(im=>im.decode()))});
+   const before=await page.evaluate(()=>state.gardenFeedCount);
+   await click(page.locator('[data-paw-garden-control="feed"]'));
+   await wait(()=>activity==='secretGarden'&&state.pawRearFeedVisual==='full',null,15000);
+   await shot('koi-held-scoop');
+   await wait(()=>state.pawRearFeedVisual==='empty',null,5000);
+   await shot('koi-releasing-pellets');
+   await wait(()=>t-state.gardenFeedAt>=1.2,null,5000);
+   assert.equal(await page.evaluate(()=>state.gardenFeedCount),before+1,'Exactly one feeding reward');
+   assert(await page.evaluate(()=>!state.pawGardenWalk.route.length&&Math.hypot(state.pawGardenWalk.pos[0]-pawRearGardenNodes.feed[0],state.pawGardenWalk.pos[1]-pawRearGardenNodes.feed[1])<.001),'Feeding retained traveller position');
+   await shot('koi-feeding-complete');
+  }
   await click(page.locator('[data-paw-garden-control="seat"]'));
   await wait(()=>activity==='secretGarden'&&state.gardenSitting&&!state.pawGardenWalk.route.length,null,20000);
   await shot('garden-seated');
