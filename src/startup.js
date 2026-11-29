@@ -16621,6 +16621,7 @@ const pawRoomCompositionCSS=document.createElement('style');pawRoomCompositionCS
 // calibrated. No furniture, purchase or save record is modified here.
 const pawPaintedFloorIds=new Set(['floorOak','floorTiles','floorTatami','floorChecker']);
 const pawPaintedFloorFailed=new Set(),pawPaintedFloorCache=new Map();
+const pawPaintedFloorReady=new Map();
 const pawPaintedFloorEligibleBefore=pawHomeShellEligible;
 pawHomeShellEligible=function(theme,zone,finishes,objects,display){
  const id=finishes?.floor;
@@ -16643,7 +16644,7 @@ function pawPaintedFloorImage(id){
   const raster=api.paintedFloorRaster(0,id,swatch,mask,(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c});
   if(!raster)return null;
   const data=raster.toDataURL('image/png');return await pawPaintedFloorLoad(data)?data:null
- }).catch(()=>null);
+ }).catch(()=>null).then(data=>{if(data)pawPaintedFloorReady.set(id,data);return data});
  pawPaintedFloorCache.set(id,pending);return pending
 }
 const pawPaintedFloorRefreshBefore=pawHomeRefreshShell;
@@ -16654,12 +16655,15 @@ pawHomeRefreshShell=function(stage,theme){
  if(previous&&(!valid||previous.dataset.material!==id))previous.remove();
  if(!valid||stage.querySelector('.pawPaintedFloor')?.dataset.material===id)return result;
  const shell=stage.querySelector('.pawHomeShell');if(!shell)return result;
- pawPaintedFloorImage(id).then(data=>{
+ function applyFloor(data){
   if(!stage.isConnected||stage.querySelector('.pawHomeShell')!==shell||komorebiZone!==0||komorebiFinishes().floor!==id||stage.dataset.pawHomeIllustrated!=='true')return;
   if(!data){pawPaintedFloorFailed.add(id);pawPaintedFloorCache.delete(id);hideoutPage();return}
   if(stage.querySelector('.pawPaintedFloor')?.dataset.material===id)return;
   const im=element('img','',stage,'pawPaintedFloor');im.alt='';im.draggable=false;im.dataset.material=id;im.setAttribute('aria-hidden','true');im.src=data;shell.after(im)
- });
+ }
+ // The previous visit already decoded this exact image. Reuse it during
+ // stage construction rather than showing a frame of the original floor.
+ const ready=pawPaintedFloorReady.get(id);if(ready)applyFloor(ready);else pawPaintedFloorImage(id).then(applyFloor);
  return result
 };
 const pawPaintedFloorStyle=document.createElement('style');pawPaintedFloorStyle.textContent=`
