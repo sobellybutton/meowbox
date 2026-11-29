@@ -86,11 +86,18 @@ fs.mkdirSync('test-results/organic-flow',{recursive:true});
   await wait(()=>activity==='secretGarden'&&pawRearGardenActive()&&!state.pawGardenWalk.route.length,null,25000);
   assert.equal(await page.locator('[data-paw-garden-control]:visible').count(),2);
   assert.equal(await page.locator('[data-paw-garden-control="chime"]:visible,[data-paw-garden-control="cats"]:visible').count(),0);
+  assert(await page.locator('#gameControls').evaluate(el=>el.classList.contains('pawRearObjects')&&getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'),'No permanent menu panel');
+  assert.equal(await page.locator('#back').getAttribute('aria-label'),language==='EN'?'Return to temple hall':'返回大殿');
+  for(const id of ['feed','seat']){const r=await page.locator('[data-paw-garden-control="'+id+'"]').boundingBox();assert(r&&r.width>=44&&r.height>=44&&r.y<height*.86,'Physical object hit region '+id)}
   await shot('rear-garden');
   if(process.env.PAW_RECOVERED_KOI==='1'){
    await page.evaluate(async()=>{await Promise.all(Object.values(pawRearFeedImages).map(im=>im.decode()))});
    const before=await page.evaluate(()=>state.gardenFeedCount);
    await click(page.locator('[data-paw-garden-control="feed"]'));
+   await wait(()=>activity==='secretGarden'&&state.pawRearFeedVisual==='retrieve',null,15000);
+   await shot('koi-retrieval');
+   await wait(()=>activity==='secretGarden'&&state.pawRearFeedVisual==='lift',null,5000);
+   await shot('koi-lift');
    await wait(()=>activity==='secretGarden'&&state.pawRearFeedVisual==='full',null,15000);
    await shot('koi-held-scoop');
    await wait(()=>state.pawRearFeedVisual==='empty',null,5000);
