@@ -1,0 +1,26 @@
+[
+  {
+    "file": "futon-blanket-foreground.webp",
+    "source": "assets/visual/staging/2026-11-27-b/room/furniture/futon.webp",
+    "source_git_blob": "eb43b1eaee1319f974bae992f5ab6e8e72adbee6",
+    "source_sha256": "97beba4b02880b671e766c78247f3529c1339dc5a775a4f094cc77332b2848df",
+    "sha256": "065d2b8b6f5159c12856334240a36a4bc0d71a3e23781de6d944b79e72da788c",
+    "size": [
+      353,
+      288
+    ],
+    "status": "candidate; confirm exact blanket edges, head anchor and occlusion in actual room"
+  },
+  {
+    "file": "single-bed-blanket-foreground.webp",
+    "source": "assets/visual/staging/2026-11-27-b/room/furniture/single-bed.webp",
+    "source_git_blob": "0e8bd73b1a05a18862837488816d81a75d4ef5d1",
+    "source_sha256": "c81f1ec8ac7505797ab31145587cff8dc450e34671445418d83e074d0eafd11c",
+    "sha256": "56593e1a812a5d9a6edbf942b2809804a9d47ed740fff694a391cc7d451e28cb",
+    "size": [
+      382,
+      305
+    ],
+    "status": "candidate; confirm exact blanket edges, head anchor and occlusion in actual room"
+  }
+]
