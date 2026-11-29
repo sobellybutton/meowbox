@@ -6838,6 +6838,21 @@ function pawDistrictAdvance(points,from,to,dt,speed,velocity=0,queued=false){
  const point=pawDistrictFoot(points,start.x+dx/d*amount,start.y+dy/d*amount);
  return {...point,tx:end.x,ty:end.y,velocity:v,walking:Math.hypot(end.x-point.x,end.y-point.y)>1.25||amount>.035}
 }
+// Recover modest foreground frame delays in bounded 50ms walking
+// increments. Never catch up after a long pause.
+function pawDistrictFrameBudget(dt,elapsed,continuous){
+ const safe=Number.isFinite(dt)?Math.max(0,Math.min(.05,dt)):0;
+ return continuous&&safe>0&&Number.isFinite(elapsed)&&elapsed<=.25?Math.max(safe,Math.min(.15,elapsed)):safe
+}
+function pawDistrictFrameAdvance(points,from,to,dt,speed,velocity=0,queued=false){
+ let left=Math.max(0,Math.min(.15,dt)),q={...from,tx:to.x,ty:to.y,velocity,walking:false};
+ if(left<=.05)return pawDistrictAdvance(points,from,to,left,speed,velocity,queued);
+ while(left>1e-8){
+  const slice=Math.min(.05,left);q=pawDistrictAdvance(points,q,to,slice,speed,q.velocity,queued);left-=slice;
+  if(!q.walking)break
+ }
+ return q
+}
 /* PAW_DISTRICT_GROUND_END */
 const pawDistrictSpines={fortune:pawPlayerStairs,home:paintedResidentPaths.home,island:paintedResidentPaths.island,wonder:paintedResidentPaths.wonder};
 const pawGroundLimitBefore=minY,pawGroundMaxBefore=maxY;
@@ -6875,6 +6890,8 @@ function pawPedestrianLane(points,from,to){
 const pawPedestrianFaces=new WeakMap();
 function pawResidentFacing(n){return pawPedestrianFaces.get(n)?.facing||n.facing||n.paintedFacing||'up'}
 const pawGroundStepBefore=step,pawResidentFootMotion=new WeakMap();
+let pawDistrictPlayerClock=null;
+document.addEventListener('visibilitychange',()=>{pawDistrictPlayerClock=null});
 const pawResidentMovingBefore=residentMoving;
 residentMoving=function(n){return pawResidentMovingBefore(n)&&(!pawResidentFootMotion.has(n)||pawResidentFootMotion.get(n))};
 step=function(n,dt,speed){
@@ -6901,7 +6918,11 @@ step=function(n,dt,speed){
   return result
  }
  const start=pawDistrictFoot(points,n.x,n.y),goal=pawDistrictFoot(points,n.tx,n.ty);
- const next=pawDistrictAdvance(points,start,goal,dt,speed,n.motionSpeed,!!pending);
+ const prior=pawDistrictPlayerClock,active=proposal.hidden&&!transitioning&&!document.hidden&&!talkOpen&&$('page').style.display!=='block';
+ const continuous=active&&prior?.active&&prior.scene===scene;
+ const budget=pawDistrictFrameBudget(dt,t-(prior?.now??t),continuous);
+ pawDistrictPlayerClock={now:t,scene,active};
+ const next=pawDistrictFrameAdvance(points,start,goal,budget,speed,n.motionSpeed,!!pending);
  n.x=next.x;n.y=next.y;n.tx=next.tx;n.ty=next.ty;n.motionSpeed=next.walking?next.velocity:0;
  const dx=n.x-start.x,dy=n.y-start.y,travel=Math.hypot(dx,dy);
  if(travel>.035){n.pawFacing=pawDistrictFacing(n.pawFacing||n.facing,dx,dy);n.facing=n.pawFacing;pawWalkDistance+=travel;pawGaitTravel.set(n,(pawGaitTravel.get(n)||0)+travel)}
@@ -12419,26 +12440,36 @@ function pawSlipGeometry(p=pawWaterPlate){
  return {counter:pt(.235,.50),reading:pt(.50,.55),tie:pt(.605,.482),bag:{x:counterFoot.x+18,y:counterFoot.y-54},counterFoot,rackFoot,rackCenter:pt(.585,.455),
   rows:[.419,.453,.486].map(v=>Array.from({length:7},(_,i)=>pt(.505+i*.030,v)))}
 }
+// Fold the reading close-up before walking; carry the compact paper with
+// the traveller, then move it the last few pixels to the rack or bag.
+function pawSlipTransfer(stage,age,g){
+ const ease=f=>{f=Math.max(0,Math.min(1,f));return f*f*(3-2*f)};
+ const mix=(a,b,f)=>({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f});
+ const fold=ease(age/.18),walk=stage==='tied'?ease((age-.18)/.40):0,place=ease((age-.58)/.12);
+ const foot=mix(g.counterFoot,g.rackFoot,walk),held={x:foot.x+18,y:foot.y-84};
+ const pos=age<.18?mix(g.reading,held,fold):mix(held,stage==='tied'?g.tie:g.bag,place);
+ return {foot,pose:{...pos,w:460-355*fold,h:380-298*fold,open:1-fold,alpha:1-place},walking:stage==='tied'&&age>.18&&age<.58}
+}
 function pawSlipPose(stage,age,g=pawSlipGeometry()){
  const ease=f=>{f=Math.max(0,Math.min(1,f));return f*f*(3-2*f)};
  const mix=(a,b,f)=>({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f});
  const f=stage==='folded'?0:stage==='opening'?ease(age/.75):1;
  let pos=mix(g.counter,g.reading,f),w=105+f*355,h=82+f*298,alpha=1,open=f;
  if(stage==='tied'||stage==='kept'){
-  const u=ease(age/.7);pos=mix(g.reading,stage==='tied'?g.tie:g.bag,u);w=105+355*(1-u);h=82+298*(1-u);open=1-u;alpha=1-ease((u-.78)/.22);
+  return pawSlipTransfer(stage,age,g).pose;
  }
  return {...pos,w,h,alpha,open}
 }
 // The original counter portrait has paving in front of the left cabinet
 // and an unobstructed aisle toward the lower fortune rack.
 function pawSlipTravellerContact(stage,age,pose,g){
- const scale=1.92,u=stage==='tied'?Math.max(0,Math.min(1,age/.7)):0,e=u*u*(3-2*u);
- const foot={x:g.counterFoot.x+(g.rackFoot.x-g.counterFoot.x)*e,y:g.counterFoot.y+(g.rackFoot.y-g.counterFoot.y)*e};
+ const scale=1.92,transfer=['tied','kept'].includes(stage)?pawSlipTransfer(stage,age,g):null;
+ const foot=transfer?.foot||{...g.counterFoot};
  const shoulder={x:foot.x+(stage==='tied'||stage==='kept'?5:-5)*scale,y:foot.y-63*scale};
  const foldedW=Math.min(pose.w,145,Math.min(pose.h,105)*336/194);
  const grip={x:pose.x+(stage==='kept'?-1:1)*foldedW*.42,y:pose.y};
  const compact=pose.open<=.25&&pose.alpha>.01,reach=Math.hypot(grip.x-shoulder.x,grip.y-shoulder.y)<=48*scale;
- return {foot,shoulder,hand:compact&&reach?grip:null,scale,walking:stage==='tied'&&u>0&&u<1};
+ return {foot,shoulder,hand:compact&&reach?grip:null,scale,walking:!!transfer?.walking};
 }
 function pawSlipRackCamera(w,h,p=pawWaterPlate){
  if(![w,h,p.x,p.y,p.w,p.h].every(Number.isFinite)||Math.min(w,h,p.w,p.h)<=0)return null;
@@ -12564,7 +12595,7 @@ function pawDrawCounterFortune(){
  if(run.paperStage==='opening'&&age>=.75&&!pawArcadeInputBlocked())run.paperStage='open';
  const pose=pawSlipPose(run.paperStage,age,g),words=shrinePaperLines[run.paperNumber-1],contact=pawSlipTravellerContact(run.paperStage,age,pose,g);
  if(contact.hand)pawIncenseArm(contact.shoulder,contact.hand,.72*contact.scale,false);
- backHuman(contact.foot.x,contact.foot.y,avatar??0,contact.walking,'up',contact.scale);
+ backHuman(contact.foot.x,contact.foot.y,avatar??0,contact.walking,contact.walking?'right':'up',contact.scale);
  if(Array.isArray(words))pawSlipDrawPaper(pose,run.paperNumber,tr(...words));
  if(run.paperStage==='folded')target(pose.x-pose.w/2-15,pose.y-pose.h/2-15,pose.w+30,pose.h+30,()=>{if(run===state&&!pawArcadeInputBlocked())templePaperTap()});
  // The controls below are the existing accessible open/keep/tie/rack/return
@@ -16674,10 +16705,30 @@ function pawWishPhysicalGeometry(p){
  return {paper,path,slots,rack:point(.58,.205),writeLabel:point(.31,.755)}
 }
 function pawWishPhysicalWalk(path,age,reduced=false,reverse=false){
- if(!path?.length)return null;
+ if(!Array.isArray(path)||path.length<2||!Number.isFinite(age)||!path.every(q=>q&&[q.x,q.y,q.scale].every(Number.isFinite)&&q.scale>0))return null;
  const p=reverse?path.slice().reverse():path;
- const f=reduced?1:Math.max(0,Math.min(1,age/2.8)),n=p.length-1,k=Math.min(n-1,Math.floor(f*n)),a=p[Math.max(0,k)],b=p[Math.min(n,Math.max(0,k)+1)],u=f>=1?1:f*n-Math.floor(f*n);
- return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,scale:a.scale+(b.scale-a.scale)*u,done:f>=1,facing:b.x<a.x?'left':b.x>a.x?'right':'up'}
+ // Distance weighted by local perspective: small distant footsteps cover
+ // less projected distance. Follow the same path without sudden speed jumps.
+ const lengths=p.slice(1).map((b,i)=>Math.hypot(b.x-p[i].x,b.y-p[i].y)/((p[i].scale+b.scale)/2));
+ const total=lengths.reduce((a,b)=>a+b,0),duration=2.8;
+ const f=reduced?1:Math.max(0,Math.min(1,age/duration));
+ let remaining=total*f,k=0;
+ while(k<lengths.length-1&&remaining>=lengths[k]){remaining-=lengths[k];k++}
+ const a=p[k],b=p[k+1],u=f>=1?1:lengths[k]>0?Math.min(1,remaining/lengths[k]):0;
+ const dx=b.x-a.x,dy=b.y-a.y,facing=Math.abs(dy)>=Math.abs(dx)*1.1?(dy<0?'up':'down'):(dx<0?'left':'right');
+ return {x:a.x+dx*u,y:a.y+dy*u,scale:a.scale+(b.scale-a.scale)*u,done:f>=1,facing}
+}
+// Match the actual gardenLantern string origin (0,-47), including its sway.
+// Use the traveller's projected scale, rather than a screen-fixed lantern.
+function pawWishLanternGrip(hand,actorScale,index,now,reduced=false){
+ if(!hand||![hand.x,hand.y,actorScale,now].every(Number.isFinite)||actorScale<=0||!Number.isInteger(index))return null;
+ const scale=.32*actorScale,angle=reduced?0:Math.sin(now*1.35+index)*.045;
+ return {x:hand.x-47*scale*Math.sin(angle),y:hand.y+47*scale*Math.cos(angle),scale}
+}
+function pawWishLanternTransfer(origin,target,f){
+ if(!origin||!target||![origin.x,origin.y,origin.scale,target.x,target.y,target.scale,f].every(Number.isFinite)||origin.scale<=0||target.scale<=0)return null;
+ const u=Math.max(0,Math.min(1,f)),e=u*u*(3-2*u);
+ return {x:origin.x+(target.x-origin.x)*e,y:origin.y+(target.y-origin.y)*e,scale:origin.scale+(target.scale-origin.scale)*e}
 }
 function pawWishPhysicalAssigned(records,carrying){
  const used=new Set();
@@ -16712,7 +16763,7 @@ drawActivity=function(...args){
  if(carrying&&!Number.isFinite(run.pawWishWalkAt)){run.pawWishWalkAt=t;pawWishPhysicalClock(run,t,document.hidden||pawArcadeInputBlocked())}
  const pose=carrying?pawWishPhysicalWalk(g.path,t-run.pawWishWalkAt,reduced):rising?{...g.path.at(-1),facing:'right'}:returning?pawWishPhysicalWalk(g.path,t-run.pawWishReturnAt,reduced,true):g.path[0];
  const atRack=carrying&&pose.done,canTap=!pawArcadeInputBlocked(),display=pawWishPhysicalAssigned(gardenWishes,carrying),used=new Set(display.map(v=>v.slot));
- const hand={x:pose.x+(pose.facing==='left'?-1:1)*16*pose.scale,y:pose.y-37*pose.scale},held={x:hand.x,y:hand.y+47*.32};
+ const hand={x:pose.x+(pose.facing==='left'?-1:1)*16*pose.scale,y:pose.y-37*pose.scale},held=pawWishLanternGrip(hand,pose.scale,0,t,reduced);
  const hang=slot=>{
   if(!atRack||!pawWishHookCurrent(run,state,'wishes',room,activity,pawArcadeInputBlocked())||used.has(slot))return;
   gardenWishes.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),text:run.pendingGardenWish,date:new Date().toLocaleDateString(),slot});save('gardenWishesV1',gardenWishes);
@@ -16728,7 +16779,7 @@ drawActivity=function(...args){
   backHuman(pose.x,pose.y,avatar??0,!!((carrying||returning)&&!pose.done&&!reduced),pose.facing||'left',pose.scale);
   if(carrying){
    pawIncenseArm({x:pose.x+(pose.facing==='left'?-1:1)*8*pose.scale,y:pose.y-48*pose.scale},hand,pose.scale*.8,false);
-   gardenLantern(held.x,held.y,0,.32);
+   if(held)gardenLantern(held.x,held.y,0,held.scale);
    if(atRack){
     for(let i=0;i<g.slots.length;i++){
      if(used.has(i))continue;const q=g.slots[i],r=Math.max(4,plate.w*.009);
@@ -16739,8 +16790,8 @@ drawActivity=function(...args){
     if(canTap&&free>=0)label(tr('Hang your lantern','挂上心愿灯'),g.rack.x,g.rack.y,()=>hang(free));
    }
   }else if(rising){
-   const q=g.slots[run.gardenSlot],origin=run.pawWishRiseFrom||held,f=pawWishRiseProgress(t-run.gardenRise,reduced),e=f*f*(3-2*f);
-   if(q)gardenLantern(origin.x+(q.x-origin.x)*e,origin.y+(q.y-origin.y)*e,run.gardenSlot,.32+(q.scale-.32)*e);
+   const q=g.slots[run.gardenSlot],origin=run.pawWishRiseFrom||held,f=pawWishRiseProgress(t-run.gardenRise,reduced),lantern=pawWishLanternTransfer(origin,q,f);
+   if(lantern)gardenLantern(lantern.x,lantern.y,run.gardenSlot,lantern.scale);
    if(f>=1&&canTap&&!document.hidden){run.gardenStage='write';run.pawWishReturnAt=t;pawWishPhysicalClock(run,t,false);delete run.pawWishRiseFrom;hint('Your wish has found its place.','心愿找到自己的位置了。')}
   }else if(!returning||pose.done){
    if(returning&&canTap&&!document.hidden)delete run.pawWishReturnAt;
