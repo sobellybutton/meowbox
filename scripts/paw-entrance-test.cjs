@@ -267,6 +267,24 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
         assert(!(await fold.evaluate(n=>n.open)));
        }
        await shot('room-illustrated-starter');
+       if(process.env.PAW_HOME_PAINTED_FLOOR==='1'){
+        const original=await page.evaluate(()=>({legacy:load('komorebiLegacyOwnedV1',[]),finishes:JSON.parse(JSON.stringify(hideoutPrefs.finishes||{})),furniture:JSON.stringify(hideoutFurniture)}));
+        try{
+         await page.evaluate(()=>{save('komorebiLegacyOwnedV1',[...new Set([...load('komorebiLegacyOwnedV1',[]),'floorTatami','floorChecker'])]);hideoutEditing=true;hideoutPage()});
+         for(const [id,en,zh] of [['floorTatami','Tatami flooring','榻榻米地板'],['floorChecker','Cream checker tiles','奶油棋盘砖']]){
+          const control=page.locator('.komorebiFinishChoices').getByRole('button',{name:language==='中文'?zh:en,exact:true});
+          await (width<900?control.tap():control.click());
+          const overlay=page.locator('.pawPaintedFloor[data-material="'+id+'"]');
+          await overlay.waitFor({state:'visible',timeout:15000});await overlay.evaluate(im=>im.decode());
+          assert(await page.evaluate(()=>{const s=document.querySelector('.hideoutScene'),o=s.querySelector('.pawPaintedFloor');return s.dataset.pawHomeIllustrated==='true'&&o.naturalWidth===421&&o.naturalHeight===466&&getComputedStyle(o).pointerEvents==='none'&&o.previousElementSibling?.classList.contains('pawHomeShell')}),'Masked floor retains shell and furniture ordering');
+          await shot('room-finish-'+id);
+         }
+         await page.locator('.komorebiFinishChoices').last().getByRole('button',{name:language==='中文'?'原始':'Original',exact:true}).click();
+         await page.waitForFunction(()=>!document.querySelector('.pawPaintedFloor')&&document.querySelector('.pawHomeShell')?.naturalWidth>0);
+         assert.equal(await page.evaluate(()=>JSON.stringify(hideoutFurniture)),original.furniture,'Changing finish preserves furniture');
+        }finally{await page.evaluate(v=>{hideoutPrefs.finishes=v.finishes;save('komorebiLegacyOwnedV1',v.legacy);hideoutEditing=false;saveHideout();hideoutPage()},original)}
+       }
+
       }
       if(process.env.PAW_HOME_PHYSICAL==='1'){
        const setup=await page.evaluate(()=>{
