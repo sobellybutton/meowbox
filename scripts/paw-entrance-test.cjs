@@ -240,8 +240,14 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
      if(id==='dockOwnHome'){
       const structure=await page.evaluate(()=>{const q=$('content'),room=q.querySelector('.hideoutScene'),actions=q.querySelector('.hideoutPrimary'),expansion=q.querySelector('.pawRoomExpansionFold');return {first:!!room&&!!actions&&!!(room.compareDocumentPosition(actions)&Node.DOCUMENT_POSITION_FOLLOWING),folded:!!expansion&&!expansion.open,top:room?.getBoundingClientRect().top,visible:room?.getBoundingClientRect().height}});
       assert(structure.first&&structure.folded&&structure.visible>0&&structure.top<height*.5,'Room should appear before administration: '+JSON.stringify(structure));
-      const actor=await page.evaluate(()=>{const s=document.querySelector('.hideoutScene'),a=s?.querySelector('.hideoutPlayer'),shadow=s?.querySelector('.pawHomeContactShadow');return {ratio:a?.getBoundingClientRect().height/s?.getBoundingClientRect().height,foot:a?.style.top,shadow:shadow?.style.top}});
-      assert(actor.ratio>=.22&&actor.ratio<=.31&&actor.foot===actor.shadow,'Room traveller scale and contact shadow: '+JSON.stringify(actor));
+      const actor=await page.evaluate(()=>{const s=document.querySelector('.hideoutScene'),a=s?.querySelector('.hideoutPlayer'),shadow=s?.querySelector('.pawHomeContactShadow');return {ratio:a?.getBoundingClientRect().height/s?.getBoundingClientRect().height,foot:a?.style.top,shadow:shadow?.style.top,illustrated:s?.dataset.pawHomeIllustrated==='true'}});
+      assert(actor.ratio>=(actor.illustrated?.16:.22)&&actor.ratio<=(actor.illustrated?.24:.31)&&actor.foot===actor.shadow,'Room traveller scale and contact shadow: '+JSON.stringify(actor));
+      if(process.env.PAW_HOME_ILLUSTRATED==='1'){
+       await page.waitForFunction(()=>document.querySelector('.pawHomeShell')?.naturalWidth>0);
+       assert(actor.illustrated,'Actual default room must use painted floor plate');
+       assert(await page.evaluate(()=>{const stage=document.querySelector('.hideoutScene');return [...stage.querySelectorAll('.hideoutPlaced,.hideoutPlayer')].every(el=>!!el.style.getPropertyValue('--paw-home-x')&&!!el.style.getPropertyValue('--paw-home-y'))}),'All furniture and traveller use shared projection');
+       await shot('room-illustrated-starter');
+      }
       if(process.env.PAW_HOME_PHYSICAL==='1'){
        const setup=await page.evaluate(()=>{
         const stage=document.querySelector('.hideoutScene'),lamp=stage.querySelector('.hideoutPlaced[data-furniture-id="lamp"]');
@@ -279,7 +285,8 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
        assert(geometry.dx<3&&geometry.dy<3,'Bench contact: '+JSON.stringify(geometry));
        await shot('room-seated-bench');
        const stage=page.locator('.hideoutScene'),rect=await stage.boundingBox();
-       const pos={x:rect.width*.15,y:rect.height*.92};
+       const p=await stage.evaluate(s=>pawHomeScenePoint(s,{x:15,y:92}));
+       const pos={x:rect.width*p.x/100,y:rect.height*p.y/100};
        await (width<900?stage.tap({position:pos}):stage.click({position:pos}));
        await page.waitForFunction(()=>!document.querySelector('.hideoutPlayer')?.dataset.pawHomeSeat&&!pawHomeWalk,null,{timeout:12000});
        assert(await page.evaluate(()=>!document.querySelector('.pawHomeContactShadow').hidden),'Standing foot shadow restored');
