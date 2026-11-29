@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/koi-feed-art.js'
       - 'scripts/recovered-koi-swim-test.cjs'
+      - 'scripts/paw-recovered-koi-journey-test.cjs'
       - '.github/workflows/recovered-koi-swim.yml'
   workflow_dispatch:
 permissions:
@@ -19,3 +20,35 @@ jobs:
           node-version: '22'
       - run: node scripts/recovered-koi-swim-test.cjs
       - run: node scripts/build.cjs
+
+  playable-pond:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - viewport: '320x568'
+            language: EN
+          - viewport: '390x844'
+            language: 中文
+    env:
+      PAW_VIEWPORT: ${{ matrix.viewport }}
+      PAW_LANGUAGE: ${{ matrix.language }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build.cjs
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8772 >/tmp/recovered-koi.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8772/index.html >/dev/null && break; sleep 1; done
+          node scripts/paw-recovered-koi-journey-test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recovered-koi-${{ matrix.viewport }}
+          path: test-results/pond
