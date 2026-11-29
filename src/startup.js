@@ -18,9 +18,24 @@ function toggleFigureDisplay(id){
  if(ids.length>=6){toast(tr('Six little friends fit here. Put one away first.','小柜子只能放六位小伙伴，先收起一只吧。'));return false}
  save('figureCabinetV1',[...ids,id]);return true
 }
+/* PAW_PAINTED_CABINET_BEGIN */
+// Measured on the existing 318 x 330 cabinet painting. Each figure sits
+// just above the timber shelf and inside the corresponding glass panel.
+function pawCabinetSlot(i){
+ if(!Number.isInteger(i)||i<0||i>=6)return null;
+ return {x:i%2===0?27:61.5,y:[32.5,54.5,75][Math.floor(i/2)],w:25,h:20}
+}
+/* PAW_PAINTED_CABINET_END */
+const pawPaintedCabinetPath='assets/visual/staging/2026-11-27-b/room/furniture/display-cabinet.webp';
+function pawCabinetPaint(shelf){
+ if(!shelf||shelf.dataset.pawCabinetPaint==='true')return;
+ shelf.dataset.pawCabinetPaint='true';
+ const art=element('img','',shelf,'pawCabinetPainting');art.alt='';art.draggable=false;art.setAttribute('aria-hidden','true');
+ art.onerror=()=>{delete shelf.dataset.pawCabinetPaint;art.remove()};art.src=pawPaintedCabinetPath;
+}
 function fillFigureShelf(shelf){
- const ids=figureCabinetIds();
- for(let i=0;i<6;i++){const v=boxPrizes.find(p=>p[0]===ids[i]),slot=element('span','',shelf,'figureCubby');if(v){slot.innerHTML=bagFigureIcon(v);slot.title=tr(v[0],v[1])}}
+ const ids=figureCabinetIds();pawCabinetPaint(shelf);
+ for(let i=0;i<6;i++){const v=boxPrizes.find(p=>p[0]===ids[i]),slot=element('span','',shelf,'figureCubby'),p=pawCabinetSlot(i);slot.style.setProperty('--cabinet-x',p.x+'%');slot.style.setProperty('--cabinet-y',p.y+'%');slot.style.setProperty('--cabinet-w',p.w+'%');slot.style.setProperty('--cabinet-h',p.h+'%');if(v){slot.innerHTML=bagFigureIcon(v);slot.title=tr(v[0],v[1])}}
 }
 function figureCabinetPage(back='room'){
  page(tr('Little treasure cabinet','小小手办展示柜'),tr('Every little friend has a place.','每个小伙伴都有自己的位置。'),q=>{
@@ -46,7 +61,7 @@ hideoutPage=function(){cabinetRoomBefore();const q=$('content'),stage=q.querySel
  const placed=stage.querySelector('img[data-furniture-id="displayCabinet"]');if(placed){
  const cabinet=element('button','',stage,'figureCabinetInRoom');cabinet.setAttribute('aria-label',tr('Figure display cabinet','手办展示柜'));
  cabinet.style.left=placed.style.left;cabinet.style.top=placed.style.top;cabinet.style.width=placed.style.width;cabinet.style.rotate=placed.style.rotate;cabinet.style.transform='translate(-50%,-84%)';
- cabinet.style.height='auto';cabinet.style.aspectRatio='1/1';fillFigureShelf(cabinet);cabinet.onclick=()=>figureCabinetPage();placed.replaceWith(cabinet)
+ cabinet.dataset.furnitureId='displayCabinet';cabinet.style.height='auto';cabinet.style.aspectRatio='1/1';pawHomeApplyFurnitureProjection(cabinet,{left:parseFloat(placed.style.left),top:parseFloat(placed.style.top)});fillFigureShelf(cabinet);cabinet.onclick=()=>figureCabinetPage();placed.replaceWith(cabinet)
  }
 }
 };
@@ -5379,28 +5394,72 @@ pawAmbientTick=function(now){
 const pawHomeBounds={l:10,r:90,u:68,d:94};
 // Legacy saved positions stay unchanged. The starter shell is a bilinear
 // floor plate calibrated against the four painted floor corners.
-function pawHomePlateProject(p){
- const a=.10+(p.y-65)/30*.80,b=.10+(p.x-8)/84*.80;
- return {x:100*((1-a)*(1-b)*.51+a*(1-b)*.065+(1-a)*b*.93+a*b*.50),
- y:100*((1-a)*(1-b)*.44+a*(1-b)*.70+(1-a)*b*.70+a*b*.93)}
+const pawHomePlates=[
+ {asset:'starter',width:421,height:466,points:[[.51,.44],[.93,.70],[.50,.93],[.065,.70]]},
+ {asset:'side-extension',width:677,height:516,points:[[.68,.407],[.96,.65],[.30,.935],[.045,.70]]},
+ {asset:'l-shaped-extension',width:690,height:522,points:[[.56,.405],[.96,.69],[.723,.875],[.548,.735],[.275,.94],[.052,.748]],centre:[.54,.63]}
+];
+const pawHomeStudioLogical=[[0,0],[1,0],[1,1],[.55,1],[0,1],[0,.55]];
+function pawHomeTriangleMap(p,source,centre,destination,targetCentre){
+ for(let i=0;i<source.length;i++){
+  const j=(i+1)%source.length,a=source[i],b=source[j],ux=a[0]-centre[0],uy=a[1]-centre[1],vx=b[0]-centre[0],vy=b[1]-centre[1],det=ux*vy-uy*vx;
+  if(Math.abs(det)<1e-10)continue;
+  const dx=p[0]-centre[0],dy=p[1]-centre[1],u=(dx*vy-dy*vx)/det,v=(ux*dy-uy*dx)/det;
+  if(u< -1e-8||v< -1e-8||u+v>1+1e-8)continue;
+  const x=destination[i],y=destination[j];
+  return [targetCentre[0]+u*(x[0]-targetCentre[0])+v*(y[0]-targetCentre[0]),targetCentre[1]+u*(x[1]-targetCentre[1])+v*(y[1]-targetCentre[1])]
+ }
+ return null
 }
-function pawHomePlateInverse(p){
+function pawHomePlateProject(p,zone=0){
+ const a=.10+(p.y-65)/30*.80,b=.10+(p.x-8)/84*.80,plate=pawHomePlates[zone]||pawHomePlates[0];
+ if(zone===2){
+  const q=pawHomeTriangleMap([b,a],pawHomeStudioLogical,[.5,.5],plate.points,plate.centre);
+  return q?{x:q[0]*100,y:q[1]*100}:{x:NaN,y:NaN}
+ }
+ const [o,r,f,l]=plate.points;
+ return {x:100*((1-a)*(1-b)*o[0]+a*(1-b)*l[0]+(1-a)*b*r[0]+a*b*f[0]),
+ y:100*((1-a)*(1-b)*o[1]+a*(1-b)*l[1]+(1-a)*b*r[1]+a*b*f[1])}
+}
+function pawHomePlateInverse(p,zone=0){
  if(!p||![p.x,p.y].every(Number.isFinite))return null;
+ if(zone===2){
+  const plate=pawHomePlates[2],q=pawHomeTriangleMap([p.x/100,p.y/100],plate.points,plate.centre,pawHomeStudioLogical,[.5,.5]);
+  return q?{x:8+(q[0]-.10)*84/.80,y:65+(q[1]-.10)*30/.80}:null
+ }
  let x=50,y=80;
  for(let i=0;i<8;i++){
-  const q=pawHomePlateProject({x,y}),dx=pawHomePlateProject({x:x+.01,y}),dy=pawHomePlateProject({x,y:y+.01});
+  const q=pawHomePlateProject({x,y},zone),dx=pawHomePlateProject({x:x+.01,y},zone),dy=pawHomePlateProject({x,y:y+.01},zone);
   const a=(dx.x-q.x)/.01,b=(dy.x-q.x)/.01,c=(dx.y-q.y)/.01,d=(dy.y-q.y)/.01,det=a*d-b*c;
   if(!Number.isFinite(det)||Math.abs(det)<1e-8)return null;
   const u=p.x-q.x,v=p.y-q.y;x+=(d*u-b*v)/det;y+=(a*v-c*u)/det;
  }
- const q=pawHomePlateProject({x,y});
+ const q=pawHomePlateProject({x,y},zone);
  return Math.hypot(q.x-p.x,q.y-p.y)<.01?{x,y}:null
 }
 function pawHomeShellEligible(theme,zone,finishes,objects,display){
- return theme==='morning'&&zone===0&&finishes?.wall==='plain'&&finishes?.floor==='plain'&&Array.isArray(objects)&&!display&&objects.every(v=>v&&Number.isFinite(Number(v.x))&&Number.isFinite(Number(v.y))&&Number(v.y)>=65&&!['board','frame','chineseLantern','displayCabinet'].includes(v.id)&&v.kind!=='wall')
+ return theme==='morning'&&[0,1,2].includes(zone)&&finishes?.wall==='plain'&&finishes?.floor==='plain'&&Array.isArray(objects)&&!display&&objects.every(v=>v&&Number.isFinite(Number(v.x))&&Number.isFinite(Number(v.y))&&Number(v.y)>=65&&!['board','frame','chineseLantern'].includes(v.id)&&v.kind!=='wall')
 }
-function pawHomeScenePoint(stage,p){return stage?.dataset.pawHomeIllustrated==='true'?pawHomePlateProject(p):p}
-function pawHomeInputPoint(stage,x,y){return stage?.dataset.pawHomeIllustrated==='true'?pawHomePlateInverse({x,y}):{x,y}}
+function pawHomeScenePoint(stage,p){return stage?.dataset.pawHomeIllustrated==='true'?pawHomePlateProject(p,Number(stage.dataset.pawHomePlate)||0):p}
+function pawHomeInputPoint(stage,x,y){return stage?.dataset.pawHomeIllustrated==='true'?pawHomePlateInverse({x,y},Number(stage.dataset.pawHomePlate)||0):{x,y}}
+// Touch events round screen coordinates to device pixels. Near a projected
+// floor edge, accept that small rounding error without permitting wall taps.
+function pawHomeFloorGoal(p,bounds=pawHomeBounds,epsilon={x:0,y:0}){
+ if(!p||![p.x,p.y].every(Number.isFinite))return null;
+ if(p.x<bounds.l-epsilon.x||p.x>bounds.r+epsilon.x||p.y<bounds.u-epsilon.y||p.y>bounds.d+epsilon.y)return null;
+ return {x:Math.max(bounds.l,Math.min(bounds.r,p.x)),y:Math.max(bounds.u,Math.min(bounds.d,p.y))}
+}
+// Preserve the exact finger location instead of browser-adjusted synthetic
+// clicks, which can otherwise snap a nearby floor tap to a piece of furniture.
+// Keep the original actor proportions on wider illustrated rooms. Height
+// is measured in the room's own plane, not in viewport pixels.
+function pawHomeRoomActorHeight(y,plate=-1){
+ const h=Math.max(23,Math.min(29,23+(Number.isFinite(y)?y-68:0)*6/26));
+ return h*(plate===0?.86:plate===1||plate===2?1.06:1)
+}
+function pawHomeTouchTap(start,end,elapsed){
+ return !!start&&!!end&&start.id===end.id&&[start.x,start.y,end.x,end.y,elapsed].every(Number.isFinite)&&elapsed>=0&&elapsed<=650&&Math.hypot(start.x-end.x,start.y-end.y)<=8
+}
 function pawHomeProjectedCSS(node,stage,p){
  const q=pawHomeScenePoint(stage,p);
  if(stage?.dataset.pawHomeIllustrated==='true'){node.style.setProperty('--paw-home-x',q.x+'%');node.style.setProperty('--paw-home-y',q.y+'%')}
@@ -5482,17 +5541,25 @@ function pawHomeContactCandidates(anchor,target,bounds=pawHomeBounds){
 }
 // The accessibility wrapper assigns roles after this walk wrapper has run.
 function pawHomeObjectInteractive(id){
- return ['board','frame','shelf','lamp','shojiLamp','chineseLantern','retroTV','displayCabinet','bed','futon','readingChair','chineseBench'].includes(id)
+ return ['board','frame','shelf','lamp','shojiLamp','chineseLantern','retroTV','displayCabinet','bed','futon','readingChair','chineseBench','zabuton'].includes(id)
 }
 function pawHomeRequiresApproach(id,anchor){
  return pawHomeObjectInteractive(id)&&!['board','frame','chineseLantern'].includes(id)&&Number.isFinite(anchor.x)&&Number.isFinite(anchor.y)&&anchor.y>=pawHomeBounds.u
 }
 // Contact anchors are measured on the existing painted furniture and
 // seated character assets. Arbitrarily rotated furniture has no matching pose.
-function pawHomeSeatKind(id){return id==='readingChair'?{u:.36,v:.55,flip:true}:id==='chineseBench'?{u:.48,v:.18,flip:false}:null}
+function pawHomeSeatKind(id){
+ return id==='readingChair'?{u:.36,v:.55,flip:true}:id==='chineseBench'?{u:.48,v:.18,flip:false}:
+ id==='futon'?{u:.48,v:.54,flip:false,scale:.72,asset:'futon'}:
+ id==='bed'?{u:.58,v:.52,flip:false,scale:.78,asset:'single-bed'}:
+ id==='zabuton'?{u:.46,v:.47,flip:false,scale:.72,asset:'floor-cushion'}:null
+}
+function pawHomeSeatArtMatches(kind,src){
+ return !!kind&&(!kind.asset||typeof src==='string'&&src.endsWith('/room/furniture/'+kind.asset+'.webp'))
+}
 function pawHomeSeatBox(kind,record,art,actorHeight){
  if(!kind||!record||!art||![art.x,art.y,art.w,art.h,actorHeight,record.w,record.h,...record.hip].every(Number.isFinite)||Math.min(art.w,art.h,actorHeight,record.w,record.h)<=0)return null;
- const h=actorHeight*.78,w=h*record.w/record.h,hipX=art.x+art.w*kind.u,hipY=art.y+art.h*kind.v;
+ const h=actorHeight*(kind.scale??.78),w=h*record.w/record.h,hipX=art.x+art.w*kind.u,hipY=art.y+art.h*kind.v;
  return {x:hipX-w*(kind.flip?1-record.hip[0]/record.w:record.hip[0]/record.w),y:hipY-h*record.hip[1]/record.h,w,h,hipX,hipY,flip:kind.flip}
 }
 // First frame records from the checked action manifest. Use the painted
@@ -5513,10 +5580,10 @@ function pawHomeFootPercent(record){
 }
 // Lighting uses the same floor coordinates as the furniture and never
 // creates a separate clickable object or changes the player's save.
-function pawHomeLightPoints(items){
+function pawHomeLightPoints(items,zone=0){
  if(!Array.isArray(items))return [];
  return items.filter(v=>v&&['lamp','shojiLamp'].includes(v.id)&&Number.isFinite(v.x)&&Number.isFinite(v.y)).slice(0,4).map(v=>{
-  const p=pawHomePlateProject(v);return {x:Math.max(0,Math.min(100,p.x)),y:Math.max(0,Math.min(100,p.y-2))}
+  const p=pawHomePlateProject(v,zone);return {x:Math.max(0,Math.min(100,p.x)),y:Math.max(0,Math.min(100,p.y-2))}
  })
 }
 function pawHomeDirection(a,b,aspect=1){
@@ -5536,6 +5603,7 @@ function pawHomeSit(stage,player,item,point,note){
  const id=item.dataset.furnitureId,kind=pawHomeSeatKind(id),record=pawTarotChairRecords[avatar??0],im=pawTarotChairImage(avatar??0);
  const rotation=Number.parseFloat(item.style.rotate)||0;
  if(!kind||Math.abs(rotation%360)>1e-6){note.textContent=tr('Turn the seat upright to sit here.','把座椅转正就能坐啦。');return false}
+ if(!pawHomeSeatArtMatches(kind,item.getAttribute('src'))){note.textContent=tr('The resting spot is still getting ready.','休息的小角落还在准备。');return false}
  if(!record||!pawRoomImageReady(im)||!item.complete||!item.naturalWidth||!item.naturalHeight){note.textContent=tr('The seat is not quite ready. Try again.','座位还没准备好，再试一次吧。');return false}
  const frame=stage.getBoundingClientRect(),r=item.getBoundingClientRect();
  if(!frame.width||!frame.height||!r.width||!r.height)return false;
@@ -5562,7 +5630,7 @@ function pawHomeItemBlock(stage,im){
 function pawHomeStageBlocks(stage){
  return [...stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')].map(im=>pawHomeItemBlock(stage,im)).filter(Boolean)
 }
-function pawHomeActorHeight(y,stage){const h=Math.max(23,Math.min(29,23+(Number.isFinite(y)?y-68:0)*6/26));return stage?.dataset.pawHomeIllustrated==='true'?h*.86:h}
+function pawHomeActorHeight(y,stage){return pawHomeRoomActorHeight(y,stage?.dataset.pawHomeIllustrated==='true'?Number(stage.dataset.pawHomePlate)||0:-1)}
 function pawHomeActorPosition(player,stage,point){
  player.style.setProperty('--paw-home-height',pawHomeActorHeight(point.y,stage)+'%');
  let shadow=stage.querySelector('.pawHomeContactShadow');
@@ -5624,7 +5692,7 @@ hideoutPage=function(...args){
  const previous=pawHomePositions.get(key)||fallback,point=pawHomeSafe(previous,blocks)?{...previous}:pawHomeNearest(previous,pawHomeGrid(blocks));
  if(!point){const note=element('small',tr('Move a little furniture to make room for walking.','挪一挪家具，就有地方走动啦。'),q,'pawHomeWalkHint');stage.after(note);return result}
  stage.dataset.pawWalkable='true';player.classList.add('pawHomeWalker');pawHomeActorPosition(player,stage,point);pawHomeActorArt(player,'down',false,0);
- if(stage.querySelector('.hideoutPlaced[data-furniture-id="readingChair"],.hideoutPlaced[data-furniture-id="chineseBench"]'))pawTarotChairImage(avatar??0);
+ if(stage.querySelector('.hideoutPlaced[data-furniture-id="readingChair"],.hideoutPlaced[data-furniture-id="chineseBench"],.hideoutPlaced[data-furniture-id="bed"],.hideoutPlaced[data-furniture-id="futon"],.hideoutPlaced[data-furniture-id="zabuton"]'))pawTarotChairImage(avatar??0);
  // Keep the existing furniture and item click handlers. Only an empty floor
  // tap moves the player, and no saved furniture record is changed.
  for(const im of stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')){
@@ -5637,11 +5705,39 @@ hideoutPage=function(...args){
  note.setAttribute('role','status');note.setAttribute('aria-live','polite');
  const playerClick=player.onclick;player.onclick=function(...a){if(pawHomeStand(stage,player,point)){note.textContent='';return}return playerClick?.apply(this,a)};
  stage.tabIndex=0;stage.setAttribute('aria-label',tr('My room. Tap the floor or use arrow keys to walk.','我的小窝。点击地板或使用方向键行走。'));
+ const floorBlockedSelector='.hideoutPlaced,.hideoutDisplay,.figureCabinetInRoom,.hideoutPlayer[data-paw-home-seat],button,[role=button]';
+ function floorTap(clientX,clientY){
+  const r=stage.getBoundingClientRect();if(!r.width||!r.height)return false;
+  const x=(clientX-r.left)/r.width*100,y=(clientY-r.top)/r.height*100,raw=pawHomeInputPoint(stage,x,y);
+  // Derive tolerance from the actual inverse projection at this touch.
+  const samples=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>pawHomeInputPoint(stage,x+dx*100/r.width,y+dy*100/r.height)).filter(Boolean);
+  const epsilon=raw?{x:Math.min(3,Math.max(.01,...samples.map(p=>Math.abs(p.x-raw.x)))*1.5),y:Math.min(3,Math.max(.01,...samples.map(p=>Math.abs(p.y-raw.y)))*1.5)}:{x:0,y:0};
+  const goal=pawHomeFloorGoal(raw,pawHomeBounds,epsilon);if(!goal)return false;
+  if(!pawHomeMoveTo(stage,player,point,key,goal,note))note.textContent=tr('A piece of furniture is in the way.','这边被家具挡住啦。');
+  return true
+ }
+ const bareFloorAt=(x,y)=>{const hit=document.elementFromPoint(x,y);return !!hit&&stage.contains(hit)&&!hit.closest(floorBlockedSelector)};
+ let floorTouch=null;
+ const finger=t=>({id:t.identifier,x:t.clientX,y:t.clientY});
+ stage.addEventListener('touchstart',e=>{
+  floorTouch=null;if(e.touches.length!==1)return;
+  const t=finger(e.touches[0]);if(bareFloorAt(t.x,t.y))floorTouch={...t,at:performance.now()}
+ },{capture:true,passive:true});
+ stage.addEventListener('touchmove',e=>{
+  if(!floorTouch)return;
+  if(e.touches.length!==1||!pawHomeTouchTap(floorTouch,finger(e.touches[0]),0))floorTouch=null
+ },{capture:true,passive:true});
+ stage.addEventListener('touchcancel',()=>{floorTouch=null},{capture:true,passive:true});
+ stage.addEventListener('touchend',e=>{
+  const start=floorTouch;floorTouch=null;
+  if(!start||e.touches.length||e.changedTouches.length!==1||!e.cancelable||hideoutEditing||!stage.isConnected)return;
+  const end=finger(e.changedTouches[0]);
+  if(!pawHomeTouchTap(start,end,performance.now()-start.at)||!bareFloorAt(end.x,end.y))return;
+  if(floorTap(end.x,end.y)){e.preventDefault();e.stopImmediatePropagation()}
+ },{capture:true,passive:false});
  stage.addEventListener('click',e=>{
-  if(e.target.closest('.hideoutPlaced,.hideoutDisplay,.figureCabinetInRoom,.hideoutPlayer,button,[role=button]'))return;
-  const r=stage.getBoundingClientRect(),goal=pawHomeInputPoint(stage,(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);
-  if(!goal||goal.y<pawHomeBounds.u||goal.y>pawHomeBounds.d+3||(stage.dataset.pawHomeIllustrated==='true'&&(goal.x<8||goal.x>92)))return;
-  if(!pawHomeMoveTo(stage,player,point,key,goal,note))note.textContent=tr('A piece of furniture is in the way.','这边被家具挡住啦。')
+  if(e.target.closest(floorBlockedSelector))return;
+  floorTap(e.clientX,e.clientY)
  });
  for(const item of stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')){
   const id=item.dataset.furnitureId||(item.classList.contains('figureCabinetInRoom')?'displayCabinet':'');
@@ -16674,15 +16770,15 @@ drawActivity=function(...args){
 // renderer until their matching perspective has been calibrated.
 const pawHomeShellPath='assets/visual/staging/2026-11-27-b/room/shells/starter.webp';
 const pawHomeShellWarm=new Image();pawHomeShellWarm.src=pawHomeShellPath;
-let pawHomeShellFailed=false;
+const pawHomeShellFailed=new Set();
 function pawHomeRefreshShell(stage,theme){
- const eligible=!pawHomeShellFailed&&pawHomeShellEligible(theme.id,komorebiZone,komorebiFinishes(),mbHomeObjects(komorebiZone),hideoutPrefs.display.length);
+ const zone=komorebiZone,plate=pawHomePlates[zone],eligible=!!plate&&!pawHomeShellFailed.has(zone)&&pawHomeShellEligible(theme.id,komorebiZone,komorebiFinishes(),mbHomeObjects(komorebiZone),hideoutPrefs.display.length);
  if(eligible&&stage.dataset.pawHomeIllustrated!=='true'){
-  stage.dataset.pawHomeIllustrated='true';stage.innerHTML='';
+  stage.dataset.pawHomeIllustrated='true';stage.dataset.pawHomePlate=String(zone);stage.style.setProperty('--paw-home-aspect',plate.width+' / '+plate.height);stage.style.setProperty('--paw-home-furniture-scale',zone===0?'.72':'.68');stage.innerHTML='';
   const shell=element('img','',stage,'pawHomeShell');shell.alt='';shell.setAttribute('aria-hidden','true');shell.draggable=false;
-  shell.onerror=()=>{pawHomeShellFailed=true;if(stage.isConnected)hideoutPage()};shell.src=pawHomeShellPath
+  shell.onerror=()=>{pawHomeShellFailed.add(zone);if(stage.isConnected)hideoutPage()};shell.src='assets/visual/staging/2026-11-27-b/room/shells/'+plate.asset+'.webp'
  }else if(!eligible&&stage.dataset.pawHomeIllustrated==='true'){
-  delete stage.dataset.pawHomeIllustrated;stage.innerHTML=hideoutSceneArt(theme)
+  delete stage.dataset.pawHomeIllustrated;delete stage.dataset.pawHomePlate;stage.style.removeProperty('--paw-home-aspect');stage.style.removeProperty('--paw-home-furniture-scale');stage.innerHTML=hideoutSceneArt(theme)
  }
 }
 function pawHomeApplyFurnitureProjection(im,pose){
@@ -16692,9 +16788,9 @@ function pawHomeApplyFurnitureProjection(im,pose){
  if(stage.dataset.pawHomeIllustrated==='true')im.style.zIndex=String(pawHomeLayer(p.y,im.dataset.furnitureId==='rug'?'rug':'floor'))
 }
 const pawHomeIllustratedCSS=document.createElement('style');pawHomeIllustratedCSS.textContent=`
-#game #content .hideoutScene[data-paw-home-illustrated=true]{background:transparent!important;border:0!important;border-radius:0!important;aspect-ratio:421/466!important;max-height:none!important;isolation:isolate}
+#game #content .hideoutScene[data-paw-home-illustrated=true]{background:transparent!important;border:0!important;border-radius:0!important;aspect-ratio:var(--paw-home-aspect,421/466)!important;max-height:none!important;isolation:isolate}
 #game #content .hideoutScene .pawHomeShell{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:0;user-select:none}
-#game #content .hideoutScene[data-paw-home-illustrated=true] .hideoutPlaced{left:var(--paw-home-x)!important;top:var(--paw-home-y)!important;width:calc(var(--paw-home-width)*.72)!important;max-height:28%!important;transform:translate(-50%,-100%)!important;transform-origin:50% 100%!important}
+#game #content .hideoutScene[data-paw-home-illustrated=true] .hideoutPlaced{left:var(--paw-home-x)!important;top:var(--paw-home-y)!important;width:calc(var(--paw-home-width)*var(--paw-home-furniture-scale,.72))!important;max-height:28%!important;transform:translate(-50%,-100%)!important;transform-origin:50% 100%!important}
 #game #content .hideoutScene[data-paw-home-illustrated=true] .hideoutPlayer:not([data-paw-home-seat]),#game #content .hideoutScene[data-paw-home-illustrated=true] .pawHomeContactShadow{left:var(--paw-home-x)!important;top:var(--paw-home-y)!important}
 #game #content .hideoutScene[data-paw-home-illustrated=true] .pawHomeContactShadow{width:7%;height:1.8%}
 #game #content.hideoutRoomView .hideoutPrimary{gap:3px 8px!important;margin:4px 0!important}
@@ -16721,11 +16817,11 @@ const pawHomeDirectStyle=document.createElement('style');pawHomeDirectStyle.text
 function pawHomeLightScene(stage){
  if(!stage||hideoutEditing||stage.dataset.pawHomeIllustrated!=='true')return;
  const items=[...stage.querySelectorAll('.hideoutPlaced')].map(im=>({id:im.dataset.furnitureId,x:parseFloat(im.style.left),y:parseFloat(im.style.top)}));
- const points=pawHomeLightPoints(items);
+ const zone=Number(stage.dataset.pawHomePlate)||0,plate=pawHomePlates[zone],points=pawHomeLightPoints(items,zone);
  let light=stage.querySelector('.pawHomeLightLayer');
  if(!light){light=element('div','',stage,'pawHomeLightLayer');light.setAttribute('aria-hidden','true')}
  light.style.setProperty('--paw-home-lamp-light',points.length?points.map(p=>'radial-gradient(ellipse 21% 13% at '+p.x.toFixed(2)+'% '+p.y.toFixed(2)+'%,rgba(255,222,149,.34),rgba(255,217,139,.12) 48%,transparent 100%)').join(','):'none');
- light.dataset.lampCount=String(points.length)
+ light.style.clipPath='polygon('+plate.points.map(p=>p.map(n=>(100*n).toFixed(2)+'%').join(' ')).join(',')+')';light.dataset.lampCount=String(points.length)
 }
 const pawHomeLightingBefore=hideoutPage;
 hideoutPage=function(...args){
@@ -16769,6 +16865,76 @@ const pawRoomCompositionCSS=document.createElement('style');pawRoomCompositionCS
 #game #content.hideoutRoomView:has(.pawRoomBelongings) .hideoutPrimary{margin-top:5px!important;margin-bottom:0!important}
 `;document.head.append(pawRoomCompositionCSS);
 
+// Preserve the painted starter room for owned floor finishes. Wallpaper and
+// expanded rooms stay on their existing renderer until their full masks are
+// calibrated. No furniture, purchase or save record is modified here.
+const pawPaintedFloorIds=new Set(['floorOak','floorTiles','floorTatami','floorChecker']);
+const pawPaintedFloorFailed=new Set(),pawPaintedFloorCache=new Map();
+const pawPaintedFloorReady=new Map();
+const pawPaintedFloorEligibleBefore=pawHomeShellEligible;
+pawHomeShellEligible=function(theme,zone,finishes,objects,display){
+ const id=finishes?.floor;
+ const mapped=zone===0&&pawPaintedFloorIds.has(id)&&!pawPaintedFloorFailed.has(id);
+ return pawPaintedFloorEligibleBefore(theme,zone,mapped?{...finishes,floor:'plain'}:finishes,objects,display)
+};
+function pawPaintedFloorLoad(path){
+ return new Promise(resolve=>{
+  const im=new Image();let done=false;
+  const finish=value=>{if(done)return;done=true;clearTimeout(timer);im.onload=im.onerror=null;resolve(value)};
+  const timer=setTimeout(()=>finish(null),8000);
+  im.onload=()=>finish(im.naturalWidth?im:null);im.onerror=()=>finish(null);im.src=path
+ })
+}
+function pawPaintedFloorImage(id){
+ if(pawPaintedFloorCache.has(id))return pawPaintedFloorCache.get(id);
+ const pending=pawLoadHomePaintings().then(async api=>{
+  const spec=api?.paintedFloorSpec?.(0,id);if(!spec)return null;
+  const [swatch,mask]=await Promise.all([pawPaintedFloorLoad(spec.path),pawPaintedFloorLoad(spec.mask)]);
+  const raster=api.paintedFloorRaster(0,id,swatch,mask,(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c});
+  if(!raster)return null;
+  const data=raster.toDataURL('image/png');return await pawPaintedFloorLoad(data)?data:null
+ }).catch(()=>null).then(data=>{if(data)pawPaintedFloorReady.set(id,data);return data});
+ pawPaintedFloorCache.set(id,pending);return pending
+}
+const pawPaintedFloorRefreshBefore=pawHomeRefreshShell;
+pawHomeRefreshShell=function(stage,theme){
+ const result=pawPaintedFloorRefreshBefore(stage,theme),id=komorebiFinishes().floor;
+ const valid=komorebiZone===0&&stage.dataset.pawHomeIllustrated==='true'&&pawPaintedFloorIds.has(id);
+ const previous=stage.querySelector('.pawPaintedFloor');
+ if(previous&&(!valid||previous.dataset.material!==id))previous.remove();
+ if(!valid||stage.querySelector('.pawPaintedFloor')?.dataset.material===id)return result;
+ const shell=stage.querySelector('.pawHomeShell');if(!shell)return result;
+ function applyFloor(data){
+  if(!stage.isConnected||stage.querySelector('.pawHomeShell')!==shell||komorebiZone!==0||komorebiFinishes().floor!==id||stage.dataset.pawHomeIllustrated!=='true')return;
+  if(!data){pawPaintedFloorFailed.add(id);pawPaintedFloorCache.delete(id);hideoutPage();return}
+  if(stage.querySelector('.pawPaintedFloor')?.dataset.material===id)return;
+  const im=element('img','',stage,'pawPaintedFloor');im.alt='';im.draggable=false;im.dataset.material=id;im.setAttribute('aria-hidden','true');im.src=data;shell.after(im)
+ }
+ // The previous visit already decoded this exact image. Reuse it during
+ // stage construction rather than showing a frame of the original floor.
+ const ready=pawPaintedFloorReady.get(id);if(ready)applyFloor(ready);else pawPaintedFloorImage(id).then(applyFloor);
+ return result
+};
+const pawPaintedFloorStyle=document.createElement('style');pawPaintedFloorStyle.textContent=`
+#game #content .hideoutScene .pawPaintedFloor{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:1;transition:filter .28s ease}
+#game #content .hideoutScene.dim .pawPaintedFloor{filter:brightness(.78) saturate(.84)}
+@media(prefers-reduced-motion:reduce){#game #content .hideoutScene .pawPaintedFloor{transition:none}}
+`;document.head.append(pawPaintedFloorStyle);
+
+// Standing character art is not a control: its transparent sprite area must
+// not consume a tap intended for the floor. Seated travellers retain stand.
+const pawHomeFloorTargetStyle=document.createElement('style');pawHomeFloorTargetStyle.textContent='#game #content .hideoutScene[data-paw-walkable=true] .hideoutPlayer:not([data-paw-home-seat]){pointer-events:none!important}#game #content .hideoutScene[data-paw-walkable=true] .hideoutPlayer[data-paw-home-seat]{pointer-events:auto!important}';document.head.append(pawHomeFloorTargetStyle);
+
+// Give the wider room painting a little more of the portrait leaf without
+// stretching its geometry. All walking and furniture coordinates still use
+// the same measured stage. Taller phones get breathing room above and below.
+const pawHomeExpansionComposition=document.createElement('style');pawHomeExpansionComposition.textContent=`
+#game #content.hideoutRoomView .hideoutScene:is([data-paw-home-plate="1"],[data-paw-home-plate="2"]) .hideoutPlayer:not([data-paw-home-seat]){max-height:32%!important}
+@media (max-width:600px) and (orientation:portrait){
+ #game #content.hideoutRoomView .hideoutScene:is([data-paw-home-plate="1"],[data-paw-home-plate="2"]){width:calc(100% + 12px)!important;max-width:calc(100% + 12px)!important;margin:clamp(12px,4vh,32px) -6px clamp(10px,3vh,24px)!important}
+}
+`;document.head.append(pawHomeExpansionComposition);
+
 /* PAW_RECOVERY_BOOK_ART_BEGIN: use the uploaded original, keep live DOM and navigation. */
 const pawRecoveryBookArt=document.createElement('style');pawRecoveryBookArt.textContent=`
 @media(orientation:portrait){
@@ -16784,6 +16950,117 @@ const pawRecoveryBookArt=document.createElement('style');pawRecoveryBookArt.text
 html #game .pawPassportTurningPaper{border:0;box-shadow:none;background-position:center}
 `;document.head.append(pawRecoveryBookArt);
 /* PAW_RECOVERY_BOOK_ART_END */
+
+const pawPaintedCabinetStyle=document.createElement('style');pawPaintedCabinetStyle.textContent=`
+#game :is(.figureCabinetInRoom,.figureCabinetPreview)[data-paw-cabinet-paint=true]{display:block!important;position:relative;aspect-ratio:318/330!important;height:auto!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible}
+#game .figureCabinetInRoom[data-paw-cabinet-paint=true]{position:absolute;transform:translate(-50%,-100%)!important}
+#game [data-paw-cabinet-paint=true] .pawCabinetPainting{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+#game [data-paw-cabinet-paint=true] .figureCubby{position:absolute;left:var(--cabinet-x);top:var(--cabinet-y);width:var(--cabinet-w);height:var(--cabinet-h);transform:translate(-50%,-100%);background:transparent;border:0;border-radius:0;overflow:hidden;pointer-events:none}
+#game [data-paw-cabinet-paint=true] .figureCubby :is(svg,img){width:100%;height:100%;object-fit:contain;object-position:center bottom;max-height:none;filter:drop-shadow(0 1px 1px #39271944)}
+`;document.head.append(pawPaintedCabinetStyle);
+
+// Keep the same room painting and logical collision footprint for the cabinet.
+const pawCabinetSceneStyle=document.createElement('style');pawCabinetSceneStyle.textContent=`
+#game #content .hideoutScene[data-paw-home-illustrated=true] .figureCabinetInRoom{left:var(--paw-home-x)!important;top:var(--paw-home-y)!important;width:calc(var(--paw-home-width)*var(--paw-home-furniture-scale,.72))!important;min-height:0!important;transform:translate(-50%,-100%)!important;transform-origin:50% 100%!important}
+`;document.head.append(pawCabinetSceneStyle);
+// The room remains the main activity in edit mode. Preserve the existing
+// controls and handlers, but put them underneath the illustration.
+const pawRoomEditSceneBefore=hideoutPage;
+hideoutPage=function(...args){
+ const result=pawRoomEditSceneBefore(...args),q=$('content'),stage=q.querySelector('.hideoutScene');
+ if(!hideoutEditing||!stage)return result;
+ const tabs=q.querySelector('.komorebiRoomTabs'),primary=q.querySelector('.hideoutPrimary'),tools=q.querySelector('.hideoutTools'),ribbon=q.querySelector('.hideoutRibbon');
+ const first=[tabs,primary,ribbon].filter(n=>n&&n.parentElement===stage.parentElement&&n.compareDocumentPosition(stage)&Node.DOCUMENT_POSITION_FOLLOWING).sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1)[0];
+ if(first)first.before(stage);
+ if(tools)stage.after(tools);
+ if(tabs) (tools||stage).after(tabs);
+ return result
+};
+
+
+/* PAW_HOME_JOURNAL_LEAVES_BEGIN */
+// Keep real room movement and placement in the existing scene. The book
+// separates its editable contents into meaningful leaves, not a new stack.
+function pawHomeAlbumPage(index,total,size=6){
+ const pages=Math.max(1,Math.ceil(Math.max(0,total)/size));
+ return {index:Math.max(0,Math.min(pages-1,Number.isFinite(index)?Math.floor(index):0)),pages}
+}
+/* PAW_HOME_JOURNAL_LEAVES_END */
+const pawHomeSpreadArt='assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-08/journal-open-landscape.webp';
+let pawHomeEditLeaf='furnish',pawHomeAlbumIndex=0;
+const pawHomeJournalEditorBefore=hideoutPage;
+hideoutPage=function(...args){
+ const q=$('content'),continuing=!!q.querySelector('.pawRoomJournalLeaves');
+ if(!continuing)pawHomeEditLeaf='furnish';
+ const result=pawHomeJournalEditorBefore(...args),stage=q.querySelector('.hideoutScene');
+ if(!hideoutEditing||!stage)return result;
+ const tray=q.querySelector('.hideoutFurnitureTray'),finish=q.querySelector('.komorebiBook:has(.komorebiFinishChoices)');
+ if(!tray||!finish)return result;
+ const book=element('section','',q,'pawRoomJournalLeaves');tray.before(book);
+ const nav=element('nav','',book,'pawRoomLeafTabs');nav.setAttribute('aria-label',tr('Room journal chapters','小窝手账章节'));
+ const leaves=element('div','',book,'pawRoomLeaves');
+ const furnishing=element('section','',leaves,'pawRoomLeaf');
+ const materials=element('section','',leaves,'pawRoomLeaf');
+ furnishing.dataset.leaf='furnish';materials.dataset.leaf='finish';
+ element('h2',tr('Furnishings','家具'),furnishing);
+ furnishing.append(tray);materials.append(finish);
+ const buttons=[];
+ function select(key,animate){
+  const previous=pawHomeEditLeaf;pawHomeEditLeaf=key;
+  furnishing.hidden=key!=='furnish';materials.hidden=key!=='finish';
+  buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.leaf===key)));
+  if(animate&&previous!==key&&!activity)pawBookAnimate(false,key==='furnish')
+ }
+ for(const [key,en,cn] of [['furnish','Furnishings','家具'],['finish','Wallpaper & floors','墙纸与地板']]){
+  const btn=b(nav,tr(en,cn),()=>select(key,true));btn.dataset.leaf=key;buttons.push(btn)
+ }
+ select(pawHomeEditLeaf,false);return result
+};
+const pawHomeAlbumBefore=figureCabinetPage;
+figureCabinetPage=function(back='room'){
+ const q=$('content'),continuing=!!q.querySelector('.pawCabinetLeaves');
+ if(!continuing)pawHomeAlbumIndex=0;
+ const result=pawHomeAlbumBefore(back),book=q.querySelector('.figureCabinetBook'),grid=book?.querySelector('.figureCabinetGrid'),preview=book?.querySelector('.figureCabinetPreview');
+ if(!book||!grid||!preview)return result;
+ const spread=element('section','',book,'pawCabinetLeaves');spread.style.setProperty('--paw-home-spread',"url('"+pawHomeSpreadArt+"')");
+ const left=element('section','',spread,'pawCabinetLeft');const right=element('section','',spread,'pawCabinetRight');
+ element('h2',tr('On my shelf','我的收藏架'),left);preview.before(spread);left.append(preview);
+ for(const p of Array.from(book.children).filter(n=>n.tagName==='P'))left.append(p);
+ element('h2',tr('Little treasures','珍藏小物'),right);right.append(grid);
+ const nav=element('nav','',right,'pawCabinetPagination');nav.setAttribute('aria-label',tr('Album pages','收藏册页码'));
+ const tiles=Array.from(grid.querySelectorAll(':scope > .figureCabinetTile'));
+ const prev=b(nav,tr('‹ Previous','‹ 上一页'),()=>show(pawHomeAlbumIndex-1,true)),count=element('span','',nav),next=b(nav,tr('Next ›','下一页 ›'),()=>show(pawHomeAlbumIndex+1,true));
+ count.setAttribute('aria-live','polite');
+ function show(index,animate){
+  const old=pawHomeAlbumIndex,p=pawHomeAlbumPage(index,tiles.length);pawHomeAlbumIndex=p.index;
+  tiles.forEach((tile,i)=>tile.hidden=Math.floor(i/6)!==p.index);
+  count.textContent=(p.index+1)+' / '+p.pages;prev.disabled=p.index===0;next.disabled=p.index===p.pages-1;
+  if(animate&&old!==p.index&&!activity)pawBookAnimate(false,p.index<old)
+ }
+ show(pawHomeAlbumIndex,false);return result
+};
+const pawHomeJournalLeavesStyle=document.createElement('style');pawHomeJournalLeavesStyle.textContent=`
+#game #content .pawRoomJournalLeaves{margin:10px 0 12px;color:#485543}
+#game #content .pawRoomLeafTabs,#game #content .pawCabinetPagination{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #b09b73;padding:0 0 4px}
+#game #content .pawRoomLeafTabs button{flex:1;min-height:44px;background:transparent!important;border:0!important;box-shadow:none!important;font-family:Georgia,"Songti SC",serif;color:#46543f!important;white-space:normal}
+#game #content .pawRoomLeafTabs button[aria-pressed=true]{border-bottom:3px solid #66795d!important;font-weight:700}
+#game #content .pawRoomLeaf[hidden],#game #content .figureCabinetTile[hidden]{display:none!important}
+#game #content .pawRoomLeaf .komorebiBook{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+#game #content .pawRoomLeaf h2,#game #content .pawCabinetLeaves h2{font:700 18px/1.3 Georgia,"Songti SC",serif;margin:9px 0}
+#game #content .pawCabinetLeaves{display:grid;gap:12px}
+#game #content .pawCabinetLeaves .figureCabinetPreview{width:min(150px,48%);margin:4px auto}
+#game #content .pawCabinetLeaves .figureCabinetTile{background:transparent!important;border:0!important;border-bottom:1px solid #b49c743b!important;box-shadow:none!important}
+#game #content .pawCabinetLeaves .figureCabinetGrid{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0}
+#game #content .pawCabinetPagination{border:0;border-top:1px solid #b09b73;font-size:13px}
+#game #content .pawCabinetPagination button{min-height:44px;background:transparent!important;border:0!important;box-shadow:none!important;color:#46543f!important}
+@media(orientation:landscape) and (min-width:780px){
+ html #game #page[data-paw-full-book=home]:has(.pawCabinetLeaves){background:#4e5946!important}
+ html #game #page[data-paw-full-book=home]:has(.pawCabinetLeaves) #content{max-width:1100px!important;width:100%!important;background:transparent!important}
+ #game #content .pawCabinetLeaves{box-sizing:border-box;width:100%;aspect-ratio:3/2;background:var(--paw-home-spread) center/100% 100% no-repeat;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8%;padding:10% 9.5% 13%}
+ #game #content .pawCabinetLeaves>section{min-width:0;min-height:0;overflow:auto;scrollbar-width:thin}
+ #game #content .pawCabinetLeaves .figureCabinetPreview{width:min(190px,64%)}
+}
+`;document.head.append(pawHomeJournalLeavesStyle);
 
 /* PAW_STORY_RPG_FIRST_SLICE: keep the existing room navigation callback and compact the presentation. */
 const pawStoryRpgStyle=document.createElement('style');pawStoryRpgStyle.textContent=`
@@ -16896,3 +17173,52 @@ html #game #page[data-paw-yue-desk=true] .yueReadingEmblem .yueAlmanacSeal{width
 html #game #page[data-paw-yue-desk=true] .yueReadingEmblem .yueSealSmall{min-width:0!important;font-size:14px!important}
 @media(orientation:portrait){html #game #page[data-paw-yue-desk=true]{width:calc(100% - 12px)!important;max-height:calc(100dvh - 12px)!important}}
 `;document.head.append(pawRoomContinuationStyle);
+
+
+/* PAW_SHARED_PHYSICAL_JOURNAL_BEGIN */
+// One recovered landscape book for the three illustrated dock chapters.
+// Nested forms and catalogue detail pages remain a single readable leaf;
+// do not move interactive controls, live transcripts or room geometry.
+const pawSharedJournalStyle=document.createElement('style');
+pawSharedJournalStyle.textContent=`
+html #game #page[data-paw-full-book] #content .komorebiBook,
+html #game #page[data-paw-full-book] #content .komorebiConfirm{
+ background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important
+}
+html #game #page[data-paw-full-book] #content .komorebiBook .komorebiHead{
+ background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #aa9670!important;padding:8px 0!important
+}
+html #game #page[data-paw-full-book] #content .komorebiBook .journalFilterTabs button{
+ background:transparent!important;border:0!important;border-bottom:1px solid #b5a17c!important;border-radius:0!important;box-shadow:none!important;color:#46543f!important;font-family:var(--paw-display,Georgia,serif)!important
+}
+html #game #page[data-paw-full-book] #content .komorebiBook .journalFilterTabs button[aria-pressed=true]{
+ border-bottom:3px solid #66795d!important;font-weight:700
+}
+html #game #page[data-paw-full-book] #content .komorebiTile{
+ background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #b49c7455!important;border-radius:0!important
+}
+@media(min-width:780px) and (orientation:landscape){
+ html #game #page[data-paw-full-book]:has(#content :is(.pawSketchbook,.pawDiaryFold,.pawTownFront)){
+  background:url('${pawHomeSpreadArt}') center top / min(1100px,100%) 100% no-repeat,#556149 url('${pawBookPaperPath}') center/220px auto repeat!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;padding:max(5dvh,env(safe-area-inset-top,0px)) max(8%,env(safe-area-inset-right,0px)) calc(72px + env(safe-area-inset-bottom,0px)) max(8%,env(safe-area-inset-left,0px))!important
+ }
+ html #game #page[data-paw-full-book]:has(#content :is(.pawSketchbook,.pawDiaryFold,.pawTownFront)) #content{
+  max-width:890px!important;padding:0 5% 12px!important;background:transparent!important
+ }
+ html #game #page[data-paw-full-book] #content .pawSketchSpread,
+ html #game #page[data-paw-full-book] #content .pawPavilionScene{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8%!important;max-width:none!important;align-items:start
+ }
+ html #game #page[data-paw-full-book] #content .pawPavilionScene>.pawTownFrontPhoto{
+  width:100%!important;max-width:100%!important;max-height:52dvh!important
+ }
+ html #game #page[data-paw-full-book=today] #content:has(.pawDiaryFold){column-gap:8%!important}
+ html #game #page[data-paw-full-book]:not(:has(#content :is(.pawSketchbook,.pawDiaryFold,.pawTownFront,.pawCabinetLeaves))) #content{
+  max-width:760px!important;background:transparent!important
+ }
+}
+@media(forced-colors:active){
+ html #game #page[data-paw-full-book] #content .komorebiBook .journalFilterTabs button[aria-pressed=true]{outline:2px solid Highlight!important}
+}
+`;document.head.append(pawSharedJournalStyle);
+/* PAW_SHARED_PHYSICAL_JOURNAL_END */

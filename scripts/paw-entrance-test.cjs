@@ -169,10 +169,15 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
       const directHome=id==='dockOwnHome'&&await book.locator('.hideoutScene').count()>0;
       assert.equal(await page.locator('#game').getAttribute('data-paw-book-last-motion'),directHome?'direct':'open','Incorrect dock opening for '+id);
       if(directHome)assert.equal(await page.locator('.pawPassportMotion').count(),0,'Direct room entry must not have a cover obstruction');
-      assert(await book.evaluate(n=>{const s=getComputedStyle(n);return s.backgroundImage.includes('journal-page-portrait.webp')||parseFloat(s.borderLeftWidth)>=6&&parseFloat(s.borderRightWidth)>=4}),'Bound book spine and page edge missing');
+      assert(await book.evaluate(n=>{const s=getComputedStyle(n);return s.backgroundImage.includes('journal-page-portrait.webp')||s.backgroundImage.includes('journal-open-landscape.webp')||parseFloat(s.borderLeftWidth)>=6&&parseFloat(s.borderRightWidth)>=4}),'Bound book spine and page edge missing');
       if(process.env.PAW_RECOVERED_BOOK==='1'&&height>width){
        const bg=await book.evaluate(n=>getComputedStyle(n).backgroundImage);assert(bg.includes('journal-page-portrait.webp'),'Recovered portrait journal not active');
        await book.evaluate(async n=>{const bg=getComputedStyle(n).backgroundImage;const start=bg.indexOf('url("')+5,end=bg.indexOf('")',start);if(start<5||end<start)throw Error('No recovered art URL');const im=new Image();im.src=bg.slice(start,end);await im.decode();if(im.naturalWidth!==1024||im.naturalHeight!==1536)throw Error('Wrong journal image');});
+      }
+      if(process.env.PAW_SHARED_JOURNAL==='1'&&width>=780&&width>height&&id!=='dockOwnHome'){
+       const bg=await book.evaluate(n=>getComputedStyle(n).backgroundImage);
+       assert(bg.includes('journal-open-landscape.webp'),'Recovered landscape spread must be used in dock chapter '+id);
+       await book.evaluate(async n=>{const bg=getComputedStyle(n).backgroundImage,start=bg.indexOf('url("')+5,end=bg.indexOf('")',start);const im=new Image();im.src=bg.slice(start,end);await im.decode();if(im.naturalWidth<=im.naturalHeight)throw Error('Landscape journal artwork missing');});
       }
       assert.equal(await page.locator('.pawPassportImprint').count(),1,'One physical journal chapter imprint');
       await page.locator('.pawPassportMotion').waitFor({state:'detached',timeout:2500});
@@ -274,6 +279,111 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
         assert(!(await fold.evaluate(n=>n.open)));
        }
        await shot('room-illustrated-starter');
+       if(process.env.PAW_HOME_PAINTED_FLOOR==='1'){
+        const original=await page.evaluate(()=>({legacy:load('komorebiLegacyOwnedV1',[]),finishes:JSON.parse(JSON.stringify(hideoutPrefs.finishes||{})),furniture:JSON.stringify(hideoutFurniture)}));
+        try{
+         await page.evaluate(()=>{save('komorebiLegacyOwnedV1',[...new Set([...load('komorebiLegacyOwnedV1',[]),'floorTatami','floorChecker'])]);hideoutEditing=true;hideoutPage()});
+         if(process.env.PAW_HOME_JOURNAL==='1'){
+          const tabs=page.locator('.pawRoomLeafTabs');assert.equal(await tabs.count(),1);
+          assert(await page.locator('.pawRoomLeaf[data-leaf="furnish"]').isVisible());
+          await tabs.locator('[data-leaf="finish"]').click();
+          assert(await page.locator('.pawRoomLeaf[data-leaf="finish"]').isVisible()&&!await page.locator('.pawRoomLeaf[data-leaf="furnish"]').isVisible());
+          await shot('room-journal-renovation');
+         }
+         for(const [id,en,zh] of [['floorTatami','Tatami flooring','榻榻米地板'],['floorChecker','Cream checker tiles','奶油棋盘砖']]){
+          const control=page.locator('.komorebiFinishChoices').getByRole('button',{name:language==='中文'?zh:en,exact:true});
+          await (width<900?control.tap():control.click());
+          const overlay=page.locator('.pawPaintedFloor[data-material="'+id+'"]');
+          await overlay.waitFor({state:'visible',timeout:15000});await overlay.evaluate(im=>im.decode());
+          assert(await page.evaluate(()=>{const s=document.querySelector('.hideoutScene'),p=document.querySelector('.hideoutPrimary'),t=document.querySelector('.hideoutTools');return s.getBoundingClientRect().top<p.getBoundingClientRect().top&&t.getBoundingClientRect().top>=s.getBoundingClientRect().bottom-1}),'Decoration keeps room first and tools immediately below');
+          assert(await page.evaluate(()=>{const s=document.querySelector('.hideoutScene'),o=s.querySelector('.pawPaintedFloor');return s.dataset.pawHomeIllustrated==='true'&&o.naturalWidth===421&&o.naturalHeight===466&&getComputedStyle(o).pointerEvents==='none'&&o.previousElementSibling?.classList.contains('pawHomeShell')}),'Masked floor retains shell and furniture ordering');
+          await shot('room-finish-'+id);
+         }
+         await page.locator('.komorebiFinishChoices').last().getByRole('button',{name:language==='中文'?'原始':'Original',exact:true}).click();
+         await page.waitForFunction(()=>!document.querySelector('.pawPaintedFloor')&&document.querySelector('.pawHomeShell')?.naturalWidth>0);
+         assert.equal(await page.evaluate(()=>JSON.stringify(hideoutFurniture)),original.furniture,'Changing finish preserves furniture');
+        }finally{await page.evaluate(v=>{hideoutPrefs.finishes=v.finishes;save('komorebiLegacyOwnedV1',v.legacy);hideoutEditing=false;saveHideout();hideoutPage()},original)}
+       }
+
+       if(process.env.PAW_HOME_EXPANDED==='1'){
+        const restore=await page.evaluate(()=>({furniture:hideoutFurniture.map(v=>({...v})),zone:komorebiZone,legacy:load('komorebiLegacyOwnedV1',[])}));
+        try{
+         await page.evaluate(()=>{save('komorebiLegacyOwnedV1',[...new Set([...load('komorebiLegacyOwnedV1',[]),'roomExtension','roomStudio'])]);hideoutFurniture=[...hideoutFurniture,{id:'chineseBench',x:50,y:78,r:0,zone:1},{id:'lamp',x:70,y:74,r:0,zone:2}];hideoutPage()});
+         for(const zone of [1,2]){
+          await page.evaluate(z=>pawHomePositions.set(String(z),{x:15,y:90}),zone);
+          const tab=page.locator('.komorebiRoomTabs button').nth(zone);
+          await tab.waitFor({state:'visible',timeout:8000});
+          await (width<900?tab.tap():tab.click());
+          await page.waitForFunction(z=>{const s=document.querySelector('.hideoutScene'),im=s?.querySelector('.pawHomeShell');return s?.dataset.pawHomePlate===String(z)&&im?.naturalWidth>0},zone);
+          assert(await page.evaluate(()=>{const s=document.querySelector('.hideoutScene'),a=s.querySelector('.hideoutPlayer'),shadow=s.querySelector('.pawHomeContactShadow');return !!a&&!!shadow&&a.style.getPropertyValue('--paw-home-y')===shadow.style.getPropertyValue('--paw-home-y')}),'Grounded expansion traveller');
+          const stage=page.locator('.hideoutScene');await stage.scrollIntoViewIfNeeded();
+          const target=await stage.evaluate(s=>{
+           const start=pawHomePositions.get(String(komorebiZone)),blocks=pawHomeStageBlocks(s),r=s.getBoundingClientRect();
+           const options=pawHomeGrid(blocks).filter(p=>Math.hypot(p.x-start.x,p.y-start.y)>16&&Math.hypot(p.x-start.x,p.y-start.y)<35);
+           for(const logical of options){
+            const p=pawHomeScenePoint(s,logical),x=r.width*p.x/100,y=r.height*p.y/100,hit=document.elementFromPoint(r.left+x,r.top+y);
+            if(hit!==s||!pawHomeRoute(start,logical,blocks))continue;
+            return {logical,x,y}
+           }
+           return null
+          });
+          assert(target,'Expanded room has a visible, reachable bare floor target');
+          await (width<900?stage.tap({position:{x:target.x,y:target.y}}):stage.click({position:{x:target.x,y:target.y}}));
+          await page.waitForFunction(goal=>{const p=pawHomePositions.get(String(komorebiZone));return !pawHomeWalk&&p&&Math.hypot(p.x-goal.x,p.y-goal.y)<2},target.logical,{timeout:12000});
+          assert(await stage.evaluate(s=>getComputedStyle(s.querySelector('.hideoutPlayer')).pointerEvents==='none'),'Standing sprite cannot intercept a floor tap');
+          if(process.env.PAW_HOME_EXPANDED_COMPOSITION==='1'){
+           const layout=await stage.evaluate(s=>{
+            const r=s.getBoundingClientRect(),a=s.querySelector('.hideoutPlayer'),ar=a.getBoundingClientRect(),q=document.querySelector('#content').getBoundingClientRect();
+            return {actorRatio:ar.height/r.height,roomWidth:r.width,contentWidth:q.width,left:r.left,right:r.right,viewport:innerWidth,ratio:r.width/r.height,expected:pawHomePlates[komorebiZone].width/pawHomePlates[komorebiZone].height}
+           });
+           assert(layout.actorRatio>=.24&&layout.actorRatio<=.32,'Expanded standing traveller occupies appropriate room height: '+JSON.stringify(layout));
+           assert(Math.abs(layout.ratio-layout.expected)<.025,'Expansion artwork is not stretched: '+JSON.stringify(layout));
+           assert(layout.left>=0&&layout.right<=layout.viewport+1,'Room painting stays within viewport');
+          }
+          await shot('room-expanded-'+zone);
+         }
+        }catch(error){
+         console.error('EXPANSION FAILURE '+JSON.stringify(await page.evaluate(()=>{
+          const s=document.querySelector('.hideoutScene'),im=s?.querySelector('.pawHomeShell'),a=s?.querySelector('.hideoutPlayer');
+          return {zone:komorebiZone,zones:komorebiZones(),plate:s?.dataset.pawHomePlate,theme:s?.dataset.roomTheme,shell:im?.getAttribute('src'),decoded:im?.naturalWidth,finishes:komorebiFinishes(),objects:mbHomeObjects(komorebiZone),position:pawHomePositions.get(String(komorebiZone)),walking:!!pawHomeWalk,actor:a?.getAttribute('src'),tabs:[...document.querySelectorAll('.komorebiRoomTabs button')].map(b=>({text:b.textContent,pressed:b.getAttribute('aria-pressed')}))}
+         }).catch(()=>({unavailable:true}))));
+         await shot('room-expansion-before-restore').catch(()=>{});
+         throw error;
+        }finally{await page.evaluate(v=>{hideoutFurniture=v.furniture;komorebiZone=v.zone;save('komorebiLegacyOwnedV1',v.legacy);hideoutPage()},restore)}
+       }
+      }
+      if(process.env.PAW_HOME_CABINET==='1'){
+       const saved=await page.evaluate(()=>{
+        const original={owned:load('komorebiLegacyOwnedV1',[]),display:load('figureCabinetV1',[]),furniture:hideoutFurniture.map(v=>({...v})),inventory:items.map(v=>[...v])};
+        save('komorebiLegacyOwnedV1',[...new Set([...original.owned,'displayCabinet'])]);hideoutFurniture=[{id:'displayCabinet',x:50,y:76,r:0,zone:komorebiZone}];
+        const prize=boxPrizes[0];if(!items.some(i=>i[0]===prize[0]))items.push([prize[0],prize[1]]);
+        save('figureCabinetV1',[prize[0]]);hideoutPage();return original;
+       });
+       try{
+        const cabinet=page.locator('.figureCabinetInRoom');const painting=cabinet.locator('.pawCabinetPainting');
+        await painting.evaluate(im=>im.decode());assert.equal(await cabinet.locator('.figureCubby').count(),6);
+        assert(await cabinet.evaluate(el=>{const stage=el.closest('.hideoutScene');return stage.dataset.pawHomeIllustrated==='true'&&!!el.style.getPropertyValue('--paw-home-x')&&!!el.style.getPropertyValue('--paw-home-y')}),'Cabinet keeps illustrated room and shared projection');
+        assert(await cabinet.evaluate(el=>el.dataset.pawCabinetPaint==='true'&&el.querySelector('.figureCubby').children.length>0&&el.querySelector('.pawCabinetPainting').naturalWidth>0));
+        await shot('room-painted-cabinet');
+        await (width<900?cabinet.tap():cabinet.click());
+        await page.locator('.figureCabinetBook').waitFor({state:'visible',timeout:15000});
+        await page.locator('.figureCabinetPreview .pawCabinetPainting').evaluate(im=>im.decode());
+        await shot('room-painted-cabinet-book');
+        if(process.env.PAW_HOME_JOURNAL==='1'){
+         const nav=page.locator('.pawCabinetPagination'),tiles=page.locator('.figureCabinetTile:visible');
+         assert((await tiles.count())<=6,'Only one collectible leaf visible');
+         await nav.locator('button').last().click();
+         assert((await nav.locator('span').textContent()).startsWith('2 /'),'Next page visible');
+         await shot('room-journal-collectibles-next');
+         await nav.locator('button').first().click();
+         assert((await nav.locator('span').textContent()).startsWith('1 /'),'Previous leaf restored');
+        }
+
+        await page.locator('.figureCabinetBook').getByRole('button',{name:language==='中文'?'收起':'Put away',exact:true}).first().click();
+        assert.equal(await page.evaluate(()=>figureCabinetIds().length),0,'Put away preserves ownership but clears the visible slot');
+        await page.locator('.figureCabinetBook').getByRole('button',{name:language==='中文'?'摆放':'Display',exact:true}).first().click();
+        assert.equal(await page.evaluate(()=>figureCabinetIds().length),1,'Display owned figure again');
+       }finally{await page.evaluate(v=>{save('komorebiLegacyOwnedV1',v.owned);save('figureCabinetV1',v.display);hideoutFurniture=v.furniture;items.splice(0,items.length,...v.inventory);hideoutPage()},saved)}
       }
       if(process.env.PAW_HOME_PHYSICAL==='1'){
        const setup=await page.evaluate(()=>{
@@ -304,6 +414,26 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
         await shot('room-light-on');
        }
        await shot('room-lamp-arrival');
+      }
+      if(process.env.PAW_HOME_REST==='1'){
+       const prior=await page.evaluate(()=>hideoutFurniture.map(v=>({...v})));
+       try{
+        for(const id of ['futon','bed','zabuton']){
+         await page.evaluate(id=>{hideoutFurniture=[{id,x:50,y:78,r:0,zone:komorebiZone}];pawHomePositions.set(String(komorebiZone),{x:15,y:92});hideoutPage()},id);
+         await page.waitForFunction(id=>{const el=document.querySelector('.hideoutPlaced[data-furniture-id="'+id+'"]');return el?.naturalWidth>0&&pawHomeSeatArtMatches(pawHomeSeatKind(id),el.getAttribute('src'))&&pawRoomImageReady(pawTarotChairImage(avatar??0))},id,{timeout:15000});
+         const seat=page.locator('.hideoutPlaced[data-furniture-id="'+id+'"]');await (width<900?seat.tap():seat.click());
+         await page.waitForFunction(id=>document.querySelector('.hideoutPlayer')?.dataset.pawHomeSeat===id,id,{timeout:15000});
+         assert.equal(await page.locator('.hideoutPlayer').count(),1);
+         assert(await page.evaluate(()=>document.querySelector('.pawHomeContactShadow').hidden&&document.querySelector('.hideoutPlayer').src.includes('/seated.webp')));
+         await shot('room-rest-'+id);
+         // The seated traveller is in front of the furniture. Tap that
+         // visible traveller, rather than forcing a click through its body.
+         const resting=page.locator('.hideoutPlayer[data-paw-home-seat="'+id+'"]');
+         await (width<900?resting.tap():resting.click());
+         await page.waitForFunction(()=>!document.querySelector('.hideoutPlayer')?.dataset.pawHomeSeat&&!pawHomeWalk,null,{timeout:12000});
+         assert(await page.evaluate(()=>!document.querySelector('.pawHomeContactShadow').hidden),'Foot shadow restored after resting');
+        }
+       }finally{await page.evaluate(prior=>{hideoutFurniture=prior;hideoutPage()},prior)}
       }
       if(process.env.PAW_HOME_SEATING==='1'){
        const original=await page.evaluate(()=>{
