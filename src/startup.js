@@ -16658,7 +16658,7 @@ pawHomeRefreshShell=function(stage,theme){
   if(!stage.isConnected||stage.querySelector('.pawHomeShell')!==shell||komorebiZone!==0||komorebiFinishes().floor!==id||stage.dataset.pawHomeIllustrated!=='true')return;
   if(!data){pawPaintedFloorFailed.add(id);pawPaintedFloorCache.delete(id);hideoutPage();return}
   if(stage.querySelector('.pawPaintedFloor')?.dataset.material===id)return;
-  const im=element('img','',stage,'pawPaintedFloor');im.alt='';im.draggable=false;im.dataset.material=id;im.setAttribute('aria-hidden','true');im.src=data
+  const im=element('img','',stage,'pawPaintedFloor');im.alt='';im.draggable=false;im.dataset.material=id;im.setAttribute('aria-hidden','true');im.src=data;shell.after(im)
  });
  return result
 };
