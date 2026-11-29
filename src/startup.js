@@ -12091,6 +12091,14 @@ function pawWaterDropMatches(stage,x,y,g){
  const a=pawWaterDestination(stage,g);
  return !!a&&Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-a.x,y-a.y)<=25
 }
+// Do not finish a rinse or skip the ladle's return while the scene is hidden.
+function pawWaterClock(q,now,blocked){
+ if(!q||![1,2,3].includes(q.waterStage)||!Number.isFinite(q.waterAt)||!Number.isFinite(now))return false;
+ const prev=q.pawWaterClock;
+ if(prev&&prev.stage===q.waterStage&&prev.start===q.waterAt&&now>=prev.now&&(prev.blocked||blocked))q.waterAt+=now-prev.now;
+ q.pawWaterClock={stage:q.waterStage,start:q.waterAt,now,blocked:!!blocked};
+ return true
+}
 function pawWaterProgress(q,now,blocked){
  return !blocked&&q?.waterStage===2&&Number.isFinite(q.waterAt)&&now-q.waterAt>=2
 }
@@ -12119,7 +12127,7 @@ templeReleaseWater=function(a,gesture,...args){
  if(!pawWaterDropMatches(stage,a?.x,a?.y,g)){hint(stage===0?'Dip the ladle in the marked water.':'Move the filled ladle above your hand.',stage===0?'把竹勺放入亮起的水面。':'把盛满水的竹勺移到手掌上方。');return}
  // Retain the original action, audio, award and ownership contract.
  const result=pawWaterReleaseBefore(stage===0?{x:440,y:486}:{x:375,y:430},...args);
- if(state===run&&run.waterStage===stage+1)run.pawWaterFrom={x:a.x,y:a.y};
+ if(state===run&&run.waterStage===stage+1){run.pawWaterFrom={x:a.x,y:a.y};pawWaterClock(run,t,false)}
  return result
 };
 const pawWaterAssistBefore=mb5AssistPerform;
@@ -12161,11 +12169,15 @@ function pawDrawWaterPainting(){
   if(gripBox)target(gripBox.x,gripBox.y,gripBox.w,gripBox.h,()=>{},'templeLadle');
  }
  if(pawWaterProgress(run,t,pawArcadeInputBlocked())){
-  run.waterStage=3;run.waterAt=t;
+  run.waterStage=3;run.waterAt=t;pawWaterClock(run,t,false);
   if(!run.waterRewarded){run.waterRewarded=true;lifeEarn('ritual:water',{calm:2},true);lifeHUDRefresh()}
   hint('Hands rinsed. Continue to the altar when ready.','净手完成，准备好了就去香案。')
  }
 }
+function pawWaterClockTick(now){if(pawWaterPaintingActive())pawWaterClock(state,now,pawArcadeInputBlocked())}
+document.addEventListener('visibilitychange',()=>pawWaterClockTick(performance.now()/1000));
+const pawWaterClockLoopBefore=loop;
+loop=function(ms,...args){pawWaterClockTick(ms/1000);return pawWaterClockLoopBefore(ms,...args)};
 const pawWaterDrawBefore=drawActivity;
 drawActivity=function(...args){
  if(!pawWaterPaintingActive())return pawWaterDrawBefore(...args);
