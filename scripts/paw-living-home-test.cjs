@@ -102,3 +102,20 @@ console.log('PASS: '+catalogueReturn()+' catalogue return context checks and 3 w
 
 assert.ok(s.includes("item.dataset.pawHomeInteraction='true'"),'physical handlers installed on furniture before accessibility decoration');
 assert.ok(!s.includes("stage.querySelectorAll('.hideoutPlaced[role=button],.figureCabinetInRoom')"),'no dependency on roles assigned later');
+
+const homeLayout=require('../src/home-layout.js');
+const floorCalls=[];const floorContext={save(){},restore(){},setTransform(...a){floorCalls.push(['transform',...a])},translate(){},scale(){},drawImage(...a){floorCalls.push(['draw',this.globalCompositeOperation,...a])},globalCompositeOperation:'source-over'};
+const canvas=(w,h)=>({width:w,height:h,getContext:()=>floorContext});
+const swatch={width:344,height:344},mask={width:421,height:466};
+for(const id of ['floorOak','floorTiles','floorTatami','floorChecker']){
+ const spec=homeLayout.paintedFloorSpec(0,id);assert.ok(spec.path.endsWith(id+'.webp')&&spec.mask.endsWith('starter-floor-mask.webp'));
+ floorCalls.length=0;const out=homeLayout.paintedFloorRaster(0,id,swatch,mask,canvas);
+ assert.ok(out.width===421&&out.height===466);
+ assert.ok(floorCalls.filter(v=>v[0]==='draw').length===17);
+ assert.ok(floorCalls[0][0]==='transform'&&floorCalls[0][5]===218&&floorCalls[0][6]===213);
+ assert.ok(floorCalls.at(-1)[1]==='destination-in'&&floorCalls.at(-1)[2]===mask&&floorContext.globalCompositeOperation==='source-over');
+}
+assert.ok(homeLayout.paintedFloorSpec(1,'floorOak')===null&&homeLayout.paintedFloorSpec(0,'wallBlue')===null);
+assert.ok(homeLayout.paintedFloorRaster(0,'floorOak',swatch,{width:420,height:466},canvas)===null);
+assert.ok(homeLayout.paintedFloorRaster(0,'floorOak',{width:344,height:342},mask,canvas)===null);
+console.log('PASS: 23 painted starter floor mapping and compositing assertions');
