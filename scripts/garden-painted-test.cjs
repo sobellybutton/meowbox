@@ -235,3 +235,15 @@ console.log('Catalogue return and blind box scene ownership passed.');
  assert.ok(source.includes('delete run.pawRearSeatArt;backHuman'));
  console.log('PASS '+checks+' delayed seated artwork checks across four travellers');
 }
+
+// The carry, hang and return phases keep their visible progress through interruptions.
+{
+ const a=new Function(extract('/* PAW_WISH_PHYSICAL_ROUTE_BEGIN */','/* PAW_WISH_PHYSICAL_ROUTE_END */')+';return pawWishPhysicalClock')();
+ let n=0;
+ for(const [stage,key] of [['carry','pawWishWalkAt'],['rise','gardenRise'],['write','pawWishReturnAt']])for(const gap of [1,5,30,300]){
+  const q={gardenStage:stage,[key]:10};a(q,10,false);a(q,10.25,false);a(q,10.5,true);a(q,10.5+gap,true);a(q,11+gap,false);assert.ok(Math.abs(11+gap-q[key]-.25)<1e-7);n++;
+  a(q,12+gap,false);assert.ok(Math.abs(12+gap-q[key]-1.25)<1e-7);n++;
+  q.gardenStage='idle';assert.equal(a(q,13+gap,false),false);assert.equal(q.pawWishClock,undefined);n+=2;
+ }
+ console.log('PASS '+n+' physical wish pause, resume and stage ownership checks');
+}
