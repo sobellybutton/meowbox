@@ -17144,10 +17144,32 @@ const pawVisitGatherScale=drawGatheringPainted;drawGatheringPainted=function(nam
  if(room&&!activity&&pawReadingActive()){const record=residentArtworkRecord(name);if(record)scale=pawHallActorScale(94*travellerRoomScale(H,cam.scale),record.height,1)}
  return pawVisitGatherScale(name,x,y,scale,facing)
 };
+/* PAW_TEA_TABLE_DIALOGUE_BEGIN */
+const pawTeaWelcomes=[
+ ['There you are. We saved you a spot.','你来啦，给你留了个位子。'],
+ ['The tea is hot. Everything else can wait.','茶还热着，其他事先放一放。'],
+ ['Come join us. Wang says he is off duty today.','来坐坐。王老板说他今天不上班。']
+];
+let pawTeaGreetingIndex=-1;
+function pawTeaTableTalk(view='welcome'){
+ if(room!=='tea'||activity)return;
+ const mei=tr('Auntie Mei','梅姨'),lin=tr('Auntie Lin','林姨');
+ const again=[tr('Back to our chat','接着聊'),()=>pawTeaTableTalk('topics')];
+ if(view==='welcome'){
+  pawTeaGreetingIndex=(pawTeaGreetingIndex+1)%pawTeaWelcomes.length;
+  return say(mei,tr(...pawTeaWelcomes[pawTeaGreetingIndex]),[[tr('Any news today?','今天有什么新鲜事？'),parkSerialTalk],[tr('How is everyone?','大家最近怎么样？'),()=>pawTeaTableTalk('topics')],[tr('Just keeping you company','过来陪你们坐坐'),()=>pawTeaTableTalk('quiet')]]);
+ }
+ if(view==='topics')return say(mei,tr('Lin has good news. Wang has another office story.','林姨有件开心事，王老板又有职场故事。'),[[tr('Tell me the good news','说说开心事'),()=>pawTeaTableTalk('good')],[tr('Wang, what happened?','王老板，又怎么了？'),gatheringOfficeStory],[tr('What is the town talking about?','镇上最近在聊什么？'),parkSerialTalk]]);
+ if(view==='good')return say(lin,tr('My balcony finally has flowers. The snails are celebrating too.','阳台的花终于开了，蜗牛也跟着庆祝。'),[[tr('You must be pleased','你一定很开心吧'),()=>pawTeaTableTalk('garden')],[tr('Not the snails again','怎么又是蜗牛'),()=>pawTeaTableTalk('snails')],again]);
+ if(view==='garden')return say(lin,tr('Very. I even took a photo before the snails arrived.','可开心了。还赶在蜗牛来之前拍了张照。'),[again,[tr('Let me enjoy the quiet','我想安静坐一会儿'),closeTalk]]);
+ if(view==='snails')return say(lin,tr('They have stopped paying rent. I may need a meeting.','它们连房租都不交，我得开个会了。'),[again,[tr('Let me enjoy the quiet','我想安静坐一会儿'),closeTalk]]);
+ if(view==='quiet')return say(mei,tr('Of course. No need to have anything to report here.','当然可以。来这儿不用汇报什么。'),[[tr('Stay a little longer','再陪你们一会儿'),closeTalk],[tr('Actually, tell me a story','还是说个故事吧'),parkSerialTalk],again]);
+}
+/* PAW_TEA_TABLE_DIALOGUE_END */
 const pawVisitTeaAction=action;action=function(id){
  if(room==='tea'&&!activity&&pawReadingActive()&&['chat','board'].includes(id)){
   const a=indoorSpec().stations[id];
-  const arrive=()=>{if(room!=='tea'||activity)return;if(id==='board')return pawVisitTeaAction(id);closeTalk();say(tr('Auntie Mei','梅姨'),tr('Come, sit with us. The tea is hot and the gossip is fresh.','来，坐这儿。茶是热的，瓜是新鲜的。'),[[tr('What happened today?','今天有什么新瓜？'),parkSerialTalk],[tr('Read the noticeboard','去看看留言墙'),()=>{closeTalk();action('board')}],[tr('Just enjoy the tea','先喝口茶'),closeTalk]])};
+  const arrive=()=>{if(room!=='tea'||activity)return;if(id==='board')return pawVisitTeaAction(id);closeTalk();return pawTeaTableTalk()};
   if(a&&Math.hypot(indoor.x-a[2],indoor.y-a[3])>8){closeTalk();if(indoorReady())indoorDestination(a[2],a[3],arrive,'up');return}
   return arrive()
  }
