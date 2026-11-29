@@ -280,3 +280,19 @@ console.log('Catalogue return and blind box scene ownership passed.');
  const q={pawGardenLeaving:{stoodAt:10}};clock(q,10.1,false);clock(q,40.1,true);clock(q,40.2,false);assert(Math.abs(40.2-q.pawGardenLeaving.stoodAt-.1)<1e-8);
  console.log('PASS '+(n+1)+' rear garden interaction pause and ownership checks');
 }
+
+{
+ const api=new Function(extract('/* PAW_REAR_PAINTED_KOI_BEGIN */','/* PAW_REAR_PAINTED_KOI_END */')+';return {pawRearKoiRegions,pawRearKoiResponse}')();
+ let count=0;
+ for(let age=-1;age<4;age+=.025)for(let now=0;now<5;now+=.1){
+  const motion=api.pawRearKoiResponse(now,age),quiet=api.pawRearKoiResponse(now,age,true);
+  for(let i=0;i<motion.length;i++){
+   const q=motion[i],w=(q.box[2]-q.box[0])*600;
+   assert(Number.isFinite(q.shift)&&Math.abs(q.shift)<w*.28&&q.gather>=0&&q.gather<=1);assert.equal(quiet[i].shift,0);count++;
+  }
+ }
+ const idle=api.pawRearKoiResponse(0,-1),fed=api.pawRearKoiResponse(0,1.4),rest=api.pawRearKoiResponse(0,3);
+ assert.equal(fed[0].gather,1);assert(fed[2].shift>idle[2].shift);assert.deepEqual(rest,idle);
+ for(let i=0;i<idle.length;i++)for(let j=i+1;j<idle.length;j++){const a=idle[i].box,b=idle[j].box;assert(!(a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]))}
+ console.log('PASS '+count+' painted koi displacement and water mesh bounds');
+}

@@ -12923,6 +12923,26 @@ function pawRearGardenWarp(im,p,box,amount){
   }
  }finally{ctx.restore()}
 }
+/* PAW_REAR_PAINTED_KOI_BEGIN */
+// Three non-overlapping interior-water regions traced from the actual
+// recovered garden painting at 360x640. No extra fish are drawn over it.
+// The edge-anchored water deformation keeps the surrounding rock and lilies.
+const pawRearKoiRegions=[
+ {box:[.218,.572,.348,.604],drift:5,phase:0},
+ {box:[.236,.605,.348,.628],drift:-4,phase:2.1},
+ {box:[.140,.629,.273,.670],drift:9,phase:4.2}
+];
+function pawRearKoiResponse(now,feedAge,reduced=false){
+ const ease=f=>{f=Math.max(0,Math.min(1,f));return f*f*(3-2*f)};
+ const gather=Number.isFinite(feedAge)?ease((feedAge-.48)/.8)*(1-ease((feedAge-1.65)/1.15)):0;
+ return pawRearKoiRegions.map((v,i)=>({
+  box:v.box.slice(),
+  shift:reduced?0:Math.sin((Number.isFinite(now)?now:0)*1.12+v.phase)*2.4+v.drift*gather,
+  gather:reduced?0:gather
+ }))
+}
+/* PAW_REAR_PAINTED_KOI_END */
+
 // Anchor the scoop to the original mirrored idle traveller frame.
 const pawRearFeedHands=[[80,163],[121,182],[85,155],[81,166]];
 const pawRearFeedImages={};
@@ -13052,6 +13072,9 @@ drawActivity=function(...args){
  ctx.save();try{
   ctx.fillStyle='#344238';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.drawImage(pawRearGardenArt(),p.x,p.y,p.w,p.h);
   const still=residentReducedMotion.matches;
+  // Replace the original local water pixels, never composite duplicate koi.
+  run.pawRearKoiMotion=pawRearKoiResponse(t,t-run.gardenFeedAt,still);
+  for(const k of run.pawRearKoiMotion)pawRearGardenWarp(pawRearGardenArt(),p,k.box,k.shift);
   ctx.save();try{
    ctx.lineCap='round';
    for(let j=0;j<7;j++){const f=pawRearWaterFlow(j,t,still),[fx,fy]=xy(f.u,f.v);
