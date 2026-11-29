@@ -6114,8 +6114,8 @@ proRender=function(...args){
   hero.querySelector('.rail-platform-sign')?.remove();
   const preview=element('picture','',hero,'pawFirstRailPainting');
   const wide=element('source','',preview);wide.media=pawWideArtworkMedia;wide.srcset='assets/visual/painted/recovered/scenes/station_landscape.webp';
-  const art=element('img','',preview);art.src='assets/visual/painted/recovered/scenes/station_portrait.webp';art.alt=tr('A nostalgic railway station, with a train waiting at the platform','怀旧火车站，列车正在站台等候');
-  art.onerror=()=>{art.onerror=null;wide.srcset='assets/visual/painted/journey/landscape.webp';art.src='assets/visual/painted/journey/portrait.webp'};
+  const art=element('img','',preview);art.src='assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-11/entrance-title-portrait.webp';art.alt=tr('A quiet painted railway station in the mountains','群山间宁静的彩绘火车站');
+  art.onerror=()=>{art.onerror=null;wide.remove();art.src='assets/visual/painted/recovered/scenes/station_portrait.webp';};
   const heading=foot.querySelector('h1');if(heading){const tag=element('p',tr('Pawradise railway','摸鱼小镇铁路'),foot,'pawFirstRailLabel');heading.before(tag)}
  }
  if(proStep===1||proStep===2){
@@ -16224,7 +16224,8 @@ function pawBookAnimate(opening,backwards=false){
   const cover=element('img','',leaf,'pawPassportCoverArt');cover.src=pawBookCoverPath;cover.alt='';cover.decoding='async';
   cover.onerror=()=>cover.remove();
  }else{
-  element('div','',leaf,'pawPassportTurningPaper');
+  const paper=element('div','',leaf,'pawPassportTurningPaper');
+  paper.style.backgroundImage="url('"+(backwards?'assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-09/journal-leaf-right.webp':'assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-09/journal-leaf-left.webp')+"'),url('"+pawBookPaperPath+"')";paper.style.backgroundSize='100% 100%,220px auto';paper.style.backgroundRepeat='no-repeat,repeat';
   // A turning edge leaves the new chapter readable, even during rapid taps.
   leaf.style.width='26%';leaf.style.left=backwards?'auto':'9px';leaf.style.right=backwards?'6px':'auto';
  }
@@ -16657,3 +16658,19 @@ const pawRoomCompositionCSS=document.createElement('style');pawRoomCompositionCS
 #game #content.hideoutRoomView .pawRoomBelongings .pawPersonalShelf,#game #content.hideoutRoomView .pawRoomBelongings .pawRoomExpansionFold{margin:4px 0!important}
 #game #content.hideoutRoomView:has(.pawRoomBelongings) .hideoutPrimary{margin-top:5px!important;margin-bottom:0!important}
 `;document.head.append(pawRoomCompositionCSS);
+
+/* PAW_RECOVERY_BOOK_ART_BEGIN: use the uploaded original, keep live DOM and navigation. */
+const pawRecoveryBookArt=document.createElement('style');pawRecoveryBookArt.textContent=`
+@media(orientation:portrait){
+ html #game #page[data-paw-full-book]:has(#content),html #game #page[data-paw-full-book]:has(#content[data-paw-visual-theme] [data-paw-town-scene]){
+  background:url('assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-07/Pawradise_Dock_Asset_Batch_07/journal-page-portrait.webp') center/100% 100% no-repeat,#f1e5c8 url('assets/visual/painted/recovered/ui/paper_texture.webp') center/220px auto repeat!important;
+  background-attachment:scroll!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  padding:max(5dvh,env(safe-area-inset-top,0px)) max(7%,env(safe-area-inset-right,0px)) calc(68px + env(safe-area-inset-bottom,0px)) max(10%,env(safe-area-inset-left,0px))!important;
+ }
+ html #game #page[data-paw-full-book] #content{padding:0 0 10px!important;background:transparent!important;min-width:0!important}
+ html #game #page[data-paw-full-book] #content>.pawPassportHeader{background:#f4e7ca!important}
+ html #game #page[data-paw-full-book] #content>.pawPassportHeader::before{height:calc(max(5dvh,env(safe-area-inset-top,0px)) + 2px);left:0;right:0;z-index:-1}
+}
+html #game .pawPassportTurningPaper{border:0;box-shadow:none;background-position:center}
+`;document.head.append(pawRecoveryBookArt);
+/* PAW_RECOVERY_BOOK_ART_END */
