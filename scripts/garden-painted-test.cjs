@@ -232,7 +232,10 @@ console.log('Catalogue return and blind box scene ownership passed.');
   update(1,run,record,()=>true,im);assert.equal(run.pawRearSeatArt,true);checks++;
   update(1,run,record,()=>false,im);assert.equal(run.pawRearSeatArt,true);checks++;
  }
- assert.ok(source.includes('delete run.pawRearSeatArt;backHuman'));
+ const draw=source.slice(source.indexOf('const pawRearGardenDrawBefore=drawActivity;'),source.indexOf('const pawRearGardenExitBefore='));
+ assert.match(draw,/delete run\.pawRearSeatArt;\s*if\(prep&&hand&&lean\)/);
+ assert.match(draw,/else backHuman\(x,y,avatar\?\?0,moving/);
+ assert.ok(draw.includes('pawDrawRearSeated(im,id,a.hip,scale)'));
  console.log('PASS '+checks+' delayed seated artwork checks across four travellers');
 }
 
