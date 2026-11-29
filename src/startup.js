@@ -11361,7 +11361,7 @@ function pawGardenControls(run){
  const el=$('gameControls');if(!el||run!==state||activity!=='secretGarden')return;
  if(pawArcadeInputBlocked()){el.hidden=true;return}
  if(run.pawGardenLeaving){el.hidden=true;return}
- const busy=!!run.pawGardenWalk?.route.length,key=String(zh)+'|'+run.gardenSitting+'|'+busy;
+ const busy=!!run.pawGardenWalk?.route.length||!!run.pawRearGarden&&t-run.gardenFeedAt<1.2,key=String(zh)+'|'+run.gardenSitting+'|'+busy;
  if(pawGardenControlsRun===run&&pawGardenControlsKey===key&&el.querySelectorAll('[data-paw-garden-control]').length===2){el.hidden=false;return}
  el.replaceChildren();el.classList.remove('mb5ActivityAssist');el.classList.add('pawGardenControls');el.hidden=false;pawGardenControlsRun=run;pawGardenControlsKey=key;
  for(const [name,en,cn] of [['feed','Feed koi','喂锦鲤'],['seat',run.gardenSitting?'Stand up':'Sit by pond',run.gardenSitting?'起身':'池边小坐']]){
@@ -12874,11 +12874,11 @@ fade=function(fn,kind='gust',destination=null){
 // from the temporary wishing garden. Trace the actual stone paving.
 const pawRearGardenPlate={x:100,y:-145,w:600,h:600*1631/960};
 const pawRearGardenNodes={
- entry:[.48,.78], bend:[.58,.60], fork:[.60,.48],
- feed:[.53,.49], seat:[.78,.475], chime:[.70,.355], cats:[.58,.351], upper:[.59,.389]
+ entry:[.48,.78], bend:[.58,.70], fork:[.61,.65],
+ feed:[.55,.65], seat:[.78,.635], chime:[.70,.54], cats:[.58,.52], upper:[.59,.56]
 };
 const pawRearGardenEdges=[['entry','bend'],['bend','fork'],['fork','feed'],['fork','seat'],['fork','chime'],['chime','upper'],['upper','cats']];
-const pawRearGardenTargets={feed:[.30,.459,.25,.095],seat:[.79,.415,.23,.065],chime:[.78,.17,.11,.12],cats:[.65,.25,.23,.09]};
+const pawRearGardenTargets={feed:[.30,.615,.25,.095],seat:[.79,.566,.23,.065],chime:[.78,.32,.11,.12],cats:[.65,.415,.23,.09]};
 function pawRearGardenRoute(from,action){
  if(!Array.isArray(from)||from.length!==2||!from.every(Number.isFinite)||!(action==='entry'||Object.hasOwn(pawRearGardenTargets,action)))return null;
  const names=Object.keys(pawRearGardenNodes),distance=(a,b)=>Math.hypot((a[0]-b[0])*pawRearGardenPlate.w,(a[1]-b[1])*pawRearGardenPlate.h);
@@ -12934,7 +12934,7 @@ function pawDrawRearSeated(im,id,hip,scale){
  }finally{ctx.restore()}return true
 }
 function pawRearBenchPose(p,scale){
- const hip={x:p.x+p.w*.78,y:p.y+p.h*.407};
+ const hip={x:p.x+p.w*.78,y:p.y+p.h*.558};
  return {hip,x:hip.x-9*scale,y:hip.y+32*scale,scale}
 }
 const pawRearCatFigurines=[[.578,.240],[.653,.229],[.717,.240],[.596,.278],[.645,.278],[.697,.278]];
@@ -12949,22 +12949,22 @@ function pawRearGardenSway(age,reduced=false,kind='chime'){
 }
 function pawRearPondGlint(i,now,reduced=false){
  const phase=reduced?.45:((now*.22+i*.271)%1+1)%1;
- return {u:.315+i*.021+Math.sin(phase*Math.PI*2+i)*.007,v:.454+(i%2)*.014+(phase-.5)*.012,rx:5+phase*10,ry:1.3+phase*1.7,alpha:.26*Math.sin(Math.PI*phase)}
+ return {u:.225+i*.021+Math.sin(phase*Math.PI*2+i)*.007,v:.608+(i%2)*.014+(phase-.5)*.012,rx:5+phase*10,ry:1.3+phase*1.7,alpha:.26*Math.sin(Math.PI*phase)}
 }
 // Traced against the inspected 960x1631 rear garden plate. The animated
 // stream follows the bamboo spout and the ripples stay within open water.
 function pawRearWaterFlow(i,now,reduced=false){
  const f=reduced?(i+.5)/7:((now*.92+i/7)%1+1)%1;
- return {u:.167+.032*f+.006*Math.sin(f*Math.PI),v:.334+.073*f,alpha:.35+.50*Math.sin(Math.PI*f),length:.005+.008*f};
+ return {u:.167+.032*f+.006*Math.sin(f*Math.PI),v:.490+.073*f,alpha:.35+.50*Math.sin(Math.PI*f),length:.005+.008*f};
 }
 function pawRearWaterRipple(i,now,reduced=false){
  const f=reduced?(i+.5)/4:((now*.55+i/4)%1+1)%1;
- return {u:.198,v:.409,rx:.007+.037*f,ry:.0017+.009*f,alpha:.52*Math.sin(Math.PI*f)};
+ return {u:.198,v:.565,rx:.007+.037*f,ry:.0017+.009*f,alpha:.52*Math.sin(Math.PI*f)};
 }
 function pawRearGardenPellet(i,age){
  if(!Number.isFinite(age)||age<0||age>.9)return null;
  const f=Math.max(0,Math.min(1,(age-i*.035)/.65));if(f<=0||f>=1)return null;
- const from=[.53,.443],to=[.31+i*.018,.453+(i%2)*.014];
+ const from=[.53,.62],to=[.24+i*.024,.605+(i%2)*.016];
  return [from[0]+(to[0]-from[0])*f,from[1]+(to[1]-from[1])*f-.035*Math.sin(Math.PI*f)]
 }
 /* PAW_PAINTED_GARDEN_END */
@@ -12977,7 +12977,7 @@ start=function(id,...args){
  const result=pawRearGardenStartBefore(id,...args);
  if(id==='secretGarden'&&activity===id&&room==='temple'){
   state.pawRearGarden=pawRoomImageReady(pawRearGardenArt());
-  if(state.pawRearGarden)pawWarmRearSeated(avatar??0);
+  if(state.pawRearGarden){pawWarmRearSeated(avatar??0);pawRearFeedWarm()}
   if(state.pawRearGarden){
    state.pawGardenWalk={painted:true,pos:pawRearGardenNodes.entry.slice(),route:[pawRearGardenNodes.bend.slice(),pawRearGardenNodes.fork.slice()],action:null,last:t,dir:'up'};
    hint('Follow the stone path to the pond or take a seat.','沿石径去看看锦鲤，或在长椅上歇一会儿。')
@@ -12997,7 +12997,7 @@ const pawRearGardenChooseBefore=pawGardenChoose;
 pawGardenChoose=function(run,kind){
  if(!run?.pawRearGarden)return pawRearGardenChooseBefore(run,kind);
  if(run!==state||!pawRearGardenActive()||pawArcadeInputBlocked()||run.pawGardenLeaving||!['feed','seat'].includes(kind))return;
- const q=run.pawGardenWalk;if(!q||q.route.length)return;
+ const q=run.pawGardenWalk;if(!q||q.route.length||t-run.gardenFeedAt<1.2)return;
  if(kind==='seat'&&run.gardenSitting){gardenSeat();return}
  if(run.gardenSitting){gardenSeat();if(run.gardenSitting)return}
  if(pawGardenRoute(q,kind))hint(...({feed:['Walking to the pond…','走向锦鲤池……'],seat:['Walking to the bench…','走向长椅……'],chime:['Walking to the chime…','走向风铃……'],cats:['Walking to the lucky cats…','走向招财猫……']}[kind]))
@@ -13017,6 +13017,21 @@ function pawRearGardenWarp(im,p,box,amount){
   }
  }finally{ctx.restore()}
 }
+// Anchor the scoop to the original mirrored idle traveller frame.
+const pawRearFeedHands=[[80,163],[121,182],[85,155],[81,166]];
+const pawRearFeedImages={};
+function pawRearFeedWarm(){
+ for(const [key,a] of Object.entries(pawKoiFeedArt.assets)){
+  if(pawRearFeedImages[key])continue;
+  const im=new Image();im.decoding='async';im.src=pawKoiFeedArt.root+a.file;pawRearFeedImages[key]=im
+ }
+}
+function pawRearFeedHand(id,x,y,scale){
+ const rec=mbArtRegistry.players[id]?.walk?.right?.[0],point=pawRearFeedHands[id];
+ if(!rec||!point||!pawActorFamilyChoice.get(id)||!mbArtImage(rec))return null;
+ const k=94*scale*(pawWalkScaleByPath.get(rec.path)||1)/rec.height;
+ return [x-(point[0]-rec.foot[0])*k,y+(point[1]-rec.foot[1])*k]
+}
 const pawRearGardenDrawBefore=drawActivity;
 drawActivity=function(...args){
  if(!pawRearGardenActive())return pawRearGardenDrawBefore(...args);
@@ -13033,6 +13048,7 @@ drawActivity=function(...args){
  }else if(arrive==='feed')gardenFeed();else if(arrive==='seat')gardenSeat();
  const dx=(q.pos[0]-prior[0])*p.w,dy=(q.pos[1]-prior[1])*p.h,moving=q.route.length>0;
  if(Math.hypot(dx,dy)>.01)q.dir=Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up';
+ if(arrive==='feed')q.dir='left';
  continuityActivity=activity;
  ctx.save();try{
   ctx.fillStyle='#344238';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.drawImage(pawRearGardenArt(),p.x,p.y,p.w,p.h);
@@ -13054,14 +13070,17 @@ drawActivity=function(...args){
    ctx.beginPath();ctx.ellipse(gx,gy,g.rx,g.ry,0,.15,Math.PI*.88);ctx.stroke();ctx.restore()
   }
   const age=t-run.gardenFeedAt;
+  const [x,y]=xy(...q.pos),scale=Math.max(1.35,Math.min(2.25,p.h*(pawRearGardenNodes.seat[1]-.558)/32));
+  const feeding=age>=0&&age<1.2&&!moving&&!run.gardenSitting&&!run.pawGardenLeaving&&Math.hypot(q.pos[0]-pawRearGardenNodes.feed[0],q.pos[1]-pawRearGardenNodes.feed[1])<.001;
+  const hand=feeding?pawRearFeedHand(avatar??0,x,y,scale):null,food=hand?pawKoiFeedArt.frame(age,hand,32*scale,Array.from({length:5},(_,i)=>xy(.24+i*.024,.605+(i%2)*.016)),25,still):null;
+  pawKoiFeedArt.draw(ctx,pawRearFeedImages,food?.jar||'closed',xy(.503,.667),49);
   if(age>=0&&age<2.8){
    for(let j=0;j<5;j++){
-    const pt=pawRearGardenPellet(j,age);if(pt){const [px,py]=xy(...pt);ellipse(px,py,1.6,1.6,'#dfc28a')}
-    const f=Math.max(0,Math.min(1,(age-.65-j*.08)/1.65));
-    if(f>0&&f<1){const [rx,ry]=xy(.31+j*.018,.453+(j%2)*.014);ctx.strokeStyle='rgba(242,239,207,'+(.6*(1-f))+')';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(rx,ry,2+f*17,1+f*5,0,0,TAU);ctx.stroke()}
+    const particle=food?.particles.find(v=>v.index===j),pt=food?null:pawRearGardenPellet(j,age);if(particle&&!particle.landed)pawKoiFeedArt.draw(ctx,pawRearFeedImages,'pellet',particle.point,7);else if(pt){const point=xy(...pt);if(!pawKoiFeedArt.draw(ctx,pawRearFeedImages,'pellet',point,7))ellipse(...point,1.6,1.6,'#dfc28a')}
+    const f=Math.max(0,Math.min(1,(age-.96-j*.025)/1.65));
+    if(f>0&&f<1){const [rx,ry]=xy(.24+j*.024,.605+(j%2)*.016);ctx.strokeStyle='rgba(242,239,207,'+(.6*(1-f))+')';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(rx,ry,2+f*17,1+f*5,0,0,TAU);ctx.stroke()}
    }
   }
-  const [x,y]=xy(...q.pos),scale=Math.max(1.35,Math.min(2.25,p.h*(pawRearGardenNodes.seat[1]-.407)/32));
   const seated=run.gardenSitting&&!moving,seatAge=Math.max(0,t-run.gardenSeatAt),seatAmount=seated?(residentReducedMotion.matches?1:poseEase(Math.min(1,seatAge/.45))):0;
   if(seated){const a=pawRearBenchPose(p,scale),sx=x+(a.x-x)*seatAmount,sy=y+(a.y-y)*seatAmount;
    const id=avatar??0,im=pawRearSeatedImage(id),record=pawRearSeatedRecords[id];
@@ -13069,10 +13088,11 @@ drawActivity=function(...args){
    const painted=seatAmount>=.98&&run.pawRearSeatArt&&pawDrawRearSeated(im,id,a.hip,scale);
    if(!painted){ctx.save();try{ctx.translate(sx,sy);ctx.scale(-1,1);drawRitualPose(0,0,scale,{seat:seatAmount,bench:true})}finally{ctx.restore()}}
   }else{delete run.pawRearSeatArt;backHuman(x,y,avatar??0,moving&&!residentReducedMotion.matches,q.dir||'up',scale)}
+  if(food?.scoop&&pawKoiFeedArt.draw(ctx,pawRearFeedImages,food.scoop,hand,32*scale))run.pawRearFeedVisual=food.scoop;
   const chimeAge=t-run.gardenChimeAt,catAge=t-run.pawCatAt,reduced=residentReducedMotion.matches;
   // Only the hanging paper tail moves. The beam, chain, bell and ceramic figures stay rigid.
   const breeze=reduced?0:Math.sin(t*1.45)*.42+Math.sin(t*.83)*.18;
-  pawRearGardenWarp(pawRearGardenArt(),p,[.75,.169,.808,.224],breeze+pawRearGardenSway(chimeAge,reduced)*.36);
+  pawRearGardenWarp(pawRearGardenArt(),p,[.75,.309,.808,.381],breeze+pawRearGardenSway(chimeAge,reduced)*.36);
   if(catAge>=0&&catAge<2.2&&Number.isInteger(run.pawCatChoice)){
    const [u,v]=pawRearCatFigurines[run.pawCatChoice],[gx,gy]=xy(u,v+.012);
    ctx.save();ctx.globalAlpha=.48*(1-catAge/2.2);ellipse(gx,gy,12,2.6,'#ffdc94');ctx.restore()
