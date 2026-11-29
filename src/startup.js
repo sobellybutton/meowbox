@@ -5427,10 +5427,28 @@ function pawHomeFootprint(x,y,width,kind,id,aspect=1){
  const half=Math.min(46,Math.max(5,width*.43+3)),depth=Math.min(12,Math.max(3,width*.21*aspect));
  return {l:x-half,r:x+half,u:y-depth-2,d:y+3}
 }
-function pawHomeObjectApproach(start,anchor,blocks,bounds=pawHomeBounds){
+function pawHomeObjectApproach(start,anchor,blocks,bounds=pawHomeBounds,target=null){
+ if(![start?.x,start?.y,anchor?.x,anchor?.y].every(Number.isFinite))return null;
  const offsets=[[0,8],[-10,6],[10,6],[-16,0],[16,0],[0,-8],[-16,10],[16,10]];
- const options=offsets.map(([x,y])=>({x:anchor.x+x,y:anchor.y+y})).filter(v=>pawHomeSafe(v,blocks,bounds)).sort((a,b)=>Math.hypot(a.x-start.x,a.y-start.y)-Math.hypot(b.x-start.x,b.y-start.y));
+ const candidates=target?pawHomeContactCandidates(anchor,target,bounds):offsets.map(([x,y])=>({x:anchor.x+x,y:anchor.y+y}));
+ const options=candidates.filter(v=>pawHomeSafe(v,blocks,bounds)).sort((a,b)=>Math.hypot(a.x-start.x,a.y-start.y)-Math.hypot(b.x-start.x,b.y-start.y));
  return options.find(v=>pawHomeRoute(start,v,blocks,bounds))||null
+}
+// Follow the actual furniture perimeter, not a fixed offset that can land
+// inside large beds or beyond the floor boundary.
+function pawHomeContactCandidates(anchor,target,bounds=pawHomeBounds){
+ if(!target||![target.l,target.r,target.u,target.d].every(Number.isFinite)||target.l>=target.r||target.u>=target.d)return [];
+ const out=[],seen=new Set(),clip=(n,l,r)=>Math.max(l,Math.min(r,n));
+ for(const gap of [1,2.5,4]){
+  for(const fraction of [.5,.2,.8,0,1]){
+   const x=target.l+(target.r-target.l)*fraction,y=target.u+(target.d-target.u)*fraction;
+   for(const p of [{x,y:target.d+gap},{x:target.l-gap,y},{x:target.r+gap,y},{x,y:target.u-gap}]){
+    const point={x:clip(p.x,bounds.l,bounds.r),y:clip(p.y,bounds.u,bounds.d)},key=point.x+','+point.y;
+    if(!seen.has(key)&&pawHomeSafe(point,[target],bounds)){seen.add(key);out.push(point)}
+   }
+  }
+ }
+ return out
 }
 // The accessibility wrapper assigns roles after this walk wrapper has run.
 function pawHomeObjectInteractive(id){
@@ -5481,15 +5499,14 @@ function pawHomeSit(stage,player,item,point,note){
  note.textContent=tr('Taking a little break. Tap the floor to get up.','歇一会儿。点地板就能起身。');return true
 }
 function pawHomeStop(){if(pawHomeWalk){cancelAnimationFrame(pawHomeWalk.frame);pawHomeWalk=null}}
+function pawHomeItemBlock(stage,im){
+ const aspect=stage.clientWidth/Math.max(1,stage.clientHeight),id=im.dataset.furnitureId||(im.classList.contains('figureCabinetInRoom')?'displayCabinet':'');
+ if(!id||im.hidden)return null;
+ const kind=mbHomeKind(id),x=parseFloat(im.style.left),y=parseFloat(im.style.top),width=im.style.width.endsWith('%')?parseFloat(im.style.width):im.offsetWidth/Math.max(1,stage.clientWidth)*100;
+ return pawHomeFootprint(x,y,width,kind,id,aspect)
+}
 function pawHomeStageBlocks(stage){
- const aspect=stage.clientWidth/Math.max(1,stage.clientHeight),catalogue=furnitureCatalogue(),blocks=[];
- for(const im of stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')){
-  const id=im.dataset.furnitureId||(im.classList.contains('figureCabinetInRoom')?'displayCabinet':'');
-  if(!id||im.hidden)continue;
-  const kind=mbHomeKind(id),x=parseFloat(im.style.left),y=parseFloat(im.style.top),width=im.style.width.endsWith('%')?parseFloat(im.style.width):im.offsetWidth/Math.max(1,stage.clientWidth)*100;
-  const b=pawHomeFootprint(x,y,width,kind,id,aspect);if(b)blocks.push(b)
- }
- return blocks
+ return [...stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')].map(im=>pawHomeItemBlock(stage,im)).filter(Boolean)
 }
 function pawHomeActorHeight(y){return Math.max(23,Math.min(29,23+(Number.isFinite(y)?y-68:0)*6/26))}
 function pawHomeActorPosition(player,stage,point){
@@ -5578,7 +5595,7 @@ hideoutPage=function(...args){
    const anchor={x:parseFloat(item.style.left),y:parseFloat(item.style.top)};
    if(pawHomeSeatKind(id)&&player.dataset.pawHomeSeat===id){pawHomeStop();pawHomeStand(stage,player,point);note.textContent='';return}
    if(!pawHomeRequiresApproach(id,anchor)){pawHomeStop();if(pawHomeSeatKind(id)){note.textContent=tr('Place the seat on the floor first.','先把座椅放到地板上。');return}return old.apply(this,args)}
-   const goal=pawHomeObjectApproach(point,anchor,pawHomeStageBlocks(stage));
+   const goal=pawHomeObjectApproach(point,anchor,pawHomeStageBlocks(stage),pawHomeBounds,pawHomeItemBlock(stage,item));
    if(!goal||!pawHomeMoveTo(stage,player,point,key,goal,note,()=>{if(item.isConnected&&stage.contains(item)){if(pawHomeSeatKind(id))pawHomeSit(stage,player,item,point,note);else old.apply(item,args)}})){pawHomeStop();note.textContent=tr('Move a little furniture to reach this spot.','挪一挪家具，才能走到这里。');return}
   }
  }
