@@ -4346,6 +4346,7 @@ function hideoutPage(){
   const theme=hideoutThemes.find(v=>v.id===hideoutPrefs.theme&&hideoutThemeUnlocked(v))||hideoutThemes[0];
   const stage=element('div','',q,'hideoutScene');stage.innerHTML=hideoutSceneArt(theme);stage.dataset.roomTheme=theme.id;
   function render(){
+   pawHomeRefreshShell(stage,theme);
    const status=q.querySelector('.mbHomeSelection'),chosen=hideoutFurniture[hideoutSelected];if(status)status.textContent=chosen&&furnitureZone(chosen)===komorebiZone?tr('Selected: ','已选：')+tr(...roomNames9[chosen.id]):tr('Choose a piece to decorate.','选一件家具来布置。');
    pawSyncFurnitureTray(q);stage.querySelectorAll('.hideoutPlaced,.hideoutDisplay,.hideoutPlayer').forEach(el=>el.remove());
    const sorted=hideoutFurniture.map((d,i)=>({d,i})).filter(v=>Object.hasOwn(art9,v.d.id)&&furnitureZone(v.d)===komorebiZone).sort((a,b)=>(a.d.id==='rug'?-1:a.d.y)-(b.d.id==='rug'?-1:b.d.y));
@@ -4370,13 +4371,14 @@ function hideoutPage(){
       e.preventDefault();selectPiece();im.focus({preventScroll:true});
       const rect=stage.getBoundingClientRect();if(!rect.width||!rect.height)return;
       const pose=pawFurnitureRoomPose(d.id,d.x,d.y,d.r),x=pose.left,y=pose.logicalY;
-      gesture={id:e.pointerId,x:d.x,y:d.y,offsetX:(e.clientX-rect.left)/rect.width*100-x,offsetY:(e.clientY-rect.top)/rect.height*100-y};
+      const pointer=pawHomeInputPoint(stage,(e.clientX-rect.left)/rect.width*100,(e.clientY-rect.top)/rect.height*100);if(!pointer)return;
+      gesture={id:e.pointerId,x:d.x,y:d.y,offsetX:pointer.x-x,offsetY:pointer.y-y};
       im.setPointerCapture(e.pointerId)
      };
      im.onpointermove=e=>{
       if(!gesture||gesture.id!==e.pointerId)return;
       const rect=stage.getBoundingClientRect();if(!rect.width||!rect.height)return;
-      movePiece((e.clientX-rect.left)/rect.width*100-gesture.offsetX,(e.clientY-rect.top)/rect.height*100-gesture.offsetY)
+      const pointer=pawHomeInputPoint(stage,(e.clientX-rect.left)/rect.width*100,(e.clientY-rect.top)/rect.height*100);if(pointer)movePiece(pointer.x-gesture.offsetX,pointer.y-gesture.offsetY)
      };
      im.onpointerup=e=>{if(gesture?.id!==e.pointerId)return;gesture=null;saveHideout()};
      im.onpointercancel=im.onlostpointercapture=e=>{if(gesture?.id!==e.pointerId)return;const old=gesture;gesture=null;d.x=old.x;d.y=old.y;pawFurnitureApplyRoomPose(im,d)};
@@ -9352,6 +9354,7 @@ function pawFurnitureApplyRoomPose(im,d){
  im.style.transformOrigin=pose.anchor==='top'?'50% 0':'50% 100%';
  im.style.maxHeight=pose.maxHeight===null?'':pose.maxHeight+'%';
  im.style.zIndex=String(mbHomeDepth(d.id,pose.top));
+ pawHomeApplyFurnitureProjection(im,pose);
  return pose
 }
 const pawFurnitureFallbackArt=new Map();
