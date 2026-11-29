@@ -16615,3 +16615,55 @@ const pawRoomCompositionCSS=document.createElement('style');pawRoomCompositionCS
 #game #content.hideoutRoomView .pawRoomBelongings .pawPersonalShelf,#game #content.hideoutRoomView .pawRoomBelongings .pawRoomExpansionFold{margin:4px 0!important}
 #game #content.hideoutRoomView:has(.pawRoomBelongings) .hideoutPrimary{margin-top:5px!important;margin-bottom:0!important}
 `;document.head.append(pawRoomCompositionCSS);
+
+// Preserve the painted starter room for owned floor finishes. Wallpaper and
+// expanded rooms stay on their existing renderer until their full masks are
+// calibrated. No furniture, purchase or save record is modified here.
+const pawPaintedFloorIds=new Set(['floorOak','floorTiles','floorTatami','floorChecker']);
+const pawPaintedFloorFailed=new Set(),pawPaintedFloorCache=new Map();
+const pawPaintedFloorEligibleBefore=pawHomeShellEligible;
+pawHomeShellEligible=function(theme,zone,finishes,objects,display){
+ const id=finishes?.floor;
+ const mapped=zone===0&&pawPaintedFloorIds.has(id)&&!pawPaintedFloorFailed.has(id);
+ return pawPaintedFloorEligibleBefore(theme,zone,mapped?{...finishes,floor:'plain'}:finishes,objects,display)
+};
+function pawPaintedFloorLoad(path){
+ return new Promise(resolve=>{
+  const im=new Image();let done=false;
+  const finish=value=>{if(done)return;done=true;clearTimeout(timer);im.onload=im.onerror=null;resolve(value)};
+  const timer=setTimeout(()=>finish(null),8000);
+  im.onload=()=>finish(im.naturalWidth?im:null);im.onerror=()=>finish(null);im.src=path
+ })
+}
+function pawPaintedFloorImage(id){
+ if(pawPaintedFloorCache.has(id))return pawPaintedFloorCache.get(id);
+ const pending=pawLoadHomePaintings().then(async api=>{
+  const spec=api?.paintedFloorSpec?.(0,id);if(!spec)return null;
+  const [swatch,mask]=await Promise.all([pawPaintedFloorLoad(spec.path),pawPaintedFloorLoad(spec.mask)]);
+  const raster=api.paintedFloorRaster(0,id,swatch,mask,(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c});
+  if(!raster)return null;
+  const data=raster.toDataURL('image/png');return await pawPaintedFloorLoad(data)?data:null
+ }).catch(()=>null);
+ pawPaintedFloorCache.set(id,pending);return pending
+}
+const pawPaintedFloorRefreshBefore=pawHomeRefreshShell;
+pawHomeRefreshShell=function(stage,theme){
+ const result=pawPaintedFloorRefreshBefore(stage,theme),id=komorebiFinishes().floor;
+ const valid=komorebiZone===0&&stage.dataset.pawHomeIllustrated==='true'&&pawPaintedFloorIds.has(id);
+ const previous=stage.querySelector('.pawPaintedFloor');
+ if(previous&&(!valid||previous.dataset.material!==id))previous.remove();
+ if(!valid||stage.querySelector('.pawPaintedFloor')?.dataset.material===id)return result;
+ const shell=stage.querySelector('.pawHomeShell');if(!shell)return result;
+ pawPaintedFloorImage(id).then(data=>{
+  if(!stage.isConnected||stage.querySelector('.pawHomeShell')!==shell||komorebiZone!==0||komorebiFinishes().floor!==id||stage.dataset.pawHomeIllustrated!=='true')return;
+  if(!data){pawPaintedFloorFailed.add(id);pawPaintedFloorCache.delete(id);hideoutPage();return}
+  if(stage.querySelector('.pawPaintedFloor')?.dataset.material===id)return;
+  const im=element('img','',stage,'pawPaintedFloor');im.alt='';im.draggable=false;im.dataset.material=id;im.setAttribute('aria-hidden','true');im.src=data
+ });
+ return result
+};
+const pawPaintedFloorStyle=document.createElement('style');pawPaintedFloorStyle.textContent=`
+#game #content .hideoutScene .pawPaintedFloor{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:1;transition:filter .28s ease}
+#game #content .hideoutScene.dim .pawPaintedFloor{filter:brightness(.78) saturate(.84)}
+@media(prefers-reduced-motion:reduce){#game #content .hideoutScene .pawPaintedFloor{transition:none}}
+`;document.head.append(pawPaintedFloorStyle);
