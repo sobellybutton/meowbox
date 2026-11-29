@@ -517,8 +517,8 @@ jobs:
                 await page.evaluate(()=>{scene='fortune';room=null;activity=null;state={};closeTalk();updateHUD()});
                 await page.evaluate(()=>{room='wishes';activity=null;action('coin')});
                 await page.locator('.wishRitual').waitFor({timeout:8000});
-                await page.locator('.wishKeyboard').locator('..').locator('summary').click();
-                await page.locator('.wishKeyboard').getByRole('button',{name:'Throw',exact:true}).click();
+                await page.getByRole('button',{name:'Take a Paw Coin',exact:true}).click();
+                await page.getByRole('button',{name:'Toss gently',exact:true}).click();
                 await page.waitForTimeout(1700);
                 if(!await page.locator('.ritualCoin').isVisible()&&!await page.locator('.settledWishCoin').count())throw Error('Wishing coin did not settle or return');
                 await page.screenshot({path:'test-results/'+name+'-wishing-pool.png'});
