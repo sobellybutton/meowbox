@@ -5562,7 +5562,7 @@ function pawHomeItemBlock(stage,im){
 function pawHomeStageBlocks(stage){
  return [...stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')].map(im=>pawHomeItemBlock(stage,im)).filter(Boolean)
 }
-function pawHomeActorHeight(y,stage){const h=Math.max(23,Math.min(29,23+(Number.isFinite(y)?y-68:0)*6/26));return stage?.dataset.pawHomeIllustrated==='true'?h*.76:h}
+function pawHomeActorHeight(y,stage){const h=Math.max(23,Math.min(29,23+(Number.isFinite(y)?y-68:0)*6/26));return stage?.dataset.pawHomeIllustrated==='true'?h*.86:h}
 function pawHomeActorPosition(player,stage,point){
  player.style.setProperty('--paw-home-height',pawHomeActorHeight(point.y,stage)+'%');
  let shadow=stage.querySelector('.pawHomeContactShadow');
@@ -16562,3 +16562,31 @@ const pawHomeLightingCSS=document.createElement('style');pawHomeLightingCSS.text
 #game #content .hideoutScene[data-paw-home-illustrated=true].dim .hideoutPlaced,#game #content .hideoutScene[data-paw-home-illustrated=true].dim .hideoutPlayer{filter:brightness(.86) saturate(.9)!important}
 @media(prefers-reduced-motion:reduce){#game #content .hideoutScene[data-paw-home-illustrated=true] .pawHomeLightLayer,#game #content .hideoutScene[data-paw-home-illustrated=true] .pawHomeShell{transition:none!important}}
 `;document.head.append(pawHomeLightingCSS);
+
+// Keep the actual room on the first leaf. Secondary household actions share
+// one fold; move the original nodes so their owners and callbacks survive.
+const pawRoomBelongingsBefore=hideoutPage;
+hideoutPage=function(...args){
+ const result=pawRoomBelongingsBefore(...args),q=$('content'),stage=q.querySelector('.hideoutScene'),primary=q.querySelector('.hideoutPrimary');
+ if(!stage||!primary||hideoutEditing)return result;
+ const buttons=[...primary.querySelectorAll(':scope > button')],keep=[tr('Decorate room','布置小窝'),tr('My collections','我的收藏')];
+ const secondary=buttons.filter(n=>!keep.includes(n.textContent.trim()));
+ const expansion=q.querySelector('.pawRoomExpansionFold'),privateShelf=q.querySelector('.pawPersonalShelf');
+ if(secondary.length||expansion||privateShelf){
+  const fold=element('details','',q,'pawRoomBelongings');element('summary',tr('Room belongings','小窝物品'),fold);
+  const actions=element('div','',fold,'pawRoomSecondary');
+  for(const node of secondary)actions.append(node);
+  if(expansion)fold.append(expansion);
+  if(privateShelf)fold.append(privateShelf);
+  primary.after(fold)
+ }
+ return result
+};
+const pawRoomCompositionCSS=document.createElement('style');pawRoomCompositionCSS.textContent=`
+#game #content.hideoutRoomView .pawRoomBelongings{margin:4px 0 12px!important;border-top:1px solid #ad956b66;border-bottom:1px solid #ad956b66;background:transparent;padding:0 3px 2px}
+#game #content.hideoutRoomView .pawRoomBelongings>summary{min-height:44px;align-content:center;font-size:15px;color:#485b44;cursor:pointer}
+#game #content.hideoutRoomView .pawRoomSecondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}
+#game #content.hideoutRoomView .pawRoomSecondary button{min-height:44px;text-align:left!important;padding:6px 4px!important}
+#game #content.hideoutRoomView .pawRoomBelongings .pawPersonalShelf,#game #content.hideoutRoomView .pawRoomBelongings .pawRoomExpansionFold{margin:4px 0!important}
+#game #content.hideoutRoomView:has(.pawRoomBelongings) .hideoutPrimary{margin-top:5px!important;margin-bottom:0!important}
+`;document.head.append(pawRoomCompositionCSS);
