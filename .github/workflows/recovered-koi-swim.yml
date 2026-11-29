@@ -1,0 +1,21 @@
+name: Recovered koi swim frames
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/koi-feed-art.js'
+      - 'scripts/recovered-koi-swim-test.cjs'
+      - '.github/workflows/recovered-koi-swim.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/recovered-koi-swim-test.cjs
+      - run: node scripts/build.cjs
