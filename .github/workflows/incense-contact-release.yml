@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   incense-mobile:
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/incense-flame-contact-20261128'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/incense-flame-contact-20261128' || github.head_ref == 'fix/painted-incense-holder-reuse-20261129'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
