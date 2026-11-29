@@ -16405,21 +16405,22 @@ function pawBookAnimate(opening,backwards=false){
  layer.setAttribute('aria-hidden','true');layer.dataset.motion=opening?'open':'turn';
  const leaf=element('div','',layer,'pawPassportMovingLeaf');
  if(opening){
+  leaf.style.width='28%';leaf.style.left='9px';leaf.style.right='auto';
   const cover=element('img','',leaf,'pawPassportCoverArt');cover.src=pawBookCoverPath;cover.alt='';cover.decoding='async';
   cover.onerror=()=>cover.remove();
  }else{
   const paper=element('div','',leaf,'pawPassportTurningPaper');
   paper.style.backgroundImage="url('"+(backwards?'assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-09/journal-leaf-right.webp':'assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-09/journal-leaf-left.webp')+"'),url('"+pawBookPaperPath+"')";paper.style.backgroundSize='100% 100%,220px auto';paper.style.backgroundRepeat='no-repeat,repeat';
   // A turning edge leaves the new chapter readable, even during rapid taps.
-  leaf.style.width='26%';leaf.style.left=backwards?'auto':'9px';leaf.style.right=backwards?'6px':'auto';
+  leaf.style.width='18%';leaf.style.left=backwards?'auto':'9px';leaf.style.right=backwards?'6px':'auto';
  }
  pawBookMotion=layer;const serial=++pawBookMotionSerial;game.dataset.pawBookMotionSerial=String(serial);
  game.dataset.pawBookLastMotion=opening?'open':'turn';
  leaf.style.transformOrigin=backwards?'right center':'left center';
  const sign=backwards?1:-1;
  const frames=opening?[
-  {transform:'perspective(1100px) translateY(13%) scale(.65) rotateY(0deg)',opacity:1,offset:0},
-  {transform:'perspective(1100px) translateY(0) scale(1) rotateY(0deg)',opacity:1,offset:.30},
+  {transform:'perspective(1100px) rotateY(0deg)',opacity:.72,offset:0},
+  {transform:'perspective(1100px) rotateY(-25deg)',opacity:.5,offset:.30},
   {transform:'perspective(1100px) rotateY(-78deg)',opacity:1,offset:.76},
   {transform:'perspective(1100px) rotateY(-103deg)',opacity:0,offset:1}
  ]:[
@@ -16427,7 +16428,7 @@ function pawBookAnimate(opening,backwards=false){
   {transform:'perspective(1100px) rotateY('+sign*78+'deg)',opacity:.42,offset:.76},
   {transform:'perspective(1100px) rotateY('+sign*104+'deg)',opacity:0}
  ];
- const duration=opening?460:200;
+ const duration=opening?240:150;
  const finish=()=>{if(pawBookMotion===layer)pawBookRemoveMotion();else layer.remove()};
  // WebKit may leave the animation completion promise unresolved after a layout change.
  // The visual cover is disposable and must never outlive its intended transition.
@@ -17222,3 +17223,62 @@ html #game #page[data-paw-full-book] #content .komorebiTile{
 }
 `;document.head.append(pawSharedJournalStyle);
 /* PAW_SHARED_PHYSICAL_JOURNAL_END */
+
+/* PAW_JOURNAL_VISUAL_ACCEPTANCE_BEGIN */
+// Keep the scrollable reading area inside the painted leaves, not over the
+// spine, cover or bookmark rail. Preserve the page scroll on the catalogue
+// because its existing return-to-item restoration uses that scroll position.
+const pawJournalAcceptanceStyle=document.createElement('style');
+pawJournalAcceptanceStyle.textContent=`
+html #game .pawPassportMotion[data-motion=open] .pawPassportMovingLeaf{
+ border-width:2px;box-shadow:0 2px 6px #30281f44
+}
+html #game #page[data-paw-full-book] #content .goodCompanyBook{
+ background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 0!important
+}
+html #game #page[data-paw-full-book] #content .goodCompanyBook textarea{
+ background:#fff6df99!important;border:1px solid #ae9e7f!important
+}
+@media(min-width:780px) and (orientation:landscape){
+ html #game #page[data-paw-full-book]:has(#content :is(.pawSketchbook,.pawDiaryFold,.pawTownFront)){
+  background-color:#536049!important;
+  padding:max(13dvh,env(safe-area-inset-top,0px)) 0 max(14dvh,env(safe-area-inset-bottom,0px))!important;
+  overflow:hidden!important
+ }
+ html #game #page[data-paw-full-book]:has(#content :is(.pawSketchbook,.pawDiaryFold,.pawTownFront)) #content{
+  width:min(820px,68vw)!important;max-width:min(820px,68vw)!important;min-height:0!important;
+  height:100%!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;
+  padding:0 6px 8px!important;scrollbar-width:thin;box-sizing:border-box!important;align-content:start
+ }
+ html #game #page[data-paw-full-book] #content>.pawPassportHeader{
+  background:#f2e5c8!important
+ }
+ html #game #page[data-paw-full-book=town] #content .pawPavilionScene>.pawTownFrontPhoto{
+  grid-column:1!important;grid-row:1!important;aspect-ratio:3/4!important;max-height:min(46dvh,420px)!important;min-height:0!important
+ }
+ html #game #page[data-paw-full-book=town] #content .pawPavilionScene>.pawHallExtras{
+  grid-column:2!important;grid-row:1!important;min-width:0!important
+ }
+ html #game #page[data-paw-full-book=travel] #content .pawSketchSpread>.pawSketchCover{
+  grid-column:1!important;grid-row:1/span 3!important
+ }
+ html #game #page[data-paw-full-book=travel] #content .pawSketchSpread>.pawBookFold{
+  grid-column:2!important;grid-row:auto!important
+ }
+ html #game #page[data-paw-full-book=today] #content:has(.pawDiaryFold)>.journalCheckin{
+  grid-column:1!important
+ }
+ html #game #page[data-paw-full-book=today] #content:has(.pawDiaryFold)>.pawDiaryFold{
+  min-width:0!important
+ }
+ html #game #page[data-paw-full-book=town]:not(:has(#content .pawTownFront)){
+  background:url('assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-07/Pawradise_Dock_Asset_Batch_07/journal-page-portrait.webp') center/ min(760px,100%) 100% no-repeat,#536049 url('${pawBookPaperPath}') center/220px auto repeat!important;
+  border:0!important;box-shadow:none!important;padding:8dvh 0 9dvh!important;overflow:hidden!important
+ }
+ html #game #page[data-paw-full-book=town]:not(:has(#content .pawTownFront)) #content{
+  width:min(570px,72vw)!important;max-width:min(570px,72vw)!important;min-height:0!important;height:100%!important;max-height:100%!important;
+  padding:0 6px 10px!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin
+ }
+}
+`;document.head.append(pawJournalAcceptanceStyle);
+/* PAW_JOURNAL_VISUAL_ACCEPTANCE_END */

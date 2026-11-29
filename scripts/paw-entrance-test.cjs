@@ -45,6 +45,7 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
     const words=await page.locator('body').innerText();
     assert(!/\bNPCs?\b|non.player character|fictional (?:residents?|guests?|visitors?|characters?)|虚构(?:居民|来客|角色|客串角色)|非玩家角色|电脑对手/i.test(words),'Out-of-world wording visible at '+stage);
    }
+   if(process.env.PAW_SHARED_JOURNAL==='1'&&!stage.includes('FAIL'))await page.locator('.pawPassportMotion').waitFor({state:'detached',timeout:2500});
    await page.screenshot({path:'test-results/entrance/'+name+'-'+stage+'.png'});
   };
   async function reachable(locator,label){
@@ -177,6 +178,8 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
       if(process.env.PAW_SHARED_JOURNAL==='1'&&width>=780&&width>height&&id!=='dockOwnHome'){
        const bg=await book.evaluate(n=>getComputedStyle(n).backgroundImage);
        assert(bg.includes('journal-open-landscape.webp'),'Recovered landscape spread must be used in dock chapter '+id);
+       const area=await book.locator('#content').evaluate(n=>{const r=n.getBoundingClientRect(),p=n.parentElement.getBoundingClientRect();return {top:r.top-p.top,bottom:p.bottom-r.bottom,height:p.height,overflow:getComputedStyle(n).overflowY}});
+       assert(area.top>=area.height*.1&&area.bottom>=area.height*.1&&area.overflow==='auto','Reading area must stay within illustrated desktop pages: '+JSON.stringify(area));
        await book.evaluate(async n=>{const bg=getComputedStyle(n).backgroundImage,start=bg.indexOf('url("')+5,end=bg.indexOf('")',start);const im=new Image();im.src=bg.slice(start,end);await im.decode();if(im.naturalWidth<=im.naturalHeight)throw Error('Landscape journal artwork missing');});
       }
       assert.equal(await page.locator('.pawPassportImprint').count(),1,'One physical journal chapter imprint');
@@ -220,6 +223,7 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
       await page.locator('.townWall').waitFor({state:'visible',timeout:8000});
       if(process.env.PAW_FULL_BOOK==='1'){
        assert.equal(await page.locator('#page').getAttribute('data-paw-full-book'),'town','Noticeboard left book presentation');
+       if(process.env.PAW_SHARED_JOURNAL==='1'&&width>=780&&width>height)assert(await page.locator('#page').evaluate(n=>getComputedStyle(n).backgroundImage.includes('journal-page-portrait.webp')),'Nested Town Hall should retain a physical leaf');
        assert(await page.locator('#page').evaluate(n=>getComputedStyle(n).backgroundImage.includes('/ui/paper_texture.webp')&&!getComputedStyle(n).backgroundImage.includes('/town-hall/')),'Nested noticeboard background must be paper');
       }
       const notices=page.locator('.townResidentNote');
