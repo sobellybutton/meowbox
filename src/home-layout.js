@@ -136,5 +136,25 @@
   }
   return out
  }
- return Object.freeze({finishSpec,floorSample,finishRaster,shell,furniture,legacyFurniture,legacyIds:Object.keys(legacyArt),plans,project,cellExists,footprint,canPlace,nearestCell,anchor,upgradeAllowed,layoutIds:Object.keys(layouts),furnitureIds:Object.keys(catalog)});
+ // The starter mask traces the actual painted floor, excluding timber trim.
+ // Keep the material's axes aligned with the floor instead of the screen.
+ function paintedFloorSpec(zone,id){
+  if(zone!==0||!finishIds.floor.includes(id))return null;
+  return {path:finishSpec('floor',id).path,mask:'assets/visual/staging/2026-11-29-interactive-room/starter-floor-mask.webp',width:421,height:466,origin:[218,213],u:[171,101],v:[-188,131]}
+ }
+ function paintedFloorRaster(zone,id,source,mask,makeCanvas){
+  const spec=paintedFloorSpec(zone,id);if(!spec||!source||!mask||typeof makeCanvas!=='function')return null;
+  const w=source.naturalWidth||source.width,h=source.naturalHeight||source.height,mw=mask.naturalWidth||mask.width,mh=mask.naturalHeight||mask.height;
+  if(!Number.isInteger(w)||w<1||w!==h||w>2048||mw!==spec.width||mh!==spec.height)return null;
+  const out=makeCanvas(spec.width,spec.height),g=out.getContext('2d');if(!g)return null;
+  // Two material repetitions along each floor axis, overdraw beyond the
+  // traced edge and then clip to the original independently recovered mask.
+  g.save();g.setTransform(spec.u[0]/2,spec.u[1]/2,spec.v[0]/2,spec.v[1]/2,...spec.origin);
+  for(let y=-1;y<=2;y++)for(let x=-1;x<=2;x++){
+   g.save();g.translate(x+(x%2!==0?1:0),y+(y%2!==0?1:0));g.scale(x%2!==0?-1:1,y%2!==0?-1:1);g.drawImage(source,0,0,1,1);g.restore()
+  }
+  g.restore();g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0,spec.width,spec.height);g.globalCompositeOperation='source-over';
+  return out
+ }
+ return Object.freeze({paintedFloorSpec,paintedFloorRaster,finishSpec,floorSample,finishRaster,shell,furniture,legacyFurniture,legacyIds:Object.keys(legacyArt),plans,project,cellExists,footprint,canPlace,nearestCell,anchor,upgradeAllowed,layoutIds:Object.keys(layouts),furnitureIds:Object.keys(catalog)});
 });
