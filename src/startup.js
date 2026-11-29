@@ -18,9 +18,24 @@ function toggleFigureDisplay(id){
  if(ids.length>=6){toast(tr('Six little friends fit here. Put one away first.','小柜子只能放六位小伙伴，先收起一只吧。'));return false}
  save('figureCabinetV1',[...ids,id]);return true
 }
+/* PAW_PAINTED_CABINET_BEGIN */
+// Measured on the existing 318 x 330 cabinet painting. Each figure sits
+// just above the timber shelf and inside the corresponding glass panel.
+function pawCabinetSlot(i){
+ if(!Number.isInteger(i)||i<0||i>=6)return null;
+ return {x:i%2===0?27:61.5,y:[32.5,54.5,75][Math.floor(i/2)],w:25,h:20}
+}
+/* PAW_PAINTED_CABINET_END */
+const pawPaintedCabinetPath='assets/visual/staging/2026-11-27-b/room/furniture/display-cabinet.webp';
+function pawCabinetPaint(shelf){
+ if(!shelf||shelf.dataset.pawCabinetPaint==='true')return;
+ shelf.dataset.pawCabinetPaint='true';
+ const art=element('img','',shelf,'pawCabinetPainting');art.alt='';art.draggable=false;art.setAttribute('aria-hidden','true');
+ art.onerror=()=>{delete shelf.dataset.pawCabinetPaint;art.remove()};art.src=pawPaintedCabinetPath;
+}
 function fillFigureShelf(shelf){
- const ids=figureCabinetIds();
- for(let i=0;i<6;i++){const v=boxPrizes.find(p=>p[0]===ids[i]),slot=element('span','',shelf,'figureCubby');if(v){slot.innerHTML=bagFigureIcon(v);slot.title=tr(v[0],v[1])}}
+ const ids=figureCabinetIds();pawCabinetPaint(shelf);
+ for(let i=0;i<6;i++){const v=boxPrizes.find(p=>p[0]===ids[i]),slot=element('span','',shelf,'figureCubby'),p=pawCabinetSlot(i);slot.style.setProperty('--cabinet-x',p.x+'%');slot.style.setProperty('--cabinet-y',p.y+'%');slot.style.setProperty('--cabinet-w',p.w+'%');slot.style.setProperty('--cabinet-h',p.h+'%');if(v){slot.innerHTML=bagFigureIcon(v);slot.title=tr(v[0],v[1])}}
 }
 function figureCabinetPage(back='room'){
  page(tr('Little treasure cabinet','小小手办展示柜'),tr('Every little friend has a place.','每个小伙伴都有自己的位置。'),q=>{
@@ -16674,3 +16689,11 @@ const pawRecoveryBookArt=document.createElement('style');pawRecoveryBookArt.text
 html #game .pawPassportTurningPaper{border:0;box-shadow:none;background-position:center}
 `;document.head.append(pawRecoveryBookArt);
 /* PAW_RECOVERY_BOOK_ART_END */
+
+const pawPaintedCabinetStyle=document.createElement('style');pawPaintedCabinetStyle.textContent=`
+#game :is(.figureCabinetInRoom,.figureCabinetPreview)[data-paw-cabinet-paint=true]{display:block!important;position:relative;aspect-ratio:318/330!important;height:auto!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible}
+#game .figureCabinetInRoom[data-paw-cabinet-paint=true]{position:absolute;transform:translate(-50%,-100%)!important}
+#game [data-paw-cabinet-paint=true] .pawCabinetPainting{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+#game [data-paw-cabinet-paint=true] .figureCubby{position:absolute;left:var(--cabinet-x);top:var(--cabinet-y);width:var(--cabinet-w);height:var(--cabinet-h);transform:translate(-50%,-100%);background:transparent;border:0;border-radius:0;overflow:hidden;pointer-events:none}
+#game [data-paw-cabinet-paint=true] .figureCubby :is(svg,img){width:100%;height:100%;object-fit:contain;object-position:center bottom;max-height:none;filter:drop-shadow(0 1px 1px #39271944)}
+`;document.head.append(pawPaintedCabinetStyle);
