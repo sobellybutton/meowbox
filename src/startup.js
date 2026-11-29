@@ -5495,6 +5495,22 @@ function pawHomeSeatBox(kind,record,art,actorHeight){
  const h=actorHeight*.78,w=h*record.w/record.h,hipX=art.x+art.w*kind.u,hipY=art.y+art.h*kind.v;
  return {x:hipX-w*(kind.flip?1-record.hip[0]/record.w:record.hip[0]/record.w),y:hipY-h*record.hip[1]/record.h,w,h,hipX,hipY,flip:kind.flip}
 }
+// First frame records from the checked action manifest. Use the painted
+// family for idle as well as motion so the traveller never reverts to the
+// old low-resolution standing sprite at each stop.
+const pawHomeIdleFeet=[
+ {down:[230,244],up:[231,244],right:[231,244]},
+ {down:[286,300],up:[231,244],right:[286,300]},
+ {down:[226,244],up:[231,244],right:[228,244]},
+ {down:[228,244],up:[231,244],right:[225,244]}
+];
+function pawHomeIdleRecord(id,dir){
+ if(!Number.isInteger(id)||id<0||id>3||!['down','up','right'].includes(dir))return null;
+ const [y,h]=pawHomeIdleFeet[id][dir];return {path:'assets/visual/painted/player-'+id+'/walk/'+dir+'-0.webp',height:h,foot:[0,y]}
+}
+function pawHomeFootPercent(record){
+ const ratio=record?.foot?.[1]/record?.height;return Number.isFinite(ratio)&&ratio>=.7&&ratio<=1?ratio*100:100
+}
 function pawHomeDirection(a,b,aspect=1){
  const dx=(b.x-a.x)*aspect,dy=b.y-a.y;
  return Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')
@@ -5519,7 +5535,7 @@ function pawHomeSit(stage,player,item,point,note){
  const art={x:r.left-frame.left+(r.width-w)/2,y:r.top-frame.top+(r.height-h)/2,w,h};
  const box=pawHomeSeatBox(kind,record,art,pawHomeActorHeight(point.y,stage)*frame.height/100);
  if(!box||box.x<0||box.y<0||box.x+box.w>frame.width||box.y+box.h>frame.height){note.textContent=tr('Move the seat a little to make room.','把座椅挪一挪，留点位置。');return false}
- player.src=im.src;player.dataset.pawHomeSeat=id;
+ player.onerror=null;player.src=im.src;player.dataset.pawHomeSeat=id;
  player.style.setProperty('--paw-home-height',box.h/frame.height*100+'%');
  player.style.setProperty('--paw-home-seat-width',box.w/frame.width*100+'%');
  player.style.setProperty('--paw-home-facing',box.flip?'-1':'1');
@@ -5550,15 +5566,18 @@ function pawHomeActorPosition(player,stage,point){
 }
 function pawHomeActorArt(player,direction,walking,distance){
  const kind=avatar??0,dir=direction==='left'?'right':direction;
- let src=ART['walker'+kind+(dir==='up'?1:dir==='down'?0:2)]||mbAvatarStanding(kind);
- if(walking&&!residentReducedMotion.matches){
-  mbArtLoad();const frames=mbArtRegistry.players[kind]?.walk?.[dir];
-  if(frames?.length){
-   const frame=frames[Math.floor(distance/2.1)%frames.length],im=mbArtImage(frame);
-   if(im?.complete&&im.naturalWidth)src=im.src
-  }
+ const fallback=ART['walker'+kind+(dir==='up'?1:dir==='down'?0:2)]||mbAvatarStanding(kind);
+ mbArtLoad();const frames=mbArtRegistry.players[kind]?.walk?.[dir];
+ let record=frames?.[0]||pawHomeIdleRecord(kind,dir),src=record?.path||fallback;
+ if(walking&&!residentReducedMotion.matches&&frames?.length){
+  const frame=frames[Math.floor(distance/2.1)%frames.length],im=mbArtImage(frame);
+  if(im?.complete&&im.naturalWidth){record=frame;src=frame.path}
  }
- if(src&&player.getAttribute('src')!==src)player.src=src;
+ if(src&&player.getAttribute('src')!==src){
+  player.onerror=()=>{if(player.getAttribute('src')!==src||player.dataset.pawHomeSeat)return;player.onerror=null;player.style.setProperty('--paw-home-foot','100%');if(fallback&&fallback!==src)player.src=fallback};
+  player.src=src
+ }
+ player.style.setProperty('--paw-home-foot',pawHomeFootPercent(record)+'%');
  player.style.setProperty('--paw-home-facing',direction==='left'?'-1':'1')
 }
 function pawHomeMoveTo(stage,player,point,key,goal,announce,onArrival=null){
@@ -5596,7 +5615,7 @@ hideoutPage=function(...args){
  const style=getComputedStyle(player),fallback={x:pawHomePixelPercent(player.style.left,style.left,stage.clientWidth,67),y:pawHomePixelPercent(player.style.top,style.top,stage.clientHeight,92)};
  const previous=pawHomePositions.get(key)||fallback,point=pawHomeSafe(previous,blocks)?{...previous}:pawHomeNearest(previous,pawHomeGrid(blocks));
  if(!point){const note=element('small',tr('Move a little furniture to make room for walking.','挪一挪家具，就有地方走动啦。'),q,'pawHomeWalkHint');stage.after(note);return result}
- stage.dataset.pawWalkable='true';player.classList.add('pawHomeWalker');pawHomeActorPosition(player,stage,point);
+ stage.dataset.pawWalkable='true';player.classList.add('pawHomeWalker');pawHomeActorPosition(player,stage,point);pawHomeActorArt(player,'down',false,0);
  if(stage.querySelector('.hideoutPlaced[data-furniture-id="readingChair"],.hideoutPlaced[data-furniture-id="chineseBench"]'))pawTarotChairImage(avatar??0);
  // Keep the existing furniture and item click handlers. Only an empty floor
  // tap moves the player, and no saved furniture record is changed.
@@ -5636,7 +5655,7 @@ hideoutPage=function(...args){
  });
  return result
 };
-const pawHomeWalkStyle=document.createElement('style');pawHomeWalkStyle.textContent='#content .hideoutScene[data-paw-walkable=true]{cursor:default}#content .hideoutScene .pawHomeWalker{position:absolute!important;transform:translate(-50%,-100%) scaleX(var(--paw-home-facing,1))!important;transform-origin:50% 100%!important;animation:none!important;transition:none!important;filter:drop-shadow(0 2px 1px #342d2844);object-fit:contain!important}#content .pawHomeWalkHint{display:block;font-size:12px;color:#64543e;margin:5px 0 8px}#content .hideoutScene:focus-visible{outline:2px solid #6c805d;outline-offset:2px}';document.head.append(pawHomeWalkStyle);
+const pawHomeWalkStyle=document.createElement('style');pawHomeWalkStyle.textContent='#content .hideoutScene[data-paw-walkable=true]{cursor:default}#content .hideoutScene .pawHomeWalker{position:absolute!important;transform:translate(-50%,calc(-1 * var(--paw-home-foot,100%))) scaleX(var(--paw-home-facing,1))!important;transform-origin:50% var(--paw-home-foot,100%)!important;animation:none!important;transition:none!important;filter:drop-shadow(0 2px 1px #342d2844);object-fit:contain!important}#content .pawHomeWalkHint{display:block;font-size:12px;color:#64543e;margin:5px 0 8px}#content .hideoutScene:focus-visible{outline:2px solid #6c805d;outline-offset:2px}';document.head.append(pawHomeWalkStyle);
 /* Keep generic ambient remarks out of the active game's conversation path
    and provide a single optional quiet setting in the existing settings menu. */
 let pawAmbientEnabled=load('pawAmbientEnabledV1',true)!==false;
@@ -16177,7 +16196,7 @@ function pawBookDress(q,key){
   mark=element('span','',row,'pawPassportImprint');mark.setAttribute('aria-hidden','true');
   const nav=row.querySelector('button:first-child');if(nav)nav.after(mark);
  }
- mark.textContent=tr(...labels[key]);
+ mark.textContent=key==='home'&&q.querySelector('.hideoutScene')?tr('MY LITTLE RETREAT','我的小天地'):tr(...labels[key]);
  if(heading)heading.classList.add('pawPassportTitle');
  // Present actual existing actions as inked entries on the same leaf.
  q.querySelector('.journalCheckin')?.classList.add('pawPassportDiaryEntry');
@@ -16212,7 +16231,7 @@ function pawBookDecorate(){
   const route=[key,q.querySelector(':scope > h1')?.textContent||'',selected?.dataset.district||selected?.textContent||''].join('|');
   pawBookLeaf=leaf;pawBookPrevious=key;
   // A saved diary entry, refreshed notices or other same-leaf rerender is not a new page.
-  if(route!==pawBookRouteSignature){pawBookRouteSignature=route;pane.scrollTop=0;pawBookAnimate(!old,!!old&&order.indexOf(key)<order.indexOf(old))}
+  if(route!==pawBookRouteSignature){pawBookRouteSignature=route;pane.scrollTop=0;if(key==='home'&&q.querySelector('.hideoutScene'))pawBookRemoveMotion();else pawBookAnimate(!old,!!old&&order.indexOf(key)<order.indexOf(old))}
  }
 }
 const pawBookPageObserver=new MutationObserver(pawBookDecorate);
@@ -16502,3 +16521,11 @@ hideoutPage=function(...args){
  if(stage&&note)stage.after(note);
  return result
 };
+
+// A room is a place to visit, with the journal controls secondary to the scene.
+const pawHomeDirectStyle=document.createElement('style');pawHomeDirectStyle.textContent=`
+#game #content.hideoutRoomView .hideoutScene[data-paw-home-illustrated=true]{box-shadow:none!important;background:none!important;margin:0 auto!important;max-width:560px}
+#game #content.hideoutRoomView .hideoutPrimary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px!important;margin:4px 0!important}
+#game #content.hideoutRoomView .hideoutPrimary button{width:100%;text-align:left!important;padding:7px 4px!important;min-height:44px!important}
+#game #content.hideoutRoomView .hideoutScene[data-paw-home-illustrated=true] .pawHomeShell{filter:drop-shadow(0 5px 5px #6f53332b)}
+`;document.head.append(pawHomeDirectStyle);
