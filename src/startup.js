@@ -11198,7 +11198,7 @@ function pawTempleStickPose(q,now){
 function pawTempleBellMotion(q,now,dragged=0){
  const age=now-q.bellAt,pull=Math.min(45,Math.max(0,dragged)),strength=q.bellStrength||0;
  const swing=pull?-pull:age>=0&&age<.22?-34*strength*(1-age/.22):age>=.22&&age<1.5?-Math.abs(Math.sin((age-.22)*5))*18*strength*Math.exp(-age):0;
- return {age,swing,impact:age>=.22&&age<4?Math.sin((age-.22)*16)*Math.exp(-(age-.22)*1.7)*strength*.045:0}
+ return {age,swing,gap:pawBellRestGap(age,pull),impact:age>=.22&&age<4?Math.sin((age-.22)*16)*Math.exp(-(age-.22)*1.7)*strength*.045:0}
 }
 /* PAW_TEMPLE_PHYSICAL_SCENES_END */
 function pawTempleScenePlate(){
@@ -11262,11 +11262,18 @@ function pawTempleDrawMoon(){
 /* PAW_PAINTED_BELL_CONTACT_BEGIN */
 // Original isolated bronze bell and wooden striker. The centre medallion
 // is the contact height; the rope attaches to the actual top ring.
-function pawPaintedBellLayout(x,floor,swing=0){
+// The striker must approach the bronze, touch on impact, then rebound.
+// Idle and held frames retain an air gap; the painted contact point stays fixed.
+function pawBellRestGap(age,dragged=0){
+ if(!Number.isFinite(age)||age<0||dragged>0)return 7;
+ if(age<=.22)return 7*(1-age/.22);
+ return 7*Math.min(1,(age-.22)/.20)
+}
+function pawPaintedBellLayout(x,floor,swing=0,gap=0){
  const w=84,h=w*520/510,left=x+9-w/2,top=floor-128;
  const contact={x:left+w*.075,y:top+h*.685};
  const length=65,thickness=length*74/512;
- const sx=contact.x-length+swing*.42,sy=contact.y-Math.abs(swing)*.055;
+ const sx=contact.x-length+swing*.42-gap,sy=contact.y-Math.abs(swing)*.055;
  return {left,top,w,h,contact,sx,sy,length,thickness,beam:floor-148};
 }
 /* PAW_PAINTED_BELL_CONTACT_END */
@@ -11287,7 +11294,7 @@ function pawTempleDrawBell(){
    ellipse(x+dx,floor+1,9,3,'#43342766')
   }
   round(x-76,floor-145,146,10,2,'#8a5b39','#64422c');line(x-72,floor-141,x+66,floor-141,'#c69b69',1.4);
-  const g=pawPaintedBellLayout(x,floor,m.swing),bell=pawRecoveredImage('../temple/bell.webp'),striker=pawRecoveredImage('../temple/striker.webp');
+  const g=pawPaintedBellLayout(x,floor,m.swing,m.gap),bell=pawRecoveredImage('../temple/bell.webp'),striker=pawRecoveredImage('../temple/striker.webp');
   const pivot=g.left+g.w/2;
   line(pivot,floor-135,pivot,g.top+2,'#6f6047',3);
   if(pawRoomImageReady(bell)){ctx.save();try{ctx.translate(pivot,g.top+2);ctx.rotate(m.impact);ctx.drawImage(bell,-g.w/2,-2,g.w,g.h)}finally{ctx.restore()}}
