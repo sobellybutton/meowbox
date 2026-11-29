@@ -242,6 +242,26 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
       assert(structure.first&&structure.folded&&structure.visible>0&&structure.top<height*.5,'Room should appear before administration: '+JSON.stringify(structure));
       const actor=await page.evaluate(()=>{const s=document.querySelector('.hideoutScene'),a=s?.querySelector('.hideoutPlayer'),shadow=s?.querySelector('.pawHomeContactShadow');return {ratio:a?.getBoundingClientRect().height/s?.getBoundingClientRect().height,foot:a?.style.top,shadow:shadow?.style.top}});
       assert(actor.ratio>=.22&&actor.ratio<=.31&&actor.foot===actor.shadow,'Room traveller scale and contact shadow: '+JSON.stringify(actor));
+      if(process.env.PAW_HOME_PHYSICAL==='1'){
+       const setup=await page.evaluate(()=>{
+        const stage=document.querySelector('.hideoutScene'),lamp=stage.querySelector('.hideoutPlaced[data-furniture-id="lamp"]');
+        if(!lamp)return false;
+        const blocks=pawHomeStageBlocks(stage),anchor={x:parseFloat(lamp.style.left),y:parseFloat(lamp.style.top)};
+        const start=pawHomeGrid(blocks).find(p=>Math.hypot(p.x-anchor.x,p.y-anchor.y)>25&&pawHomeObjectApproach(p,anchor,blocks));
+        if(!start)return false;
+        pawHomePositions.set(String(komorebiZone),start);hideoutPage();return true;
+       });
+       assert(setup,'Reachable lamp fixture for physical interaction');
+       const lamp=page.locator('.hideoutPlaced[data-furniture-id="lamp"]');
+       assert.equal(await lamp.getAttribute('data-paw-home-interaction'),'true');
+       assert.equal(await lamp.getAttribute('role'),'button');
+       const before=await page.locator('.hideoutScene').evaluate(s=>s.classList.contains('dim'));
+       await (width<900?lamp.tap():lamp.click());
+       assert(await page.evaluate(()=>!!pawHomeWalk),'Floor lamp should initiate walking');
+       assert.equal(await page.locator('.hideoutScene').evaluate(s=>s.classList.contains('dim')),before,'Lamp cannot toggle before arrival');
+       await page.waitForFunction(was=>!pawHomeWalk&&document.querySelector('.hideoutScene')?.classList.contains('dim')!==was,before,{timeout:12000});
+       await shot('room-lamp-arrival');
+      }
      }
      if(process.env.PAW_FULL_BOOK==='1')await page.locator('.pawPassportMotion').waitFor({state:'detached',timeout:2500});
      await shot('dock-'+id);
