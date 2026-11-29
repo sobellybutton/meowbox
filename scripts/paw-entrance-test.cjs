@@ -299,7 +299,7 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
          console.error('EXPANSION FAILURE '+JSON.stringify(await page.evaluate(()=>{
           const s=document.querySelector('.hideoutScene'),im=s?.querySelector('.pawHomeShell'),a=s?.querySelector('.hideoutPlayer');
           return {zone:komorebiZone,zones:komorebiZones(),plate:s?.dataset.pawHomePlate,theme:s?.dataset.roomTheme,shell:im?.getAttribute('src'),decoded:im?.naturalWidth,finishes:komorebiFinishes(),objects:mbHomeObjects(komorebiZone),position:pawHomePositions.get(String(komorebiZone)),walking:!!pawHomeWalk,actor:a?.getAttribute('src'),tabs:[...document.querySelectorAll('.komorebiRoomTabs button')].map(b=>({text:b.textContent,pressed:b.getAttribute('aria-pressed')}))}
-         })).catch(()=>({unavailable:true}))));
+         }).catch(()=>({unavailable:true}))));
          await shot('room-expansion-before-restore').catch(()=>{});
          throw error;
         }finally{await page.evaluate(v=>{hideoutFurniture=v.furniture;komorebiZone=v.zone;save('komorebiLegacyOwnedV1',v.legacy);hideoutPage()},restore)}
