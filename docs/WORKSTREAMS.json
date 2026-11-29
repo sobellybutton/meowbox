@@ -370,7 +370,10 @@
         "Manual 13:47 SGT: current startup/extensions returned zero text even for line ranges; raw fetch rejected oversized source. No source overwritten. Previous ritual integration and rendered acceptance remain open.",
         "55a80f91 + 0da45e0f: integrated eight uploaded incense smoke frames in actual lit-stick and burner emitter; fixed physical anchor, bounded opacity, staggered crossfade, reduced motion and locked per-ritual fallback. Three source frames visually inspected, 2,899 persisted focused assertions passed in exact-source connector harness. Source parsed. Actual phone/desktop and deployment visuals not yet verified."
       ],
-      "lease": null,
+      "lease": {
+        "owner": "manual-temple-review-20261129-1207",
+        "until": 1795927201608
+      },
       "blocker": "Purification, alcove and slip counter integrated; altar painting lacks Guanyin statue and matching incense supply so retain current hall. Final bell pavilion, remaining garden and articulated character poses, browser and visual review outstanding.\n\nOwner iPhone feedback, 27 Nov 23:28 SGT (issue #2): Inspect actual rendered room and all retained activity backgrounds at camera extremes, entry/zoom/exit and both device orientations. Integrate matching painted art rather than flat geometry; preserve intended safe walkways, avoid characters on ponds/furniture, align interactions and check no exposed edges or incomplete HUD.\n\nOwner room-specific interaction contract: follow docs/GAME_EXPERIENCE_STANDARD.md section 11; use native scene/dialogue/physical object from approach through result and one-step return, avoid generic web redirects, preserve existing game state and actual phone/desktop acceptance. Apply venue-specific sequence, not a universal overlay.\n\nOwner live feedback 28 Nov: temple greatly improved and native activities appreciated. Correct undersized characters (especially water), visibly grounded incense supply box and three real pickups, seated pose physically on rear garden bench, responsive wind chime and lucky cats with actual visual reactions. Review size/contact across temple and other activities; require genuine rendered device verification."
     },
     {
