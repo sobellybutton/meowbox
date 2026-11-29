@@ -1,0 +1,43 @@
+name: Painted wish walking and lantern journey
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/wish-path-pace-test.cjs'
+      - '.github/workflows/painted-wish-walk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {browser: chromium, language: en}
+          - {browser: webkit, language: zh}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build.cjs
+      - run: node scripts/wish-path-pace-test.cjs
+      - run: node scripts/garden-painted-test.cjs
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Write, walk, hang and return with real taps
+        env:
+          PAW_BROWSER: ${{ matrix.browser }}
+          PAW_LANGUAGE: ${{ matrix.language }}
+        run: |
+          python3 -m http.server 8765 >/tmp/wish-flow.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/index.html -o /dev/null && break; sleep 1; done
+          node scripts/paw-painted-wish-flow-test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wish-${{ matrix.browser }}-${{ matrix.language }}
+          path: test-results/painted-wish

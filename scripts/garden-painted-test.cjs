@@ -232,7 +232,10 @@ console.log('Catalogue return and blind box scene ownership passed.');
   update(1,run,record,()=>true,im);assert.equal(run.pawRearSeatArt,true);checks++;
   update(1,run,record,()=>false,im);assert.equal(run.pawRearSeatArt,true);checks++;
  }
- assert.ok(source.includes('delete run.pawRearSeatArt;backHuman'));
+ const draw=source.slice(source.indexOf('const pawRearGardenDrawBefore=drawActivity;'),source.indexOf('const pawRearGardenExitBefore='));
+ assert.match(draw,/delete run\.pawRearSeatArt;\s*if\(prep&&hand&&lean\)/);
+ assert.match(draw,/else backHuman\(x,y,avatar\?\?0,moving/);
+ assert.ok(draw.includes('pawDrawRearSeated(im,id,a.hip,scale)'));
  console.log('PASS '+checks+' delayed seated artwork checks across four travellers');
 }
 
@@ -257,4 +260,13 @@ console.log('Catalogue return and blind box scene ownership passed.');
  for(let v=.4;v<=.85;v+=.01){const k=a.pawRearContactScale(v);assert(k>=1.25&&k<=1.72);n++}
  assert(a.pawRearContactScale(.75)>a.pawRearContactScale(.55));
  console.log('PASS '+n+' physical object touch bounds and perspective checks');
+}
+
+{
+ const a=new Function(extract('/* PAW_REAR_FEED_PREP_BEGIN */','/* PAW_REAR_FEED_PREP_END */')+';return {pawRearFeedTick,pawRearFeedLean,pawRearFeedRotate,pawRearFeedPrepAngle}')();
+ const q={age:0,last:0};assert.equal(a.pawRearFeedTick(q,0,false),false);for(let i=1;i<=6;i++)a.pawRearFeedTick(q,i*.05,false);const age=q.age;
+ assert.equal(a.pawRearFeedTick(q,500,true),false);assert.equal(q.age,age);assert.equal(a.pawRearFeedTick(q,500.05,false),false);assert(q.age>age&&q.age<age+.051);
+ for(let i=0;i<=85;i++){const angle=a.pawRearFeedLean(i/100),foot=[300,500],hand=[275,450],v=a.pawRearFeedRotate(hand,foot,angle);assert(angle<=0&&angle>=-.19);assert(Math.abs(Math.hypot(v[0]-foot[0],v[1]-foot[1])-Math.hypot(25,50))<1e-8)}
+ assert.equal(a.pawRearFeedTick(q,501,false,true),true);assert.equal(q.age,.85);
+ console.log('PASS retrieval timing, interruption and planted pivot geometry');
 }
