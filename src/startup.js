@@ -15631,7 +15631,10 @@ drawActivity=function(...args){
 /* PAW_DISCOVERY_DIALOGUE_CONTINUITY_BEGIN */
 // Preserve the current visit and its exact activity when a resident offers
 // another page of a reading. Do not dispatch a detached choice after leaving.
-const pawVisitDialogueRooms=new Set(['quiz','curiosity','story','match','tarot','destiny']);
+// One conversation surface for retained houses; legacy IDs are included only
+// for saved routes and redirects, not to create extra destinations.
+const pawWorldDialogueRooms=['temple','tarot','destiny','wishes','tea','park','fish','kitchen','boba','arcade','mystery','quiz','story','match','curiosity','office','daily','news','sticks','moon'];
+const pawVisitDialogueRooms=new Set(pawWorldDialogueRooms);
 let pawVisitDialogueSequence=0;
 function pawVisitChoiceMatches(origin,current){
  return !!origin&&!!current&&origin.sequence===current.sequence&&origin.scene===current.scene&&origin.room===current.room&&origin.activity===current.activity&&(!origin.activity||origin.run===current.run)&&current.open&&!current.transitioning;
@@ -15893,7 +15896,14 @@ function pawTarotWholeConversation(run){
  const entry=tarotShareSnapshot(run);if(!entry||!run.readFlip.every(v=>v>=0&&t-v>=.72))return;
  const names=entry.cards.map(v=>tr(...tarotDeck[v.i].slice(0,2))+' · '+orient(v.rev));
  const words=entry.cards.length===3?readingConnection(entry):entry.cards.length===5?tr('Look at '+names[0]+' as the situation, and '+names[1]+' as the challenge. '+names[2]+' offers a possible resource; '+names[3]+' invites a small practical step. Keep '+names[4]+' in mind as another perspective. What feels useful to you?','把'+names[0]+'当作现状，'+names[1]+'当作挑战。'+names[2]+'提醒你可用的助力，'+names[3]+'提示一个实际的小行动。最后的'+names[4]+'提供另一种视角。哪些对你有启发？'):tr('Take one useful thought from '+names[0]+' into your day. The card offers reflection, not a prediction.','从'+names[0]+'带走一点有用的启发。牌意是反思，不是预言。');
- say(tr('Fortune Teller','占卜师'),words,[[tr('Look at the spread','看看牌阵'),()=>{if(state===run)readingReturnSpread()}],[tr('Make a keepsake','制作纪念牌卡'),()=>{if(state===run){closeTalk();shareReadingResult(entry)}}]]);
+ const stillHere=()=>room==='tarot'&&state===run&&['tarot','love'].includes(activity);
+ const choices=[[tr('Look at the spread','看看牌阵'),()=>{if(stillHere())readingReturnSpread()}],[tr('Make a keepsake','制作纪念牌卡'),()=>{if(stillHere()){closeTalk();shareReadingResult(entry)}}]];
+ choices.push([tr('What about the bigger picture?','那更长远的方向呢？'),()=>{
+  if(!stillHere())return;
+  say(tr('Fortune Teller','占卜师'),tr('These cards offer a view of what is on your mind now. Master Yue looks at longer patterns through birth charts. Neither of us gets to decide your future.','塔罗聊的是你眼下的心事。月师傅会从生辰命盘谈更长远的方向。不过，未来还是由你自己决定。'),[[tr('Back to my reading','回到我的解读'),()=>{if(stillHere())pawTarotWholeConversation(run)}],[tr('Look at the spread','看看牌阵'),()=>{if(stillHere())readingReturnSpread()}]]);
+  $('dialogue').setAttribute('data-paw-tarot-conversation','true')
+ }]);
+ say(tr('Fortune Teller','占卜师'),words,choices);
  $('dialogue').setAttribute('data-paw-tarot-conversation','true')
 }
 readingFocusMeaning=function(){return pawTarotCardConversation(state.readFocus)};
@@ -15960,7 +15970,7 @@ function pawChatPhrases(value){
  }
  return out
 }
-const pawChatRooms=new Set(['tarot','destiny','wishes']);
+const pawChatRooms=new Set(pawWorldDialogueRooms);
 const pawChatBarSay=say,pawChatBarClose=closeTalk;
 say=function(name,words,choices=[],...rest){
  const value=pawChatBarSay(name,words,choices,...rest),panel=$('dialogue');
@@ -16957,3 +16967,30 @@ html #game #page[data-paw-yue-desk=true] .yueReadingEmblem .yueAlmanacSeal{width
 html #game #page[data-paw-yue-desk=true] .yueReadingEmblem .yueSealSmall{min-width:0!important;font-size:14px!important}
 @media(orientation:portrait){html #game #page[data-paw-yue-desk=true]{width:calc(100% - 12px)!important;max-height:calc(100dvh - 12px)!important}}
 `;document.head.append(pawRoomContinuationStyle);
+
+// Shared choice geometry, independent of the room's mechanics. Keep short
+// menus balanced; never squeeze a third action into an orphaned second row.
+/* PAW_WORLD_DIALOGUE_LAYOUT_BEGIN */
+function pawWorldDialogueLayout(count){
+ if(!Number.isInteger(count)||count<1)return 'none';
+ return count===1?'one':count===2?'two':count===3?'three':count===4?'four':'many'
+}
+/* PAW_WORLD_DIALOGUE_LAYOUT_END */
+const pawWorldChoiceSayBefore=say,pawWorldChoiceCloseBefore=closeTalk;
+say=function(name,words,choices=[],...rest){
+ const result=pawWorldChoiceSayBefore(name,words,choices,...rest),dialogue=$('dialogue');
+ if(pawChatRooms.has(room))dialogue.dataset.pawChoiceLayout=pawWorldDialogueLayout($('choices').querySelectorAll('button').length);
+ else delete dialogue.dataset.pawChoiceLayout;
+ return result
+};
+closeTalk=function(...args){delete $('dialogue').dataset.pawChoiceLayout;return pawWorldChoiceCloseBefore(...args)};
+const pawWorldChoiceStyle=document.createElement('style');pawWorldChoiceStyle.textContent=`
+html #game #dialogue[data-paw-chat-bar]:not(.pawWishWriting):not([data-paw-yue-question]) #choices{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important}
+html #game #dialogue[data-paw-chat-bar][data-paw-choice-layout=one]:not(.pawWishWriting) #choices,
+html #game #dialogue[data-paw-chat-bar][data-paw-choice-layout=three]:not(.pawWishWriting) #choices{grid-template-columns:minmax(0,1fr)}
+html #game #dialogue[data-paw-chat-bar][data-paw-choice-layout=many] #choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+html #game #dialogue[data-paw-chat-bar]:not(.pawWishWriting) #choices button{min-height:44px!important;width:100%!important;max-width:100%!important;white-space:normal!important;text-align:center!important;line-height:1.25!important}
+@media(orientation:landscape) and (min-width:740px){
+ html #game #dialogue[data-paw-chat-bar][data-paw-choice-layout=three]:not(.pawWishWriting) #choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+`;document.head.append(pawWorldChoiceStyle);
