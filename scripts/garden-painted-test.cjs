@@ -247,3 +247,14 @@ console.log('Catalogue return and blind box scene ownership passed.');
  }
  console.log('PASS '+n+' physical wish pause, resume and stage ownership checks');
 }
+
+{
+ const a=new Function(extract('/* PAW_REAR_OBJECT_CONTACT_BEGIN */','/* PAW_REAR_OBJECT_CONTACT_END */')+';return {pawRearContactScale,pawRearObjectRect}')();
+ let n=0;for(const [w,h] of [[320,568],[360,640],[390,844],[768,1024],[1280,720]]){
+  const k=Math.min(w/p.w,h/p.h),cam={scale:k,ox:(w-p.w*k)/2-p.x*k,oy:(h-p.h*k)/2-p.y*k};
+  for(const id of ['feed','seat']){const q=a.pawRearObjectRect(p,t[id],cam,{w,h});assert(q&&q.w>=44&&q.h>=44&&q.x>=0&&q.y>=0&&q.x+q.w<=w+.01&&q.y+q.h<=h+.01);n++}
+ }
+ for(let v=.4;v<=.85;v+=.01){const k=a.pawRearContactScale(v);assert(k>=1.25&&k<=1.72);n++}
+ assert(a.pawRearContactScale(.75)>a.pawRearContactScale(.55));
+ console.log('PASS '+n+' physical object touch bounds and perspective checks');
+}
