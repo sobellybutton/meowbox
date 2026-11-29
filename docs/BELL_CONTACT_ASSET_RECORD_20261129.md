@@ -40,3 +40,6 @@ Source file_000000007a488211936d65fd14214f25, 2171x724 RGBA, SHA256 69774c9e8953
 | push | 1577,28,2080,714 | 764418af3083352677cf22fb3a5f319da9fa39ee94e7dad5dff1b25696c33226 |
 
 Reject source files file_0000000065748207bcf877c75048d721 and file_00000000311882118de6b2dcc2a42ecd: alternate character identities, not the original blond male hiker or cap traveller. Do not commission another cap sequence. Only missing bell sequence is original blond male hiker in green jacket, tan cargo trousers, hiking boots, sunglasses on head and rolled mat backpack. Stop repeated generation failures. Existing twelve candidates remain local, binary upload and actual striker hand-contact validation pending.
+
+## Fourth traveller recovered, no regeneration
+Extracted only blond hiker row from existing file_000000008b3c8211b474736fa98178d6 (1145x1374 RGBA, SHA256 e948a3e94f36f2e9e4e8ab599ef3250ba43427f3b083891a146e15f73a0b5e4d). Four 320x384 alpha WebP candidates with foot anchor (110,372); source scale 1.04. Crops reach [60,1029,262,1368], grasp [328,1030,510,1368], pull [584,1033,752,1368], push [834,1036,1078,1368]. Previous 12 frames preserved unchanged. All 16 inspected together. Local package Pawradise_Bell_All_Four_Travellers.zip. No further bell pose generation needed unless rendered defect demonstrated. Binary transfer and actual contact unverified.
