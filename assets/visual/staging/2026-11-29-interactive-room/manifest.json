@@ -1,0 +1,74 @@
+[
+  {
+    "file": "blank-cork-board.webp",
+    "size": [
+      497,
+      377
+    ],
+    "sha256": "36aa5a64bedf8fafaa2915211aa31437e2b82a36e07f02154a3af2a1edf3b190",
+    "source": "assets/visual/painted/home/furniture/board.webp",
+    "source_sha256": "4f9104b723ddeb70d709a3f7b127444e40c32c561bdbfd5211f9131b0bf1dd37",
+    "status": "candidate; visual and runtime acceptance outstanding",
+    "note": "Empty dynamic notice/memory content surface: interior rectangle [36,36,462,341]. Retain original decorated board unless editor supports dynamic items."
+  },
+  {
+    "file": "starter-floor-mask.webp",
+    "size": [
+      421,
+      466
+    ],
+    "sha256": "e7062ecf58dfff198001d6e417144d538bac5d3ed1c4e1ed49034613c4733058",
+    "source": "assets/visual/staging/2026-11-27-b/room/shells/starter.webp",
+    "source_sha256": "1e35109dc36a9a447226bb7c567310168f898c47cbe912940e1d2d505259a343",
+    "status": "candidate; visual and runtime acceptance outstanding",
+    "note": "Candidate visible floor finish mask, preserve wall/trim and front occlusion; trace must be checked against native rendered shell."
+  },
+  {
+    "file": "side-extension-floor-mask.webp",
+    "size": [
+      677,
+      516
+    ],
+    "sha256": "cca7cc8da224ab4dd4dd87cbfef5c9118ab8040119d6c30186af51c69a5fbbf2",
+    "source": "assets/visual/staging/2026-11-27-b/room/shells/side-extension.webp",
+    "source_sha256": "2bff13322f8be086acd26c8b64008d3d4a24e637a0e45d927a243c277ebc3a86",
+    "status": "candidate; visual and runtime acceptance outstanding",
+    "note": "Candidate visible floor finish mask, preserve wall/trim and front occlusion; trace must be checked against native rendered shell."
+  },
+  {
+    "file": "l-shaped-extension-floor-mask.webp",
+    "size": [
+      690,
+      522
+    ],
+    "sha256": "73baf56fa8e475efdeef40f7505115febf66f0e356a7317d020eecfa2e1128de",
+    "source": "assets/visual/staging/2026-11-27-b/room/shells/l-shaped-extension.webp",
+    "source_sha256": "3d5739d3adebd4d35496992ab7452b07e0268b90c91ae788ba1328b7c8745a5d",
+    "status": "candidate; visual and runtime acceptance outstanding",
+    "note": "Candidate visible floor finish mask, preserve wall/trim and front occlusion; trace must be checked against native rendered shell."
+  },
+  {
+    "file": "balcony-floor-mask.webp",
+    "size": [
+      492,
+      430
+    ],
+    "sha256": "1f20fa7d34f19ec5f4ee8a3664d69ba545d0fcd4e098389cc179c3dd305c1d3b",
+    "source": "assets/visual/staging/2026-11-27-b/room/shells/balcony.webp",
+    "source_sha256": "d5950d42896ac362a768f99aee87d039fc8ef586458be4e8f609d63fbb8bdd16",
+    "status": "candidate; visual and runtime acceptance outstanding",
+    "note": "Candidate visible floor finish mask, preserve wall/trim and front occlusion; trace must be checked against native rendered shell."
+  },
+  {
+    "file": "starter-right-wall-mask.webp",
+    "size": [
+      421,
+      466
+    ],
+    "sha256": "2924ca6d153d77cf7a183901eaf9fba68ea48304f2d7b3caa14f6fefc070a3ab",
+    "source": "assets/visual/staging/2026-11-27-b/room/shells/starter.webp",
+    "source_sha256": "1e35109dc36a9a447226bb7c567310168f898c47cbe912940e1d2d505259a343",
+    "status": "candidate; visual and runtime acceptance outstanding",
+    "note": "Candidate paintable right wall surface; preserve beams and skirting."
+  }
+]
