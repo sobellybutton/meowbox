@@ -53,9 +53,15 @@ def mask_image(im,polygons,holes=()):
     for p in polygons:d.polygon([(x*scale,y*scale) for x,y in p],fill=255)
     for p in holes:d.polygon([(x*scale,y*scale) for x,y in p],fill=0)
     a=m.resize(im.size,Image.Resampling.LANCZOS)
-    a=ImageChops.multiply(a,im.getchannel("A"))
+    # The finish mask carries geometric coverage, not the source\u2019s opacity.
+    # The source is composited separately at render time. Limit the mask to
+    # visible source pixels without multiplying source alpha a second time.
+    source_alpha=im.getchannel("A")
+    support=source_alpha.point(lambda value:255 if value>=128 else 0)
+    a=ImageChops.multiply(a,support)
     out=Image.new("RGBA",im.size,(255,255,255,0));out.putalpha(a)
-    assert 0<a.histogram()[255]<w*h
+    solid=a.histogram()[255]
+    assert w*h*.01<solid<w*h*.9, (im.size,source_alpha.getextrema(),solid)
     return out
 def main():
     OUT.mkdir(parents=True,exist_ok=True);rec=[]
