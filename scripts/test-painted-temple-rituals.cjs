@@ -165,6 +165,50 @@ console.log('Resting ladle retry and exclusive held-tool ownership checks passed
  console.log('PASS '+(n+2)+' physical stick approach and contact checks');
 }
 
+// A suspended striker is clear of the bell at rest and reaches exactly
+// the painted contact point at impact, with the original prop proportions.
+{
+ const api=new Function(get('TEMPLE_PHYSICAL_SCENES')+get('PAINTED_BELL_CONTACT')+';return {pawTempleBellMotion,pawPaintedBellLayout}')();
+ let n=0;
+ for(const strength of [.15,.5,1]){
+  for(const age of [-2,0,.11,.22,.32,.42,1,4]){
+   const m=api.pawTempleBellMotion({bellAt:10,bellStrength:strength},10+age);
+   const g=api.pawPaintedBellLayout(500,650,m.swing,m.gap),gap=g.contact.x-(g.sx+g.length);
+   assert.ok(gap>=-1e-8);n++;
+   if(age===.22){assert.ok(Math.abs(gap)<1e-8&&Math.abs(g.sy-g.contact.y)<1e-8);n++}
+   else{assert.ok(gap>0);n++}
+   assert.equal(g.thickness,g.length*74/512);n++;
+  }
+  const m=api.pawTempleBellMotion({bellAt:-100,bellStrength:strength},10,30);
+  const g=api.pawPaintedBellLayout(500,650,m.swing,m.gap);
+  assert.ok(g.contact.x-g.sx-g.length>7);n++;
+ }
+ console.log('PASS '+n+' bell resting clearance, impact and rebound checks');
+}
+
+// The complete visible rinse, rather than elapsed time in a hidden tab,
+// determines when the existing purification reward may be granted.
+{
+ const a=new Function(get('PURIFICATION_PAINT')+';return {pawWaterClock,pawWaterProgress}')();
+ let n=0;
+ for(const stage of [1,2,3]){
+  const q={waterStage:stage,waterAt:10};
+  a.pawWaterClock(q,10,false);a.pawWaterClock(q,10.25,false);
+  a.pawWaterClock(q,10.5,true);a.pawWaterClock(q,40,true);
+  assert.equal(a.pawWaterProgress(q,40,true),false);n++;
+  a.pawWaterClock(q,41,false);
+  assert.ok(Math.abs(41-q.waterAt-.25)<1e-7);n++;
+  assert.equal(a.pawWaterProgress(q,41,false),false);n++;
+  a.pawWaterClock(q,42.76,false);
+  assert.equal(a.pawWaterProgress(q,42.76,false),stage===2);n++;
+  q.waterStage=3;q.waterAt=42.76;a.pawWaterClock(q,42.76,false);
+  assert.equal(q.waterAt,42.76);n++;
+ }
+ assert.equal(a.pawWaterClock({waterStage:0,waterAt:1},2,true),false);
+ assert.equal(a.pawWaterClock({waterStage:2,waterAt:NaN},2,true),false);
+ console.log('PASS '+(n+2)+' purification rinse and tool return interruption checks');
+}
+
 // Interrupting a fortune station walk must preserve the last visible
 // position and resume rather than skip directly to its destination.
 {

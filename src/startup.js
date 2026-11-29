@@ -7218,7 +7218,7 @@ function pawTarotPick(pool,chosen,index,count){
  return [...chosen,index]
 }
 function pawTarotChoiceSlots(portrait){
- const cols=portrait?4:6,w=portrait?85:88,h=portrait?110:118,dx=portrait?76:72,dy=portrait?122:132;
+ const cols=portrait?4:6,w=portrait?85:88,h=portrait?110:118,dx=portrait?103:108,dy=portrait?142:146;
  return Array.from({length:12},(_,i)=>{
   const u=(i%cols-(cols-1)/2)/((cols-1)/2);
   return {x:400+u*(cols-1)/2*dx,y:(portrait?383:408)+Math.floor(i/cols)*dy+20*u*u,w,h,angle:u*.16,hitW:dx-4}
@@ -10539,7 +10539,21 @@ target=function(x,y,w,h,fn,id){
 const pawTarotShuffleGuard=readingShuffle,pawTarotDealGuard=readingDeal,pawTarotRevealGuard=readingReveal,pawTarotShowGuard=readingShow,pawTarotSaveGuard=readingSave;
 readingShuffle=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotShuffleGuard(...args)};
 readingDeal=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotDealGuard(...args)};
-readingReveal=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotRevealGuard(...args)};
+/* PAW_TAROT_REDUCED_REVEAL_BEGIN */
+// readFlip stores the start of the visual flip, not a reading timestamp.
+// For reduced motion, admit a newly revealed face already at its settled frame.
+function pawTarotRevealFrame(previous,started,now,reduced){
+ if(!reduced||!Number.isFinite(previous)||previous>=0||!Number.isFinite(started)||started<0||!Number.isFinite(now))return started;
+ return Math.max(0,now-.73)
+}
+/* PAW_TAROT_REDUCED_REVEAL_END */
+readingReveal=function(...args){
+ if(!pawTarotActive(state,activity)||pawArcadeInputBlocked())return;
+ const run=state,i=args[0],previous=run.readFlip?.[i],result=pawTarotRevealGuard(...args);
+ if(state===run&&Number.isInteger(i)&&run.readFlip&&Number.isFinite(run.readFlip[i])&&run.readFlip[i]>=0)
+  run.readFlip[i]=pawTarotRevealFrame(previous,run.readFlip[i],t,residentReducedMotion.matches);
+ return result
+};
 readingShow=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotShowGuard(...args)};
 readingSave=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotSaveGuard(...args)};
 const pawTarotKeyboard=new WeakMap();
@@ -11278,10 +11292,17 @@ function pawTempleStickPose(q,now){
  const pick=picked?Math.max(0,Math.min(1,(now-q.stickPickAt)/.85)):0;
  return {fall,pick,picked,done,shake:!!q.drawing&&age<.38,show:!!(q.fallenStick||q.drawing&&age>=.38)}
 }
+// The striker must approach the bronze, touch on impact, then rebound.
+// Idle and held frames retain an air gap; the painted contact point stays fixed.
+function pawBellRestGap(age,dragged=0){
+ if(!Number.isFinite(age)||age<0||dragged>0)return 7;
+ if(age<=.22)return 7*(1-age/.22);
+ return 7*Math.min(1,(age-.22)/.20)
+}
 function pawTempleBellMotion(q,now,dragged=0){
  const age=now-q.bellAt,pull=Math.min(45,Math.max(0,dragged)),strength=q.bellStrength||0;
  const swing=pull?-pull:age>=0&&age<.22?-34*strength*(1-age/.22):age>=.22&&age<1.5?-Math.abs(Math.sin((age-.22)*5))*18*strength*Math.exp(-age):0;
- return {age,swing,impact:age>=.22&&age<4?Math.sin((age-.22)*16)*Math.exp(-(age-.22)*1.7)*strength*.045:0}
+ return {age,swing,gap:pawBellRestGap(age,pull),impact:age>=.22&&age<4?Math.sin((age-.22)*16)*Math.exp(-(age-.22)*1.7)*strength*.045:0}
 }
 /* PAW_TEMPLE_PHYSICAL_SCENES_END */
 function pawTempleScenePlate(){
@@ -11345,11 +11366,11 @@ function pawTempleDrawMoon(){
 /* PAW_PAINTED_BELL_CONTACT_BEGIN */
 // Original isolated bronze bell and wooden striker. The centre medallion
 // is the contact height; the rope attaches to the actual top ring.
-function pawPaintedBellLayout(x,floor,swing=0){
+function pawPaintedBellLayout(x,floor,swing=0,gap=0){
  const w=84,h=w*520/510,left=x+9-w/2,top=floor-128;
  const contact={x:left+w*.075,y:top+h*.685};
  const length=65,thickness=length*74/512;
- const sx=contact.x-length+swing*.42,sy=contact.y-Math.abs(swing)*.055;
+ const sx=contact.x-length+swing*.42-gap,sy=contact.y-Math.abs(swing)*.055;
  return {left,top,w,h,contact,sx,sy,length,thickness,beam:floor-148};
 }
 /* PAW_PAINTED_BELL_CONTACT_END */
@@ -11370,7 +11391,7 @@ function pawTempleDrawBell(){
    ellipse(x+dx,floor+1,9,3,'#43342766')
   }
   round(x-76,floor-145,146,10,2,'#8a5b39','#64422c');line(x-72,floor-141,x+66,floor-141,'#c69b69',1.4);
-  const g=pawPaintedBellLayout(x,floor,m.swing),bell=pawRecoveredImage('../temple/bell.webp'),striker=pawRecoveredImage('../temple/striker.webp');
+  const g=pawPaintedBellLayout(x,floor,m.swing,m.gap),bell=pawRecoveredImage('../temple/bell.webp'),striker=pawRecoveredImage('../temple/striker.webp');
   const pivot=g.left+g.w/2;
   line(pivot,floor-135,pivot,g.top+2,'#6f6047',3);
   if(pawRoomImageReady(bell)){ctx.save();try{ctx.translate(pivot,g.top+2);ctx.rotate(m.impact);ctx.drawImage(bell,-g.w/2,-2,g.w,g.h)}finally{ctx.restore()}}
@@ -12174,6 +12195,14 @@ function pawWaterDropMatches(stage,x,y,g){
  const a=pawWaterDestination(stage,g);
  return !!a&&Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-a.x,y-a.y)<=25
 }
+// Do not finish a rinse or skip the ladle's return while the scene is hidden.
+function pawWaterClock(q,now,blocked){
+ if(!q||![1,2,3].includes(q.waterStage)||!Number.isFinite(q.waterAt)||!Number.isFinite(now))return false;
+ const prev=q.pawWaterClock;
+ if(prev&&prev.stage===q.waterStage&&prev.start===q.waterAt&&now>=prev.now&&(prev.blocked||blocked))q.waterAt+=now-prev.now;
+ q.pawWaterClock={stage:q.waterStage,start:q.waterAt,now,blocked:!!blocked};
+ return true
+}
 function pawWaterProgress(q,now,blocked){
  return !blocked&&q?.waterStage===2&&Number.isFinite(q.waterAt)&&now-q.waterAt>=2
 }
@@ -12202,7 +12231,7 @@ templeReleaseWater=function(a,gesture,...args){
  if(!pawWaterDropMatches(stage,a?.x,a?.y,g)){hint(stage===0?'Dip the ladle in the marked water.':'Move the filled ladle above your hand.',stage===0?'把竹勺放入亮起的水面。':'把盛满水的竹勺移到手掌上方。');return}
  // Retain the original action, audio, award and ownership contract.
  const result=pawWaterReleaseBefore(stage===0?{x:440,y:486}:{x:375,y:430},...args);
- if(state===run&&run.waterStage===stage+1)run.pawWaterFrom={x:a.x,y:a.y};
+ if(state===run&&run.waterStage===stage+1){run.pawWaterFrom={x:a.x,y:a.y};pawWaterClock(run,t,false)}
  return result
 };
 const pawWaterAssistBefore=mb5AssistPerform;
@@ -12244,11 +12273,15 @@ function pawDrawWaterPainting(){
   if(gripBox)target(gripBox.x,gripBox.y,gripBox.w,gripBox.h,()=>{},'templeLadle');
  }
  if(pawWaterProgress(run,t,pawArcadeInputBlocked())){
-  run.waterStage=3;run.waterAt=t;
+  run.waterStage=3;run.waterAt=t;pawWaterClock(run,t,false);
   if(!run.waterRewarded){run.waterRewarded=true;lifeEarn('ritual:water',{calm:2},true);lifeHUDRefresh()}
   hint('Hands rinsed. Continue to the altar when ready.','净手完成，准备好了就去香案。')
  }
 }
+function pawWaterClockTick(now){if(pawWaterPaintingActive())pawWaterClock(state,now,pawArcadeInputBlocked())}
+document.addEventListener('visibilitychange',()=>pawWaterClockTick(performance.now()/1000));
+const pawWaterClockLoopBefore=loop;
+loop=function(ms,...args){pawWaterClockTick(ms/1000);return pawWaterClockLoopBefore(ms,...args)};
 const pawWaterDrawBefore=drawActivity;
 drawActivity=function(...args){
  if(!pawWaterPaintingActive())return pawWaterDrawBefore(...args);
@@ -14228,8 +14261,8 @@ page=function(...args){pawYueChartObserver?.disconnect();pawYueChartObserver=nul
 /* PAW_YUE_DESK_HUMOUR_BEGIN */
 function pawYueDeskQuestions(kind){
  const date=['When were you born?','你是哪天出生的？'];
- if(kind==='year')return [date,["Which year shall we look at? The calendar is not your boss.","想看看哪一年的流年？日历又不是你的老板。"]];
- if(kind==='chart')return [date,["What time were you born?","你几点出生的？"],["Where were you born?","你在哪里出生的？"]];
+ if(kind==='year')return [date,["Which year shall we look at?","想看看哪一年的流年？"]];
+ if(kind==='chart')return [date,["What was your local birth time?","你出生时，当地是几点？"],["Where were you born? I need the local time zone.","你在哪里出生的？老夫得确认当地时区。"]];
  return [];
 }
 /* PAW_YUE_DESK_HUMOUR_END */
@@ -16265,7 +16298,7 @@ function pawBookDecorate(){
   const route=[key,q.querySelector(':scope > h1')?.textContent||'',selected?.dataset.district||selected?.textContent||''].join('|');
   pawBookLeaf=leaf;pawBookPrevious=key;
   // A saved diary entry, refreshed notices or other same-leaf rerender is not a new page.
-  if(route!==pawBookRouteSignature){pawBookRouteSignature=route;pane.scrollTop=0;if(key==='home'&&q.querySelector('.hideoutScene'))pawBookRemoveMotion();else pawBookAnimate(!old,!!old&&order.indexOf(key)<order.indexOf(old))}
+  if(route!==pawBookRouteSignature){pawBookRouteSignature=route;pane.scrollTop=0;if(key==='home'&&q.querySelector('.hideoutScene')){pawBookRemoveMotion();$('game').dataset.pawBookLastMotion='direct'}else if(!(old===key&&pawBookMotion?.dataset.motion==='open'))pawBookAnimate(!old,!!old&&order.indexOf(key)<order.indexOf(old))}
  }
 }
 const pawBookPageObserver=new MutationObserver(pawBookDecorate);
@@ -16322,14 +16355,23 @@ function pawYueVisitorSeat(plate,position,approach,kind,consulting,walking){
  const [x,y]=pawReadingWorld([.685,.535],plate);
  return {hip:{x,y},scale:.78}
 }
+// A consultation chair remains occupied while the traveller rests. Movement
+// or a changed visit releases the seat rather than closing a dialogue.
+function pawYueSeatIntent(visit,atChair,walking,consulting){
+ if(!visit||visit.id!=='destiny')return !!consulting;
+ if(walking||!atChair){delete visit.visitorSeated;return false}
+ return !!(consulting||visit.visitorSeated)
+}
 let pawYueVisitorLastDraw=-Infinity;
 const pawYueVisitorBackHuman=backHuman;
 backHuman=function(x,y,kind,walking,facing,scale=1){
  if(room==='destiny'&&pawReadingActive()&&!activity&&!transitioning&&!pawRenderedWalker&&kind===avatar&&Math.hypot(x-indoor.x,y-indoor.y)<4){
   const q=pawReadingAPI()?.rooms.destiny?.stations.destiny;
-  const consulting=talkOpen||($('page').dataset.pawYueDesk==='true'&&$('page').style.display==='block');
+  const approach=q&&pawReadingWorld(q.approach),atChair=approach&&Math.hypot(x-approach[0],y-approach[1])<=5;
+  const moving=walking||!!indoor.goal||Math.hypot(indoor.tx-indoor.x,indoor.ty-indoor.y)>3;
+  const consulting=pawYueSeatIntent(pawHostVisit,atChair,moving,talkOpen||($('page').dataset.pawYueDesk==='true'&&$('page').style.display==='block'));
   const seat=q&&pawYueVisitorSeat(pawReadingPlate,[x,y],pawReadingWorld(q.approach),kind,consulting,walking);
-  if(seat&&pawDrawRearSeated(pawWarmRearSeated(kind),kind,seat.hip,seat.scale)){pawYueVisitorLastDraw=t;pawSyncIdleGait(x,y,kind);return}
+  if(seat&&pawDrawRearSeated(pawWarmRearSeated(kind),kind,seat.hip,seat.scale)){if(pawHostVisit?.id==='destiny')pawHostVisit.visitorSeated=true;pawYueVisitorLastDraw=t;pawSyncIdleGait(x,y,kind);return}
  }
  return pawYueVisitorBackHuman(x,y,kind,walking,facing,scale)
 };

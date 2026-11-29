@@ -166,9 +166,9 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
      if(process.env.PAW_FULL_BOOK==='1'){
       const book=page.locator('#page[data-paw-full-book]');await book.waitFor({state:'visible'});
       const bounds=await book.boundingBox();assert(bounds.x<=1&&bounds.y<=1&&bounds.width>=width-2&&bounds.height>=height-2,'Book does not fill viewport');
-      if(id==='dockOwnHome'&&await page.locator('.hideoutScene').count()){
-       assert.equal(await page.locator('.pawPassportMotion').count(),0,'Direct room entry must not be covered by a book animation');
-      }else assert.equal(await page.locator('#game').getAttribute('data-paw-book-last-motion'),'open','Physical cover opening did not run: '+id);
+      const directHome=id==='dockOwnHome'&&await book.locator('.hideoutScene').count()>0;
+      assert.equal(await page.locator('#game').getAttribute('data-paw-book-last-motion'),directHome?'direct':'open','Incorrect dock opening for '+id);
+      if(directHome)assert.equal(await page.locator('.pawPassportMotion').count(),0,'Direct room entry must not have a cover obstruction');
       assert(await book.evaluate(n=>{const s=getComputedStyle(n);return s.backgroundImage.includes('journal-page-portrait.webp')||parseFloat(s.borderLeftWidth)>=6&&parseFloat(s.borderRightWidth)>=4}),'Bound book spine and page edge missing');
       if(process.env.PAW_RECOVERED_BOOK==='1'&&height>width){
        const bg=await book.evaluate(n=>getComputedStyle(n).backgroundImage);assert(bg.includes('journal-page-portrait.webp'),'Recovered portrait journal not active');
