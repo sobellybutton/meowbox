@@ -5511,6 +5511,14 @@ function pawHomeIdleRecord(id,dir){
 function pawHomeFootPercent(record){
  const ratio=record?.foot?.[1]/record?.height;return Number.isFinite(ratio)&&ratio>=.7&&ratio<=1?ratio*100:100
 }
+// Lighting uses the same floor coordinates as the furniture and never
+// creates a separate clickable object or changes the player's save.
+function pawHomeLightPoints(items){
+ if(!Array.isArray(items))return [];
+ return items.filter(v=>v&&['lamp','shojiLamp'].includes(v.id)&&Number.isFinite(v.x)&&Number.isFinite(v.y)).slice(0,4).map(v=>{
+  const p=pawHomePlateProject(v);return {x:Math.max(0,Math.min(100,p.x)),y:Math.max(0,Math.min(100,p.y-2))}
+ })
+}
 function pawHomeDirection(a,b,aspect=1){
  const dx=(b.x-a.x)*aspect,dy=b.y-a.y;
  return Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')
@@ -16529,3 +16537,28 @@ const pawHomeDirectStyle=document.createElement('style');pawHomeDirectStyle.text
 #game #content.hideoutRoomView .hideoutPrimary button{width:100%;text-align:left!important;padding:7px 4px!important;min-height:44px!important}
 #game #content.hideoutRoomView .hideoutScene[data-paw-home-illustrated=true] .pawHomeShell{filter:drop-shadow(0 5px 5px #6f53332b)}
 `;document.head.append(pawHomeDirectStyle);
+
+// Paint soft light onto the floor of the existing room illustration.
+// The lamp action still uses the physical walking sequence.
+function pawHomeLightScene(stage){
+ if(!stage||hideoutEditing||stage.dataset.pawHomeIllustrated!=='true')return;
+ const items=[...stage.querySelectorAll('.hideoutPlaced')].map(im=>({id:im.dataset.furnitureId,x:parseFloat(im.style.left),y:parseFloat(im.style.top)}));
+ const points=pawHomeLightPoints(items);
+ let light=stage.querySelector('.pawHomeLightLayer');
+ if(!light){light=element('div','',stage,'pawHomeLightLayer');light.setAttribute('aria-hidden','true')}
+ light.style.setProperty('--paw-home-lamp-light',points.length?points.map(p=>'radial-gradient(ellipse 21% 13% at '+p.x.toFixed(2)+'% '+p.y.toFixed(2)+'%,rgba(255,222,149,.34),rgba(255,217,139,.12) 48%,transparent 100%)').join(','):'none');
+ light.dataset.lampCount=String(points.length)
+}
+const pawHomeLightingBefore=hideoutPage;
+hideoutPage=function(...args){
+ const result=pawHomeLightingBefore(...args);pawHomeLightScene($('content').querySelector('.hideoutScene'));return result
+};
+const pawHomeLightingCSS=document.createElement('style');pawHomeLightingCSS.textContent=`
+#game #content .hideoutScene[data-paw-home-illustrated=true] .pawHomeLightLayer{position:absolute;inset:0;z-index:3;pointer-events:none;clip-path:polygon(50% 44%,93% 70%,50% 93%,6.5% 70%);background:var(--paw-home-lamp-light),linear-gradient(125deg,transparent 31%,rgba(255,235,181,.25) 39%,rgba(255,235,181,.14) 53%,transparent 65%);mix-blend-mode:screen;opacity:.85;transition:opacity .28s ease}
+#game #content .hideoutScene[data-paw-home-illustrated=true].dim{filter:none!important}
+#game #content .hideoutScene[data-paw-home-illustrated=true] .pawHomeShell{transition:filter .28s ease}
+#game #content .hideoutScene[data-paw-home-illustrated=true].dim .pawHomeShell{filter:brightness(.78) saturate(.84) drop-shadow(0 5px 5px #6f53332b)}
+#game #content .hideoutScene[data-paw-home-illustrated=true].dim .pawHomeLightLayer{opacity:.12}
+#game #content .hideoutScene[data-paw-home-illustrated=true].dim .hideoutPlaced,#game #content .hideoutScene[data-paw-home-illustrated=true].dim .hideoutPlayer{filter:brightness(.86) saturate(.9)!important}
+@media(prefers-reduced-motion:reduce){#game #content .hideoutScene[data-paw-home-illustrated=true] .pawHomeLightLayer,#game #content .hideoutScene[data-paw-home-illustrated=true] .pawHomeShell{transition:none!important}}
+`;document.head.append(pawHomeLightingCSS);

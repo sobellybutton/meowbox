@@ -74,6 +74,12 @@ for(let id=0;id<4;id++)for(const dir of ['up','down','right']){
 }
 check(pawHomeIdleRecord(4,'down')===null&&pawHomeIdleRecord(0,'left')===null,'invalid identity or direction rejected');
 check(pawHomeFootPercent(null)===100&&pawHomeFootPercent({height:100,foot:[0,0]})===100,'safe legacy foot fallback');
+const lightItems=[{id:'lamp',x:77,y:72},{id:'shojiLamp',x:40,y:85},{id:'futon',x:29,y:81},{id:'lamp',x:NaN,y:80}];
+const lightPoints=pawHomeLightPoints(lightItems);
+check(lightPoints.length===2,'only valid painted lamps illuminate the room');
+for(let i=0;i<2;i++){const p=pawHomePlateProject(lightItems[i]);check(Math.abs(lightPoints[i].x-p.x)<1e-7&&Math.abs(lightPoints[i].y-(p.y-2))<1e-7,'light anchored to projected fixture')}
+check(pawHomeLightPoints([]).length===0&&pawHomeLightPoints(null).length===0,'no phantom lamp glow');
+check(pawHomeLightPoints(Array.from({length:8},()=>({id:'lamp',x:50,y:80}))).length===4,'bounded lighting layers');
 const now=100000000;
 check(pawTopicSeen('exchange','flowers',[['hong','bouquet',now-1]],now),'semantic topic across dialogue modes');
 check(!pawTopicSeen('exchange','flowers',[['hong','bouquet',now-86400001]],now),'topic expires');

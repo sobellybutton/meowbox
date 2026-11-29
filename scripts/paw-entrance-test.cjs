@@ -272,6 +272,16 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
        assert(await page.evaluate(()=>!!pawHomeWalk),'Floor lamp should initiate walking');
        assert.equal(await page.locator('.hideoutScene').evaluate(s=>s.classList.contains('dim')),before,'Lamp cannot toggle before arrival');
        await page.waitForFunction(was=>!pawHomeWalk&&document.querySelector('.hideoutScene')?.classList.contains('dim')!==was,before,{timeout:12000});
+       if(process.env.PAW_HOME_LIGHT==='1'){
+        const layer=page.locator('.pawHomeLightLayer');assert.equal(await layer.getAttribute('data-lamp-count'),'1');
+        assert(await layer.evaluate(n=>getComputedStyle(n).pointerEvents==='none'&&getComputedStyle(n).clipPath!=='none'),'Light is clipped and does not intercept input');
+        await page.waitForFunction(()=>{const n=document.querySelector('.pawHomeLightLayer');return n&&Number(getComputedStyle(n).opacity)<.2});
+        assert(await page.locator('.pawHomeShell').evaluate(n=>getComputedStyle(n).filter.includes('brightness')),'Illustration dims locally');
+        await shot('room-light-off');
+        await (width<900?lamp.tap():lamp.click());
+        await page.waitForFunction(()=>{const s=document.querySelector('.hideoutScene'),n=s?.querySelector('.pawHomeLightLayer');return n&&!s.classList.contains('dim')&&Number(getComputedStyle(n).opacity)>.8});
+        await shot('room-light-on');
+       }
        await shot('room-lamp-arrival');
       }
       if(process.env.PAW_HOME_SEATING==='1'){
