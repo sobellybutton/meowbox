@@ -1,0 +1,3 @@
+# RAIL-RECOVERY: foreground sway edge correction
+
+Base: e8f013a6f85ed14eb9be097191a72c2cf4838dce. Scope: src/rail-foreground.js and scripts/rail-foreground-test.cjs. Existing artwork retained. The previous culling rectangle ignored the flower shear; the painted tip could disappear before leaving the glass. Account for the transformed visible bounds and reserve a constant maximum sway margin, keeping the foot pivot fixed and reduced motion unchanged. The exact isolated regression passed 248,282 assertions including 53 flower edge cases over four routes and five window shapes. No full build, browser or visual acceptance yet. Main deployment lane is busy; do not integrate before relevant main checks are terminal. No workstream stage promotion.
