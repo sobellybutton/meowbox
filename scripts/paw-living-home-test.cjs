@@ -159,3 +159,9 @@ assert.ok(homeLayout.paintedFloorSpec(1,'floorOak')===null&&homeLayout.paintedFl
 assert.ok(homeLayout.paintedFloorRaster(0,'floorOak',swatch,{width:420,height:466},canvas)===null);
 assert.ok(homeLayout.paintedFloorRaster(0,'floorOak',{width:344,height:342},mask,canvas)===null);
 console.log('PASS: 27 painted starter floor mapping and compositing assertions');
+
+const albumPage=new Function(part('/* PAW_HOME_JOURNAL_LEAVES_BEGIN */','/* PAW_HOME_JOURNAL_LEAVES_END */')+'return pawHomeAlbumPage')();
+for(const [i,n,index,pages] of [[0,0,0,1],[-1,18,0,3],[5,18,2,3],[1,7,1,2],[NaN,14,0,3],[1.9,20,1,4]]){
+ const v=albumPage(i,n);assert.ok(v.index===index&&v.pages===pages)
+}
+console.log('PASS: 6 room album pagination boundary checks');
