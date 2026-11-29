@@ -12782,7 +12782,7 @@ const pawRearGardenNodes={
  feed:[.55,.65], seat:[.78,.635], chime:[.70,.54], cats:[.58,.52], upper:[.59,.56]
 };
 const pawRearGardenEdges=[['entry','bend'],['bend','fork'],['fork','feed'],['fork','seat'],['fork','chime'],['chime','upper'],['upper','cats']];
-const pawRearGardenTargets={feed:[.30,.615,.25,.095],seat:[.79,.566,.23,.065],chime:[.78,.32,.11,.12],cats:[.65,.415,.23,.09]};
+const pawRearGardenTargets={feed:[.49,.65,.20,.10],seat:[.79,.566,.23,.065],chime:[.78,.32,.11,.12],cats:[.65,.415,.23,.09]};
 function pawRearGardenRoute(from,action){
  if(!Array.isArray(from)||from.length!==2||!from.every(Number.isFinite)||!(action==='entry'||Object.hasOwn(pawRearGardenTargets,action)))return null;
  const names=Object.keys(pawRearGardenNodes),distance=(a,b)=>Math.hypot((a[0]-b[0])*pawRearGardenPlate.w,(a[1]-b[1])*pawRearGardenPlate.h);
@@ -12838,7 +12838,7 @@ function pawDrawRearSeated(im,id,hip,scale){
  }finally{ctx.restore()}return true
 }
 function pawRearBenchPose(p,scale){
- const hip={x:p.x+p.w*.78,y:p.y+p.h*.558};
+ const hip={x:p.x+p.w*.78,y:p.y+p.h*.552};
  return {hip,x:hip.x-9*scale,y:hip.y+32*scale,scale}
 }
 const pawRearCatFigurines=[[.578,.240],[.653,.229],[.717,.240],[.596,.278],[.645,.278],[.697,.278]];
@@ -12884,7 +12884,7 @@ start=function(id,...args){
   if(state.pawRearGarden){pawWarmRearSeated(avatar??0);pawRearFeedWarm()}
   if(state.pawRearGarden){
    state.pawGardenWalk={painted:true,pos:pawRearGardenNodes.entry.slice(),route:[pawRearGardenNodes.bend.slice(),pawRearGardenNodes.fork.slice()],action:null,last:t,dir:'up'};
-   hint('Follow the stone path to the pond or take a seat.','沿石径去看看锦鲤，或在长椅上歇一会儿。')
+   hint('Tap the food jar or the bench. The garden is yours to explore.','点点鱼食罐，或在长椅上歇一会儿。这里不赶时间。')
   }
  }
  return result
@@ -12902,9 +12902,10 @@ pawGardenChoose=function(run,kind){
  if(!run?.pawRearGarden)return pawRearGardenChooseBefore(run,kind);
  if(run!==state||!pawRearGardenActive()||pawArcadeInputBlocked()||run.pawGardenLeaving||!['feed','seat'].includes(kind))return;
  const q=run.pawGardenWalk;if(!q||q.route.length||t-run.gardenFeedAt<1.2)return;
- if(kind==='seat'&&run.gardenSitting){gardenSeat();return}
- if(run.gardenSitting){gardenSeat();if(run.gardenSitting)return}
- if(pawGardenRoute(q,kind))hint(...({feed:['Walking to the pond…','走向锦鲤池……'],seat:['Walking to the bench…','走向长椅……'],chime:['Walking to the chime…','走向风铃……'],cats:['Walking to the lucky cats…','走向招财猫……']}[kind]))
+ if(kind==='seat'&&run.gardenSitting){gardenSeat();run.pawRearStandAt=t;return}
+ if(run.gardenSitting){gardenSeat();if(run.gardenSitting)return;run.pawRearStandAt=t;run.pawRearPendingKind=kind;return}
+ if(Number.isFinite(run.pawRearStandAt)&&t-run.pawRearStandAt<.45)return;
+ pawGardenRoute(q,kind)
 };
 // Deform a small region of the existing painted object, preserving the
 // exact image at its boundaries. No duplicate bell or floating icon.
@@ -12936,11 +12937,57 @@ function pawRearFeedHand(id,x,y,scale){
  const k=94*scale*(pawWalkScaleByPath.get(rec.path)||1)/rec.height;
  return [x-(point[0]-rec.foot[0])*k,y+(point[1]-rec.foot[1])*k]
 }
+
+/* PAW_REAR_OBJECT_CONTACT_BEGIN */
+// Keep one illustrated actor in perspective. Deeper positions are smaller.
+function pawRearContactScale(v){return Math.max(1.25,Math.min(1.72,1.5+(v-.65)*1.4))}
+function pawRearObjectRect(p,v,camera,screen,min=44){
+ const [u,y,w,h]=v,px=camera.ox+(p.x+u*p.w)*camera.scale,py=camera.oy+(p.y+y*p.h)*camera.scale;
+ const width=Math.max(min,w*p.w*camera.scale),height=Math.max(min,h*p.h*camera.scale);
+ if(![px,py,width,height,screen.w,screen.h].every(Number.isFinite)||width>screen.w||height>screen.h)return null;
+ return {x:Math.max(0,Math.min(screen.w-width,px-width/2)),y:Math.max(0,Math.min(screen.h-height,py-height/2)),w:width,h:height}
+}
+/* PAW_REAR_OBJECT_CONTACT_END */
+let pawRearControlRun=null,pawRearControlKey='';
+function pawRearObjectControls(run){
+ const el=$('gameControls');if(!el||state!==run||!pawRearGardenActive())return;
+ const busy=pawArcadeInputBlocked()||document.hidden||run.pawGardenLeaving||run.pawGardenWalk.route.length||run.pawRearPendingKind||t-run.gardenFeedAt<1.2||t-(run.pawRearStandAt??-Infinity)<.45;
+ const key=String(zh)+'|'+run.gardenSitting;
+ if(pawRearControlRun!==run||pawRearControlKey!==key||!el.classList.contains('pawRearObjects')){
+  el.replaceChildren();el.classList.remove('mb5ActivityAssist');el.classList.add('pawGardenControls','pawRearObjects');pawRearControlRun=run;pawRearControlKey=key;
+  for(const [id,en,cn] of [['feed','Feed koi','喂锦鲤'],['seat',run.gardenSitting?'Stand up':'Sit on bench',run.gardenSitting?'起身':'长椅小坐']]){
+   const button=b(el,tr(en,cn),()=>pawGardenChoose(run,id));button.type='button';button.dataset.pawGardenControl=id;button.setAttribute('aria-label',tr(en,cn));
+  }
+ }
+ el.hidden=!!busy;
+ for(const button of el.querySelectorAll('[data-paw-garden-control]')){
+  const rect=pawRearObjectRect(pawRearGardenPlate,pawRearGardenTargets[button.dataset.pawGardenControl],cam,{w:W,h:H});
+  button.hidden=!rect;button.disabled=!!busy;
+  if(rect){button.style.left=rect.x+'px';button.style.top=rect.y+'px';button.style.width=rect.w+'px';button.style.height=rect.h+'px'}
+ }
+ const back=$('back');back.textContent=tr('‹ Temple hall','‹ 返回大殿');back.setAttribute('aria-label',tr('Return to temple hall','返回大殿'));back.classList.add('pawRearExit');
+}
+const pawRearObjectClearBefore=pawGardenClearControls;
+pawGardenClearControls=function(...args){
+ const el=$('gameControls');el?.classList.remove('pawRearObjects');$('back')?.classList.remove('pawRearExit');pawRearControlRun=null;pawRearControlKey='';
+ return pawRearObjectClearBefore(...args)
+};
+const pawRearObjectStyle=document.createElement('style');
+pawRearObjectStyle.textContent=`
+html #game #gameControls.pawRearObjects:not([hidden]){position:absolute!important;inset:0!important;left:0!important;top:0!important;bottom:0!important;right:0!important;transform:none!important;width:100%!important;height:100%!important;max-width:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;pointer-events:none!important;display:block!important}
+html #game #gameControls.pawRearObjects button{position:absolute!important;pointer-events:auto!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:0!important;background:transparent!important;border:1px solid transparent!important;border-radius:8px!important;box-shadow:none!important;color:transparent!important;text-shadow:none!important;font-size:12px!important}
+html #game #gameControls.pawRearObjects button:focus-visible,html #game #gameControls.pawRearObjects button:hover{background:#23392b99!important;border-color:#d7c8a8!important;color:#fff5df!important}
+@media(hover:none){html #game #gameControls.pawRearObjects button:hover:not(:focus-visible){background:transparent!important;border-color:transparent!important;color:transparent!important}}
+html #game #back.pawRearExit:not([hidden]){width:auto!important;min-height:44px!important;padding:5px 10px!important;font-size:12px!important;border-radius:4px!important;box-shadow:none!important}
+`;document.head.append(pawRearObjectStyle);
+
 const pawRearGardenDrawBefore=drawActivity;
 drawActivity=function(...args){
  if(!pawRearGardenActive())return pawRearGardenDrawBefore(...args);
  const run=state,q=run.pawGardenWalk,p=pawRearGardenPlate,b=livingBounds(),xy=(u,v)=>[p.x+p.w*u,p.y+p.h*v];
- const prior=q.pos.slice(),arrive=pawGardenWalkTick(q,t,pawArcadeInputBlocked(),residentReducedMotion.matches);
+ const blocked=pawArcadeInputBlocked()||document.hidden;
+ if(run.pawRearPendingKind&&!blocked&&!run.pawGardenLeaving&&t-run.pawRearStandAt>=.45){const kind=run.pawRearPendingKind;delete run.pawRearPendingKind;pawGardenRoute(q,kind)}
+ const prior=q.pos.slice(),arrive=pawGardenWalkTick(q,t,blocked,residentReducedMotion.matches);
  if(run.pawGardenLeaving){
   if(arrive==='entry'){pawGardenClearControls();return pawRearGardenExitBefore.apply($('back'),run.pawGardenLeaving.args)}
   if(!q.route.length&&!pawArcadeInputBlocked()){
@@ -12951,8 +12998,9 @@ drawActivity=function(...args){
   }
  }else if(arrive==='feed')gardenFeed();else if(arrive==='seat')gardenSeat();
  const dx=(q.pos[0]-prior[0])*p.w,dy=(q.pos[1]-prior[1])*p.h,moving=q.route.length>0;
- if(Math.hypot(dx,dy)>.01)q.dir=Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up';
+ q.dir=pawDistrictFacing(q.dir,dx,dy);
  if(arrive==='feed')q.dir='left';
+ if(arrive==='seat')q.dir='left';
  continuityActivity=activity;
  ctx.save();try{
   ctx.fillStyle='#344238';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.drawImage(pawRearGardenArt(),p.x,p.y,p.w,p.h);
@@ -12974,7 +13022,7 @@ drawActivity=function(...args){
    ctx.beginPath();ctx.ellipse(gx,gy,g.rx,g.ry,0,.15,Math.PI*.88);ctx.stroke();ctx.restore()
   }
   const age=t-run.gardenFeedAt;
-  const [x,y]=xy(...q.pos),scale=Math.max(1.35,Math.min(2.25,p.h*(pawRearGardenNodes.seat[1]-.558)/32));
+  const [x,y]=xy(...q.pos),scale=pawRearContactScale(q.pos[1]);
   const feeding=age>=0&&age<1.2&&!moving&&!run.gardenSitting&&!run.pawGardenLeaving&&Math.hypot(q.pos[0]-pawRearGardenNodes.feed[0],q.pos[1]-pawRearGardenNodes.feed[1])<.001;
   const hand=feeding?pawRearFeedHand(avatar??0,x,y,scale):null,food=hand?pawKoiFeedArt.frame(age,hand,32*scale,Array.from({length:5},(_,i)=>xy(.24+i*.024,.605+(i%2)*.016)),25,still):null;
   pawKoiFeedArt.draw(ctx,pawRearFeedImages,food?.jar||'closed',xy(.503,.667),49);
@@ -12985,8 +13033,9 @@ drawActivity=function(...args){
     if(f>0&&f<1){const [rx,ry]=xy(.24+j*.024,.605+(j%2)*.016);ctx.strokeStyle='rgba(242,239,207,'+(.6*(1-f))+')';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(rx,ry,2+f*17,1+f*5,0,0,TAU);ctx.stroke()}
    }
   }
-  const seated=run.gardenSitting&&!moving,seatAge=Math.max(0,t-run.gardenSeatAt),seatAmount=seated?(residentReducedMotion.matches?1:poseEase(Math.min(1,seatAge/.45))):0;
-  if(seated){const a=pawRearBenchPose(p,scale),sx=x+(a.x-x)*seatAmount,sy=y+(a.y-y)*seatAmount;
+  const seated=run.gardenSitting&&!moving,seatAge=Math.max(0,t-run.gardenSeatAt),standAge=t-(run.pawGardenLeaving?.stoodAt??run.pawRearStandAt??-Infinity),standingUp=!seated&&!moving&&standAge>=0&&standAge<.45,seatAmount=seated?(residentReducedMotion.matches?1:poseEase(Math.min(1,seatAge/.45))):standingUp&&!residentReducedMotion.matches?1-poseEase(standAge/.45):0;
+  ctx.save();ctx.globalAlpha=.16;ellipse(x,y+1,13*scale,3.5*scale,'#463e30');ctx.restore();
+  if(seated||standingUp){const a=pawRearBenchPose(p,scale),sx=x+(a.x-x)*seatAmount,sy=y+(a.y-y)*seatAmount;
    const id=avatar??0,im=pawRearSeatedImage(id),record=pawRearSeatedRecords[id];
    if(seatAmount>=.98&&!run.pawRearSeatArt&&record&&pawPictureDecoded(im)&&im.naturalWidth===record.w&&im.naturalHeight===record.h)run.pawRearSeatArt=true;
    const painted=seatAmount>=.98&&run.pawRearSeatArt&&pawDrawRearSeated(im,id,a.hip,scale);
@@ -13006,7 +13055,7 @@ drawActivity=function(...args){
    target(tx-ww*p.w/2,ty-hh*p.h/2,ww*p.w,hh*p.h,()=>pawGardenChoose(run,kind),'paw-rear-garden-'+kind)
   }
  }finally{ctx.restore()}
- pawGardenControls(run)
+ pawRearObjectControls(run)
 };
 
 // The garden is reached through the temple; Back follows the same painted
