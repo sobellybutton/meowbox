@@ -63,7 +63,14 @@ for(let x=8;x<=92;x+=7)for(let y=65;y<=95;y+=3){
 const defaultFinish={wall:'plain',floor:'plain'},defaultItems=[{id:'futon',x:29,y:81,kind:'rest'},{id:'lamp',x:77,y:72,kind:'light'}];
 check(pawHomeShellEligible('morning',0,defaultFinish,defaultItems,0),'starter scene uses painted plate');
 check(!pawHomeShellEligible('moon',0,defaultFinish,defaultItems,0),'unmapped theme preserved');
-check(!pawHomeShellEligible('morning',1,defaultFinish,defaultItems,0),'expanded room preserved');
+check(pawHomeShellEligible('morning',1,defaultFinish,defaultItems,0)&&pawHomeShellEligible('morning',2,defaultFinish,defaultItems,0),'both painted expansions eligible');
+for(const zone of [1,2])for(let x=8;x<=92;x+=7)for(let y=65;y<=95;y+=3){
+ const p=pawHomePlateProject({x,y},zone),q=pawHomePlateInverse(p,zone);
+ check(!!q&&Math.hypot(x-q.x,y-q.y)<1e-5,'expanded room projection round trip');
+ check(p.x>0&&p.x<100&&p.y>40&&p.y<95,'painted floor coverage');
+}
+check(pawHomePlateInverse({x:55,y:90},2)===null,'L-shaped studio void rejects movement');
+for(const zone of [1,2]){const p=pawHomePlateProject({x:77,y:72},zone),l=pawHomeLightPoints([{id:'lamp',x:77,y:72}],zone)[0];check(Math.abs(l.x-p.x)<1e-6&&Math.abs(l.y-p.y+2)<1e-6,'expanded fixture light anchor')}
 check(!pawHomeShellEligible('morning',0,{wall:'wallBlue',floor:'plain'},defaultItems,0),'paid finish preserved');
 check(!pawHomeShellEligible('morning',0,defaultFinish,[...defaultItems,{id:'frame',x:40,y:35,kind:'wall'}],0),'wall art preserved');
 check(!pawHomeShellEligible('morning',0,defaultFinish,defaultItems,1),'displayed rewards preserved');
@@ -80,6 +87,15 @@ check(lightPoints.length===2,'only valid painted lamps illuminate the room');
 for(let i=0;i<2;i++){const p=pawHomePlateProject(lightItems[i]);check(Math.abs(lightPoints[i].x-p.x)<1e-7&&Math.abs(lightPoints[i].y-(p.y-2))<1e-7,'light anchored to projected fixture')}
 check(pawHomeLightPoints([]).length===0&&pawHomeLightPoints(null).length===0,'no phantom lamp glow');
 check(pawHomeLightPoints(Array.from({length:8},()=>({id:'lamp',x:50,y:80}))).length===4,'bounded lighting layers');
+const edgeGoal=pawHomeFloorGoal({x:9.8,y:67.9},pawHomeBounds,{x:.4,y:.3});
+check(edgeGoal?.x===10&&edgeGoal?.y===68,'pixel rounding at rear floor edge');
+check(pawHomeFloorGoal({x:9,y:67},pawHomeBounds,{x:.4,y:.3})===null,'wall tap rejected');
+check(pawHomeFloorGoal({x:90.2,y:94.1},pawHomeBounds,{x:.4,y:.3})?.y===94,'front floor edge clamped');
+check(pawHomeFloorGoal(null)===null&&pawHomeFloorGoal({x:50,y:40})===null,'invalid and wall positions rejected');
+const finger={id:9,x:100,y:200};
+check(pawHomeTouchTap(finger,{id:9,x:104,y:205},100),'one short floor touch');
+check(pawHomeTouchTap(finger,{id:9,x:108,y:200},650),'inclusive tap threshold');
+for(const [end,ms] of [[{id:8,x:100,y:200},100],[{id:9,x:109,y:200},100],[{id:9,x:100,y:209},100],[{id:9,x:100,y:200},651],[{id:9,x:NaN,y:200},100],[null,100],[finger,-1]])check(!pawHomeTouchTap(finger,end,ms),'reject moved, cancelled or invalid touch');
 const now=100000000;
 check(pawTopicSeen('exchange','flowers',[['hong','bouquet',now-1]],now),'semantic topic across dialogue modes');
 check(!pawTopicSeen('exchange','flowers',[['hong','bouquet',now-86400001]],now),'topic expires');

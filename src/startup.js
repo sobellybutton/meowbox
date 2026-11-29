@@ -5379,28 +5379,66 @@ pawAmbientTick=function(now){
 const pawHomeBounds={l:10,r:90,u:68,d:94};
 // Legacy saved positions stay unchanged. The starter shell is a bilinear
 // floor plate calibrated against the four painted floor corners.
-function pawHomePlateProject(p){
- const a=.10+(p.y-65)/30*.80,b=.10+(p.x-8)/84*.80;
- return {x:100*((1-a)*(1-b)*.51+a*(1-b)*.065+(1-a)*b*.93+a*b*.50),
- y:100*((1-a)*(1-b)*.44+a*(1-b)*.70+(1-a)*b*.70+a*b*.93)}
+const pawHomePlates=[
+ {asset:'starter',width:421,height:466,points:[[.51,.44],[.93,.70],[.50,.93],[.065,.70]]},
+ {asset:'side-extension',width:677,height:516,points:[[.68,.407],[.96,.65],[.30,.935],[.045,.70]]},
+ {asset:'l-shaped-extension',width:690,height:522,points:[[.56,.405],[.96,.69],[.723,.875],[.548,.735],[.275,.94],[.052,.748]],centre:[.54,.63]}
+];
+const pawHomeStudioLogical=[[0,0],[1,0],[1,1],[.55,1],[0,1],[0,.55]];
+function pawHomeTriangleMap(p,source,centre,destination,targetCentre){
+ for(let i=0;i<source.length;i++){
+  const j=(i+1)%source.length,a=source[i],b=source[j],ux=a[0]-centre[0],uy=a[1]-centre[1],vx=b[0]-centre[0],vy=b[1]-centre[1],det=ux*vy-uy*vx;
+  if(Math.abs(det)<1e-10)continue;
+  const dx=p[0]-centre[0],dy=p[1]-centre[1],u=(dx*vy-dy*vx)/det,v=(ux*dy-uy*dx)/det;
+  if(u< -1e-8||v< -1e-8||u+v>1+1e-8)continue;
+  const x=destination[i],y=destination[j];
+  return [targetCentre[0]+u*(x[0]-targetCentre[0])+v*(y[0]-targetCentre[0]),targetCentre[1]+u*(x[1]-targetCentre[1])+v*(y[1]-targetCentre[1])]
+ }
+ return null
 }
-function pawHomePlateInverse(p){
+function pawHomePlateProject(p,zone=0){
+ const a=.10+(p.y-65)/30*.80,b=.10+(p.x-8)/84*.80,plate=pawHomePlates[zone]||pawHomePlates[0];
+ if(zone===2){
+  const q=pawHomeTriangleMap([b,a],pawHomeStudioLogical,[.5,.5],plate.points,plate.centre);
+  return q?{x:q[0]*100,y:q[1]*100}:{x:NaN,y:NaN}
+ }
+ const [o,r,f,l]=plate.points;
+ return {x:100*((1-a)*(1-b)*o[0]+a*(1-b)*l[0]+(1-a)*b*r[0]+a*b*f[0]),
+ y:100*((1-a)*(1-b)*o[1]+a*(1-b)*l[1]+(1-a)*b*r[1]+a*b*f[1])}
+}
+function pawHomePlateInverse(p,zone=0){
  if(!p||![p.x,p.y].every(Number.isFinite))return null;
+ if(zone===2){
+  const plate=pawHomePlates[2],q=pawHomeTriangleMap([p.x/100,p.y/100],plate.points,plate.centre,pawHomeStudioLogical,[.5,.5]);
+  return q?{x:8+(q[0]-.10)*84/.80,y:65+(q[1]-.10)*30/.80}:null
+ }
  let x=50,y=80;
  for(let i=0;i<8;i++){
-  const q=pawHomePlateProject({x,y}),dx=pawHomePlateProject({x:x+.01,y}),dy=pawHomePlateProject({x,y:y+.01});
+  const q=pawHomePlateProject({x,y},zone),dx=pawHomePlateProject({x:x+.01,y},zone),dy=pawHomePlateProject({x,y:y+.01},zone);
   const a=(dx.x-q.x)/.01,b=(dy.x-q.x)/.01,c=(dx.y-q.y)/.01,d=(dy.y-q.y)/.01,det=a*d-b*c;
   if(!Number.isFinite(det)||Math.abs(det)<1e-8)return null;
   const u=p.x-q.x,v=p.y-q.y;x+=(d*u-b*v)/det;y+=(a*v-c*u)/det;
  }
- const q=pawHomePlateProject({x,y});
+ const q=pawHomePlateProject({x,y},zone);
  return Math.hypot(q.x-p.x,q.y-p.y)<.01?{x,y}:null
 }
 function pawHomeShellEligible(theme,zone,finishes,objects,display){
- return theme==='morning'&&zone===0&&finishes?.wall==='plain'&&finishes?.floor==='plain'&&Array.isArray(objects)&&!display&&objects.every(v=>v&&Number.isFinite(Number(v.x))&&Number.isFinite(Number(v.y))&&Number(v.y)>=65&&!['board','frame','chineseLantern','displayCabinet'].includes(v.id)&&v.kind!=='wall')
+ return theme==='morning'&&[0,1,2].includes(zone)&&finishes?.wall==='plain'&&finishes?.floor==='plain'&&Array.isArray(objects)&&!display&&objects.every(v=>v&&Number.isFinite(Number(v.x))&&Number.isFinite(Number(v.y))&&Number(v.y)>=65&&!['board','frame','chineseLantern','displayCabinet'].includes(v.id)&&v.kind!=='wall')
 }
-function pawHomeScenePoint(stage,p){return stage?.dataset.pawHomeIllustrated==='true'?pawHomePlateProject(p):p}
-function pawHomeInputPoint(stage,x,y){return stage?.dataset.pawHomeIllustrated==='true'?pawHomePlateInverse({x,y}):{x,y}}
+function pawHomeScenePoint(stage,p){return stage?.dataset.pawHomeIllustrated==='true'?pawHomePlateProject(p,Number(stage.dataset.pawHomePlate)||0):p}
+function pawHomeInputPoint(stage,x,y){return stage?.dataset.pawHomeIllustrated==='true'?pawHomePlateInverse({x,y},Number(stage.dataset.pawHomePlate)||0):{x,y}}
+// Touch events round screen coordinates to device pixels. Near a projected
+// floor edge, accept that small rounding error without permitting wall taps.
+function pawHomeFloorGoal(p,bounds=pawHomeBounds,epsilon={x:0,y:0}){
+ if(!p||![p.x,p.y].every(Number.isFinite))return null;
+ if(p.x<bounds.l-epsilon.x||p.x>bounds.r+epsilon.x||p.y<bounds.u-epsilon.y||p.y>bounds.d+epsilon.y)return null;
+ return {x:Math.max(bounds.l,Math.min(bounds.r,p.x)),y:Math.max(bounds.u,Math.min(bounds.d,p.y))}
+}
+// Preserve the exact finger location instead of browser-adjusted synthetic
+// clicks, which can otherwise snap a nearby floor tap to a piece of furniture.
+function pawHomeTouchTap(start,end,elapsed){
+ return !!start&&!!end&&start.id===end.id&&[start.x,start.y,end.x,end.y,elapsed].every(Number.isFinite)&&elapsed>=0&&elapsed<=650&&Math.hypot(start.x-end.x,start.y-end.y)<=8
+}
 function pawHomeProjectedCSS(node,stage,p){
  const q=pawHomeScenePoint(stage,p);
  if(stage?.dataset.pawHomeIllustrated==='true'){node.style.setProperty('--paw-home-x',q.x+'%');node.style.setProperty('--paw-home-y',q.y+'%')}
@@ -5513,10 +5551,10 @@ function pawHomeFootPercent(record){
 }
 // Lighting uses the same floor coordinates as the furniture and never
 // creates a separate clickable object or changes the player's save.
-function pawHomeLightPoints(items){
+function pawHomeLightPoints(items,zone=0){
  if(!Array.isArray(items))return [];
  return items.filter(v=>v&&['lamp','shojiLamp'].includes(v.id)&&Number.isFinite(v.x)&&Number.isFinite(v.y)).slice(0,4).map(v=>{
-  const p=pawHomePlateProject(v);return {x:Math.max(0,Math.min(100,p.x)),y:Math.max(0,Math.min(100,p.y-2))}
+  const p=pawHomePlateProject(v,zone);return {x:Math.max(0,Math.min(100,p.x)),y:Math.max(0,Math.min(100,p.y-2))}
  })
 }
 function pawHomeDirection(a,b,aspect=1){
@@ -5637,11 +5675,39 @@ hideoutPage=function(...args){
  note.setAttribute('role','status');note.setAttribute('aria-live','polite');
  const playerClick=player.onclick;player.onclick=function(...a){if(pawHomeStand(stage,player,point)){note.textContent='';return}return playerClick?.apply(this,a)};
  stage.tabIndex=0;stage.setAttribute('aria-label',tr('My room. Tap the floor or use arrow keys to walk.','我的小窝。点击地板或使用方向键行走。'));
+ const floorBlockedSelector='.hideoutPlaced,.hideoutDisplay,.figureCabinetInRoom,.hideoutPlayer[data-paw-home-seat],button,[role=button]';
+ function floorTap(clientX,clientY){
+  const r=stage.getBoundingClientRect();if(!r.width||!r.height)return false;
+  const x=(clientX-r.left)/r.width*100,y=(clientY-r.top)/r.height*100,raw=pawHomeInputPoint(stage,x,y);
+  // Derive tolerance from the actual inverse projection at this touch.
+  const samples=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>pawHomeInputPoint(stage,x+dx*100/r.width,y+dy*100/r.height)).filter(Boolean);
+  const epsilon=raw?{x:Math.min(3,Math.max(.01,...samples.map(p=>Math.abs(p.x-raw.x)))*1.5),y:Math.min(3,Math.max(.01,...samples.map(p=>Math.abs(p.y-raw.y)))*1.5)}:{x:0,y:0};
+  const goal=pawHomeFloorGoal(raw,pawHomeBounds,epsilon);if(!goal)return false;
+  if(!pawHomeMoveTo(stage,player,point,key,goal,note))note.textContent=tr('A piece of furniture is in the way.','这边被家具挡住啦。');
+  return true
+ }
+ const bareFloorAt=(x,y)=>{const hit=document.elementFromPoint(x,y);return !!hit&&stage.contains(hit)&&!hit.closest(floorBlockedSelector)};
+ let floorTouch=null;
+ const finger=t=>({id:t.identifier,x:t.clientX,y:t.clientY});
+ stage.addEventListener('touchstart',e=>{
+  floorTouch=null;if(e.touches.length!==1)return;
+  const t=finger(e.touches[0]);if(bareFloorAt(t.x,t.y))floorTouch={...t,at:performance.now()}
+ },{capture:true,passive:true});
+ stage.addEventListener('touchmove',e=>{
+  if(!floorTouch)return;
+  if(e.touches.length!==1||!pawHomeTouchTap(floorTouch,finger(e.touches[0]),0))floorTouch=null
+ },{capture:true,passive:true});
+ stage.addEventListener('touchcancel',()=>{floorTouch=null},{capture:true,passive:true});
+ stage.addEventListener('touchend',e=>{
+  const start=floorTouch;floorTouch=null;
+  if(!start||e.touches.length||e.changedTouches.length!==1||!e.cancelable||hideoutEditing||!stage.isConnected)return;
+  const end=finger(e.changedTouches[0]);
+  if(!pawHomeTouchTap(start,end,performance.now()-start.at)||!bareFloorAt(end.x,end.y))return;
+  if(floorTap(end.x,end.y)){e.preventDefault();e.stopImmediatePropagation()}
+ },{capture:true,passive:false});
  stage.addEventListener('click',e=>{
-  if(e.target.closest('.hideoutPlaced,.hideoutDisplay,.figureCabinetInRoom,.hideoutPlayer,button,[role=button]'))return;
-  const r=stage.getBoundingClientRect(),goal=pawHomeInputPoint(stage,(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);
-  if(!goal||goal.y<pawHomeBounds.u||goal.y>pawHomeBounds.d+3||(stage.dataset.pawHomeIllustrated==='true'&&(goal.x<8||goal.x>92)))return;
-  if(!pawHomeMoveTo(stage,player,point,key,goal,note))note.textContent=tr('A piece of furniture is in the way.','这边被家具挡住啦。')
+  if(e.target.closest(floorBlockedSelector))return;
+  floorTap(e.clientX,e.clientY)
  });
  for(const item of stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')){
   const id=item.dataset.furnitureId||(item.classList.contains('figureCabinetInRoom')?'displayCabinet':'');
@@ -16521,15 +16587,15 @@ drawActivity=function(...args){
 // renderer until their matching perspective has been calibrated.
 const pawHomeShellPath='assets/visual/staging/2026-11-27-b/room/shells/starter.webp';
 const pawHomeShellWarm=new Image();pawHomeShellWarm.src=pawHomeShellPath;
-let pawHomeShellFailed=false;
+const pawHomeShellFailed=new Set();
 function pawHomeRefreshShell(stage,theme){
- const eligible=!pawHomeShellFailed&&pawHomeShellEligible(theme.id,komorebiZone,komorebiFinishes(),mbHomeObjects(komorebiZone),hideoutPrefs.display.length);
+ const zone=komorebiZone,plate=pawHomePlates[zone],eligible=!!plate&&!pawHomeShellFailed.has(zone)&&pawHomeShellEligible(theme.id,komorebiZone,komorebiFinishes(),mbHomeObjects(komorebiZone),hideoutPrefs.display.length);
  if(eligible&&stage.dataset.pawHomeIllustrated!=='true'){
-  stage.dataset.pawHomeIllustrated='true';stage.innerHTML='';
+  stage.dataset.pawHomeIllustrated='true';stage.dataset.pawHomePlate=String(zone);stage.style.setProperty('--paw-home-aspect',plate.width+' / '+plate.height);stage.style.setProperty('--paw-home-furniture-scale',zone===0?'.72':'.60');stage.innerHTML='';
   const shell=element('img','',stage,'pawHomeShell');shell.alt='';shell.setAttribute('aria-hidden','true');shell.draggable=false;
-  shell.onerror=()=>{pawHomeShellFailed=true;if(stage.isConnected)hideoutPage()};shell.src=pawHomeShellPath
+  shell.onerror=()=>{pawHomeShellFailed.add(zone);if(stage.isConnected)hideoutPage()};shell.src='assets/visual/staging/2026-11-27-b/room/shells/'+plate.asset+'.webp'
  }else if(!eligible&&stage.dataset.pawHomeIllustrated==='true'){
-  delete stage.dataset.pawHomeIllustrated;stage.innerHTML=hideoutSceneArt(theme)
+  delete stage.dataset.pawHomeIllustrated;delete stage.dataset.pawHomePlate;stage.style.removeProperty('--paw-home-aspect');stage.style.removeProperty('--paw-home-furniture-scale');stage.innerHTML=hideoutSceneArt(theme)
  }
 }
 function pawHomeApplyFurnitureProjection(im,pose){
@@ -16539,9 +16605,9 @@ function pawHomeApplyFurnitureProjection(im,pose){
  if(stage.dataset.pawHomeIllustrated==='true')im.style.zIndex=String(pawHomeLayer(p.y,im.dataset.furnitureId==='rug'?'rug':'floor'))
 }
 const pawHomeIllustratedCSS=document.createElement('style');pawHomeIllustratedCSS.textContent=`
-#game #content .hideoutScene[data-paw-home-illustrated=true]{background:transparent!important;border:0!important;border-radius:0!important;aspect-ratio:421/466!important;max-height:none!important;isolation:isolate}
+#game #content .hideoutScene[data-paw-home-illustrated=true]{background:transparent!important;border:0!important;border-radius:0!important;aspect-ratio:var(--paw-home-aspect,421/466)!important;max-height:none!important;isolation:isolate}
 #game #content .hideoutScene .pawHomeShell{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:0;user-select:none}
-#game #content .hideoutScene[data-paw-home-illustrated=true] .hideoutPlaced{left:var(--paw-home-x)!important;top:var(--paw-home-y)!important;width:calc(var(--paw-home-width)*.72)!important;max-height:28%!important;transform:translate(-50%,-100%)!important;transform-origin:50% 100%!important}
+#game #content .hideoutScene[data-paw-home-illustrated=true] .hideoutPlaced{left:var(--paw-home-x)!important;top:var(--paw-home-y)!important;width:calc(var(--paw-home-width)*var(--paw-home-furniture-scale,.72))!important;max-height:28%!important;transform:translate(-50%,-100%)!important;transform-origin:50% 100%!important}
 #game #content .hideoutScene[data-paw-home-illustrated=true] .hideoutPlayer:not([data-paw-home-seat]),#game #content .hideoutScene[data-paw-home-illustrated=true] .pawHomeContactShadow{left:var(--paw-home-x)!important;top:var(--paw-home-y)!important}
 #game #content .hideoutScene[data-paw-home-illustrated=true] .pawHomeContactShadow{width:7%;height:1.8%}
 #game #content.hideoutRoomView .hideoutPrimary{gap:3px 8px!important;margin:4px 0!important}
@@ -16568,11 +16634,11 @@ const pawHomeDirectStyle=document.createElement('style');pawHomeDirectStyle.text
 function pawHomeLightScene(stage){
  if(!stage||hideoutEditing||stage.dataset.pawHomeIllustrated!=='true')return;
  const items=[...stage.querySelectorAll('.hideoutPlaced')].map(im=>({id:im.dataset.furnitureId,x:parseFloat(im.style.left),y:parseFloat(im.style.top)}));
- const points=pawHomeLightPoints(items);
+ const zone=Number(stage.dataset.pawHomePlate)||0,plate=pawHomePlates[zone],points=pawHomeLightPoints(items,zone);
  let light=stage.querySelector('.pawHomeLightLayer');
  if(!light){light=element('div','',stage,'pawHomeLightLayer');light.setAttribute('aria-hidden','true')}
  light.style.setProperty('--paw-home-lamp-light',points.length?points.map(p=>'radial-gradient(ellipse 21% 13% at '+p.x.toFixed(2)+'% '+p.y.toFixed(2)+'%,rgba(255,222,149,.34),rgba(255,217,139,.12) 48%,transparent 100%)').join(','):'none');
- light.dataset.lampCount=String(points.length)
+ light.style.clipPath='polygon('+plate.points.map(p=>p.map(n=>(100*n).toFixed(2)+'%').join(' ')).join(',')+')';light.dataset.lampCount=String(points.length)
 }
 const pawHomeLightingBefore=hideoutPage;
 hideoutPage=function(...args){
@@ -16615,3 +16681,7 @@ const pawRoomCompositionCSS=document.createElement('style');pawRoomCompositionCS
 #game #content.hideoutRoomView .pawRoomBelongings .pawPersonalShelf,#game #content.hideoutRoomView .pawRoomBelongings .pawRoomExpansionFold{margin:4px 0!important}
 #game #content.hideoutRoomView:has(.pawRoomBelongings) .hideoutPrimary{margin-top:5px!important;margin-bottom:0!important}
 `;document.head.append(pawRoomCompositionCSS);
+
+// Standing character art is not a control: its transparent sprite area must
+// not consume a tap intended for the floor. Seated travellers retain stand.
+const pawHomeFloorTargetStyle=document.createElement('style');pawHomeFloorTargetStyle.textContent='#game #content .hideoutScene[data-paw-walkable=true] .hideoutPlayer:not([data-paw-home-seat]){pointer-events:none!important}#game #content .hideoutScene[data-paw-walkable=true] .hideoutPlayer[data-paw-home-seat]{pointer-events:auto!important}';document.head.append(pawHomeFloorTargetStyle);
