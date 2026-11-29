@@ -1,0 +1,36 @@
+[
+  {
+    "file": "guanyin-altar-module.webp",
+    "source_sha256": "3297b0d124109d29484ac73c29d3be073bf7dc64db329d20318c1ed164e774d6",
+    "crop": [
+      0,
+      0,
+      685,
+      575
+    ],
+    "size": [
+      669,
+      571
+    ],
+    "sha256": "37c0c28fa1ff1dc25924a927c5e35e156a24b0f27efbd860bf82515bd97ad96c",
+    "status": "staging candidate; gameplay acceptance outstanding",
+    "note": "Static shrine; baked incense burner and lanterns must not be duplicated."
+  },
+  {
+    "file": "incense-supply-counter.webp",
+    "source_sha256": "3297b0d124109d29484ac73c29d3be073bf7dc64db329d20318c1ed164e774d6",
+    "crop": [
+      673,
+      35,
+      1066,
+      440
+    ],
+    "size": [
+      388,
+      391
+    ],
+    "sha256": "aa1be0030a9c6518272a7bfd6db05c8dfe9d931892e7fe14a89ab133de30c609",
+    "status": "staging candidate; gameplay acceptance outstanding",
+    "note": "Static supply counter; mask or use separate dynamic incense stock at runtime."
+  }
+]
