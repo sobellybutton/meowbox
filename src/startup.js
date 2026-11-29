@@ -17166,10 +17166,40 @@ function pawTeaTableTalk(view='welcome'){
  if(view==='quiet')return say(mei,tr('Of course. No need to have anything to report here.','当然可以。来这儿不用汇报什么。'),[[tr('Stay a little longer','再陪你们一会儿'),closeTalk],[tr('Actually, tell me a story','还是说个故事吧'),parkSerialTalk],again]);
 }
 /* PAW_TEA_TABLE_DIALOGUE_END */
+/* PAW_TEA_SEAT_BEGIN */
+function pawTeaSeatPlan(plate,position,approach,kind){
+ if(!plate||![plate.x,plate.y,plate.w,plate.h,...position,...approach].every(Number.isFinite)||plate.w<=0||plate.h<=0||!Number.isInteger(kind)||kind<0||kind>3||Math.hypot(position[0]-approach[0],position[1]-approach[1])>9)return null;
+ // Rightmost stool at the long communal table, measured on the existing portrait.
+ const hip={x:plate.x+plate.w*.535,y:plate.y+plate.h*.458};
+ return {hip,foot:{x:plate.x+plate.w*.52,y:plate.y+plate.h*.50},scale:plate.h*.108/78}
+}
+function pawTeaSeatPhase(visit,current,moving,atChair,now,reduced){
+ if(!visit||visit.owner!==current||moving||!atChair)return 'clear';
+ return reduced||now-visit.started>=.55?'seated':'approach'
+}
+/* PAW_TEA_SEAT_END */
+let pawTeaSeatVisit=null;
+const pawTeaSeatDoorBefore=walkDoor;
+walkDoor=function(id,...args){if(id==='tea')pawWarmRearSeated(avatar??0);return pawTeaSeatDoorBefore(id,...args)};
+const pawTeaSeatHumanBefore=backHuman;
+backHuman=function(x,y,kind,walking,facing,scale=1){
+ if(room==='tea'&&pawReadingActive()&&!activity&&!transitioning&&!pawRenderedWalker&&kind===avatar&&Math.hypot(x-indoor.x,y-indoor.y)<4){
+  const a=pawReadingAPI().rooms.tea.stations.chat.approach,plan=pawTeaSeatPlan(pawReadingPlate,[x,y],pawReadingWorld(a),kind);
+  const moving=walking||!!indoor.goal||Math.hypot(indoor.tx-indoor.x,indoor.ty-indoor.y)>3;
+  const phase=pawTeaSeatPhase(pawTeaSeatVisit,pawHostVisit,moving,!!plan,t,residentReducedMotion.matches);
+  if(phase==='clear'){pawTeaSeatVisit=null;delete c.dataset.pawTeaSeat}
+  else if(phase==='seated'&&pawDrawRearSeated(pawWarmRearSeated(kind),kind,plan.hip,plan.scale)){c.dataset.pawTeaSeat='seated';pawSyncIdleGait(x,y,kind);return}
+  else if(phase==='approach'){
+   const f=Math.max(0,Math.min(1,(t-pawTeaSeatVisit.started)/.55));
+   return pawTeaSeatHumanBefore(x+(plan.foot.x-x)*f,y+(plan.foot.y-y)*f,kind,true,'left',scale)
+  }
+ }else if(room!=='tea'||activity||transitioning){pawTeaSeatVisit=null;delete c.dataset.pawTeaSeat}
+ return pawTeaSeatHumanBefore(x,y,kind,walking,facing,scale)
+};
 const pawVisitTeaAction=action;action=function(id){
  if(room==='tea'&&!activity&&pawReadingActive()&&['chat','board'].includes(id)){
   const a=indoorSpec().stations[id];
-  const arrive=()=>{if(room!=='tea'||activity)return;if(id==='board')return pawVisitTeaAction(id);closeTalk();return pawTeaTableTalk()};
+  const owner=pawHostVisit;const arrive=()=>{if(room!=='tea'||activity||owner!==pawHostVisit)return;if(id==='board'){pawTeaSeatVisit=null;return pawVisitTeaAction(id)}closeTalk();pawWarmRearSeated(avatar??0);if(!pawTeaSeatVisit||pawTeaSeatVisit.owner!==owner)pawTeaSeatVisit={owner,started:t};return pawTeaTableTalk()};
   if(a&&Math.hypot(indoor.x-a[2],indoor.y-a[3])>8){closeTalk();if(indoorReady())indoorDestination(a[2],a[3],arrive,'up');return}
   return arrive()
  }
