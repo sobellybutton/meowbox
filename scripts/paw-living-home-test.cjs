@@ -33,6 +33,18 @@ const approach=pawHomeObjectApproach(a,{x:50,y:82},[{l:40,r:60,u:76,d:88}]);chec
 for(const id of ['bed','futon','lamp','shojiLamp','shelf','retroTV','displayCabinet']){check(pawHomeObjectInteractive(id),'interactive '+id);check(pawHomeRequiresApproach(id,{x:50,y:82}),'floor approach '+id)}
 for(const id of ['board','frame','chineseLantern']){check(pawHomeObjectInteractive(id),'wall interactive '+id);check(!pawHomeRequiresApproach(id,{x:50,y:82}),'wall direct '+id)}
 check(!pawHomeObjectInteractive('rug'),'rug is not an action');check(!pawHomeRequiresApproach('shelf',{x:50,y:48}),'wall shelf direct');check(!pawHomeRequiresApproach('bed',{x:NaN,y:80}),'invalid anchor');
+for(const id of ['readingChair','chineseBench']){
+ check(pawHomeObjectInteractive(id)&&pawHomeRequiresApproach(id,{x:50,y:80}),'seating requires approach');
+ const k=pawHomeSeatKind(id),art={x:70,y:120,w:95,h:100};
+ for(const record of [{w:206,h:280,hip:[71,214]},{w:215,h:283,hip:[82,225]},{w:222,h:280,hip:[82,223]},{w:239,h:279,hip:[88,225]}]){
+  const box=pawHomeSeatBox(k,record,art,110),px=box.x+box.w*(k.flip?1-record.hip[0]/record.w:record.hip[0]/record.w),py=box.y+box.h*record.hip[1]/record.h;
+  check(Math.abs(px-box.hipX)<1e-8&&Math.abs(py-box.hipY)<1e-8,'hip aligns to furniture contact');
+  check(Math.abs(box.hipX-(art.x+art.w*k.u))<1e-8&&Math.abs(box.hipY-(art.y+art.h*k.v))<1e-8,'contact matches measured art');
+  check(box.flip===k.flip&&Math.abs(box.w/box.h-record.w/record.h)<1e-8,'original artwork proportions');
+ }
+}
+check(pawHomeSeatKind('futon')===null&&pawHomeSeatKind('bed')===null,'no fabricated lying pose');
+check(pawHomeSeatBox(pawHomeSeatKind('readingChair'),{w:206,h:280,hip:[71,214]},{x:0,y:0,w:0,h:100},100)===null,'invalid rendered furniture geometry');
 const now=100000000;
 check(pawTopicSeen('exchange','flowers',[['hong','bouquet',now-1]],now),'semantic topic across dialogue modes');
 check(!pawTopicSeen('exchange','flowers',[['hong','bouquet',now-86400001]],now),'topic expires');
