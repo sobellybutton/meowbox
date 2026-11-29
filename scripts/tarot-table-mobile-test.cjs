@@ -22,6 +22,8 @@ fs.mkdirSync('test-results/tarot-table',{recursive:true});
   assert(await page.evaluate(()=>!pawTarotFanSettled(state,t,false)));
   await shot('wash');
   await page.waitForFunction(()=>pawTarotFanSettled(state,t,false)&&hit.some(h=>h.id==='paw-pick-card-4'),null,{timeout:10000});
+  await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowDown');
+  assert(await page.evaluate(()=>pawTarotKeyboard.get(state)===4),'Physical table keyboard should move down four columns');
   await shot('spread');
   const pick=await page.evaluate(()=>{
    const h=hit.find(h=>h.id==='paw-pick-card-4'),r=c.getBoundingClientRect(),x=h.x+h.w/2,y=h.y+h.h/2;
@@ -30,7 +32,7 @@ fs.mkdirSync('test-results/tarot-table',{recursive:true});
   await page.touchscreen.tap(pick.x,pick.y);
   await page.waitForFunction(()=>state.readStage==='cards',null,{timeout:5000});
   assert(await page.evaluate(p=>state.readCards.length===1&&state.readCards[0].i===p.i&&state.readCards[0].rev===p.rev,pick));
-  const face=await page.evaluate(()=>{const q=readingActivitySlot(0,1,W<H),r=c.getBoundingClientRect();return {x:r.left+cam.ox+q.x*cam.scale,y:r.top+cam.oy+q.y*cam.scale}});
+  const faceHandle=await page.waitForFunction(()=>{const h=hit.find(v=>v.id==='paw-table-reveal-0');if(!h)return false;const r=c.getBoundingClientRect();return {x:r.left+cam.ox+(h.x+h.w/2)*cam.scale,y:r.top+cam.oy+(h.y+h.h/2)*cam.scale}});const face=await faceHandle.jsonValue();
   await page.touchscreen.tap(face.x,face.y);
   await page.waitForFunction(()=>state.readFlip[0]>=0&&t-state.readFlip[0]>.73,null,{timeout:10000});
   await shot('revealed');
