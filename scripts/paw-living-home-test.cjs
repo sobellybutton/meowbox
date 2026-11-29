@@ -55,6 +55,19 @@ for(const target of [{l:25,r:75,u:80,d:96},{l:7,r:40,u:69,d:81},{l:65,r:93,u:70,
 }
 check(pawHomeContactCandidates(bedAnchor,{l:0,r:100,u:0,d:100}).length===0,'fully occupied room has no interaction point');
 check(pawHomeObjectApproach(walker,{x:NaN,y:80},[],pawHomeBounds,wideBed)===null,'invalid furniture anchor rejected');
+for(let x=8;x<=92;x+=7)for(let y=65;y<=95;y+=3){
+ const p=pawHomePlateProject({x,y}),q=pawHomePlateInverse(p);
+ check(!!q&&Math.hypot(x-q.x,y-q.y)<1e-5,'painted room projection round trip');
+ check(p.x>0&&p.x<100&&p.y>44&&p.y<93,'floor plate coverage');
+}
+const defaultFinish={wall:'plain',floor:'plain'},defaultItems=[{id:'futon',x:29,y:81,kind:'rest'},{id:'lamp',x:77,y:72,kind:'light'}];
+check(pawHomeShellEligible('morning',0,defaultFinish,defaultItems,0),'starter scene uses painted plate');
+check(!pawHomeShellEligible('moon',0,defaultFinish,defaultItems,0),'unmapped theme preserved');
+check(!pawHomeShellEligible('morning',1,defaultFinish,defaultItems,0),'expanded room preserved');
+check(!pawHomeShellEligible('morning',0,{wall:'wallBlue',floor:'plain'},defaultItems,0),'paid finish preserved');
+check(!pawHomeShellEligible('morning',0,defaultFinish,[...defaultItems,{id:'frame',x:40,y:35,kind:'wall'}],0),'wall art preserved');
+check(!pawHomeShellEligible('morning',0,defaultFinish,defaultItems,1),'displayed rewards preserved');
+check(pawHomePlateInverse({x:NaN,y:50})===null,'invalid floor tap');
 const now=100000000;
 check(pawTopicSeen('exchange','flowers',[['hong','bouquet',now-1]],now),'semantic topic across dialogue modes');
 check(!pawTopicSeen('exchange','flowers',[['hong','bouquet',now-86400001]],now),'topic expires');
