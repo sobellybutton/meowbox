@@ -18,6 +18,7 @@ jobs:
           node-version: '22'
       - run: node scripts/build.cjs
       - run: node scripts/garden-painted-test.cjs
+      - run: node scripts/visit-guidance-test.cjs
       - run: node scripts/test-painted-temple-rituals.cjs
       - run: node scripts/temple-result-continuity-test.cjs
   garden-mobile:
