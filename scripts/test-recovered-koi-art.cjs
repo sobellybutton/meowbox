@@ -20,9 +20,9 @@ for(const width of [24,30,36,42]){
   check(f.particles.every(p=>p.point.every(Number.isFinite)),'finite');
   for(const p of f.particles){if(p.landed)check(p.point[0]===targets[p.index][0]&&p.point[1]===targets[p.index][1],'land');else check(p.point[0]<=Math.max(f.origin[0],targets[p.index][0])&&p.point[0]>=Math.min(f.origin[0],targets[p.index][0]),'bounds')}
  }
- const f=art.frame(.18,hand,width,targets);check(Math.hypot(f.origin[0]-f.particles[0].point[0],f.origin[1]-f.particles[0].point[1])<1e-8,'release');
- check(art.frame(.8,hand,width,targets).scoop===null,'finish');
- check(art.frame(.8,hand,width,targets).jar==='closed','restore lid');
+ const f=art.frame(.48,hand,width,targets);check(Math.hypot(f.origin[0]-f.particles[0].point[0],f.origin[1]-f.particles[0].point[1])<1e-8,'release');
+ check(art.frame(1.1,hand,width,targets).scoop===null,'finish');
+ check(art.frame(1.1,hand,width,targets).jar==='closed','restore lid');
 }
 check(art.frame(.5,hand,36,targets,30,true).particles.every(p=>p.landed),'reduced motion');
 assert.equal(art.frame(-1,hand,36,targets),null);assert.equal(art.box('full',[NaN,0],36),null);
