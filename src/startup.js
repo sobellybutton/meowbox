@@ -497,13 +497,18 @@ roomActions.quiz=curatedSingleStation(roomActions.quiz,'quiz','Discover yourself
 roomActions.story=curatedSingleStation(roomActions.story,'story','Choose a different life','选择另一种人生');
 roomActions.match=curatedSingleStation(roomActions.match,'match','Conversation cards','相处话题卡');
 if(indoorStages.tarot?.stations?.tarot)indoorStages.tarot.stations.tarot=[400,440,400,615];
+function pawTarotStartTopic(size){
+ if(room!=='tarot'||activity||![3,5].includes(size))return;
+ const visit=pawHostVisit;
+ return say(tr('Fortune Teller','占卜师'),tr('What’s been on your mind lately? You can keep the details to yourself.','最近有什么心事？细节可以留在心里。'),readingTopics.map((v,i)=>[tr(...v),()=>{if(room!=='tarot'||activity||pawHostVisit!==visit)return;closeTalk();start('love');if(activity==='love'){state.readSpreadSize=size;readingTopic(i)}}]));
+}
 const curatedDiscoveryActionBefore=action;
 action=function(id){
  if(room==='tarot'&&id==='tarot'){
   closeTalk();return say(tr('Fortune Teller','占卜师'),tr('Something on your mind? Let’s see what the cards say.','心里有事？来，看看牌怎么说。'),[
    [tr('1 card · Guidance','一张牌 · 指引'),()=>{closeTalk();start('tarot')}],
-   [tr('3 cards · Clarity','三张牌 · 解惑'),()=>{closeTalk();start('love');if(activity==='love')state.readSpreadSize=3}],
-   [tr('5 cards · Reflection','五张牌 · 深思'),()=>{closeTalk();start('love');if(activity==='love')state.readSpreadSize=5}]
+   [tr('3 cards · Clarity','三张牌 · 解惑'),()=>pawTarotStartTopic(3)],
+   [tr('5 cards · Reflection','五张牌 · 深思'),()=>pawTarotStartTopic(5)]
   ])
  }
  if(room==='quiz'&&id==='quiz'){
@@ -885,13 +890,8 @@ function tarotToneChoice(next){
 }
 const tarotMoodTopicBefore=readingTopic;
 readingTopic=function(i){
- if(state.readStage!=='topic'||!Number.isInteger(i)||i<0||i>3)return tarotMoodTopicBefore(i);
- const active=state,finish=(gentle)=>{if(state!==active)return;closeTalk();if(gentle){state.tarotTone='gentle';tarotMoodTopicBefore(i)}else tarotToneChoice(()=>{if(state===active)tarotMoodTopicBefore(i)})};
- return say(tr('Fortune Teller','占卜师'),tr('What brought you here? You can keep the details to yourself.','今天为什么来？细节可以留在心里。'),[
- ...tarotMoodChoices[i].map((v,j)=>[tr(...v),()=>finish(j===2)]),
- [tr('My own question, quietly','心里有自己的问题'),()=>finish(true)],
- [tr('Back to the topics','返回主题'),closeTalk]
- ])
+ if(activity!=='love'||state.readStage!=='topic'||!Number.isInteger(i)||i<0||i>=readingTopics.length)return;
+ closeTalk();state.tarotTone='gentle';return tarotMoodTopicBefore(i)
 };
 /* PAW_TAROT_SNAPSHOT_BEGIN */
 function tarotShareSnapshot(source,deckLength=tarotDeck.length){
@@ -15738,20 +15738,32 @@ function pawTarotCardConversation(index=state.readFocus){
  const name=tr(d[0],d[1])+' · '+orient(v.rev);
  const reflection=run.readCards.length===5?fiveReadingPrompt(run.readTopic,index):topicReflection(run.readTopic,index);
  const aside=tarotCommentary(d[0],v.rev,run.readTopic,run.tarotTone);
- const parts=[name,...[arcanaReading(d,v.rev),reflection,aside&&tr(...aside)].filter(Boolean).flatMap(pawChatPhrases)];
- function speak(step){
+ const position=run.readCards.length===5?fiveReadingPositions[index]:run.readCards.length===3?readingPositions[index]:null;
+ const heading=position?tr(...position)+' · '+name:name;
+ const basic=[heading,arcanaReading(d,v.rev)].filter(Boolean).join('\n\n');
+ const detail=[reflection,aside&&tr(...aside)].filter(Boolean).join('\n\n');
+ function speak(deeper=false){
   if(!valid())return;
   $('page').style.display='none';
   const choices=[];
-  if(step+1<parts.length)choices.push([tr('Tell me more','再说说'),()=>speak(step+1)]);
-  else if(index+1<run.readCards.length&&run.readFlip[index+1]>=0&&t-run.readFlip[index+1]>=.72)choices.push([tr('Next card','下一张牌'),()=>pawTarotCardConversation(index+1)]);
-  else if(run.readFlip.every(v=>v>=0&&t-v>=.72))choices.push([tr('Reflect on the whole reading','聊聊整体牌意'),()=>openTarotReading(tarotShareSnapshot(run))]);
-  if(step>0)choices.push([tr('Previous thought','上一段'),()=>speak(step-1)]);
-  choices.push([tr('Back to the table','回到牌桌'),()=>{if(valid())readingReturnSpread()}]);
-  say(tr('Fortune Teller','占卜师'),parts[step],choices);
+  if(!deeper&&detail)choices.push([tr('Reflect on this card','细想这张牌'),()=>speak(true)]);
+  const next=run.readFlip.findIndex((v,i)=>i!==index&&v<0);
+  if(next>=0)choices.push([tr('Turn another card','翻下一张牌'),()=>{if(valid()){readingReturnSpread();readingReveal(next)}}]);
+  else if(run.readFlip.every(v=>v>=0&&t-v>=.72))choices.push([tr('Bring the reading together','聊聊整体牌意'),()=>pawTarotWholeConversation(run)]);
+  choices.push([tr('Look at the spread','看看牌阵'),()=>{if(valid())readingReturnSpread()}]);
+  say(tr('Fortune Teller','占卜师'),deeper?detail:basic,choices);
   $('dialogue').setAttribute('data-paw-tarot-conversation','true');
  }
- speak(0)
+
+ speak(false)
+}
+function pawTarotWholeConversation(run){
+ if(room!=='tarot'||state!==run||!['tarot','love'].includes(activity))return;
+ const entry=tarotShareSnapshot(run);if(!entry||!run.readFlip.every(v=>v>=0&&t-v>=.72))return;
+ const names=entry.cards.map(v=>tr(...tarotDeck[v.i].slice(0,2))+' · '+orient(v.rev));
+ const words=entry.cards.length===3?readingConnection(entry):entry.cards.length===5?tr('Look at '+names[0]+' as the situation, and '+names[1]+' as the challenge. '+names[2]+' offers a possible resource; '+names[3]+' invites a small practical step. Keep '+names[4]+' in mind as another perspective. What feels useful to you?','把'+names[0]+'当作现状，'+names[1]+'当作挑战。'+names[2]+'提醒你可用的助力，'+names[3]+'提示一个实际的小行动。最后的'+names[4]+'提供另一种视角。哪些对你有启发？'):tr('Take one useful thought from '+names[0]+' into your day. The card offers reflection, not a prediction.','从'+names[0]+'带走一点有用的启发。牌意是反思，不是预言。');
+ say(tr('Fortune Teller','占卜师'),words,[[tr('Look at the spread','看看牌阵'),()=>{if(state===run)readingReturnSpread()}],[tr('Make a keepsake','制作纪念牌卡'),()=>{if(state===run){closeTalk();shareReadingResult(entry)}}]]);
+ $('dialogue').setAttribute('data-paw-tarot-conversation','true')
 }
 readingFocusMeaning=function(){return pawTarotCardConversation(state.readFocus)};
 fiveReadingDetail=function(v,i){return pawTarotCardConversation(i)};
@@ -16484,6 +16496,11 @@ drawActivity=function(...args){
   }
   pawTarotRevealLastDraw=t;
  }finally{ctx.restore()}
+ if(run.readStage==='cards'&&!pawArcadeInputBlocked()){
+  run.pawSpokenCards??=[];
+  const next=run.readFlip.findIndex((v,i)=>v>=0&&t-v>=.72&&!run.pawSpokenCards.includes(i));
+  if(next>=0&&!run.pawSpeechQueued){run.pawSpeechQueued=true;queueMicrotask(()=>{run.pawSpeechQueued=false;if(state!==run||room!=='tarot'||run.readStage!=='cards'||pawArcadeInputBlocked())return;run.pawSpokenCards.push(next);pawTarotCardConversation(next)})}
+ }
 };
 
 
