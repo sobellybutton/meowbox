@@ -63,7 +63,14 @@ for(let x=8;x<=92;x+=7)for(let y=65;y<=95;y+=3){
 const defaultFinish={wall:'plain',floor:'plain'},defaultItems=[{id:'futon',x:29,y:81,kind:'rest'},{id:'lamp',x:77,y:72,kind:'light'}];
 check(pawHomeShellEligible('morning',0,defaultFinish,defaultItems,0),'starter scene uses painted plate');
 check(!pawHomeShellEligible('moon',0,defaultFinish,defaultItems,0),'unmapped theme preserved');
-check(!pawHomeShellEligible('morning',1,defaultFinish,defaultItems,0),'expanded room preserved');
+check(pawHomeShellEligible('morning',1,defaultFinish,defaultItems,0)&&pawHomeShellEligible('morning',2,defaultFinish,defaultItems,0),'both painted expansions eligible');
+for(const zone of [1,2])for(let x=8;x<=92;x+=7)for(let y=65;y<=95;y+=3){
+ const p=pawHomePlateProject({x,y},zone),q=pawHomePlateInverse(p,zone);
+ check(!!q&&Math.hypot(x-q.x,y-q.y)<1e-5,'expanded room projection round trip');
+ check(p.x>0&&p.x<100&&p.y>40&&p.y<95,'painted floor coverage');
+}
+check(pawHomePlateInverse({x:55,y:90},2)===null,'L-shaped studio void rejects movement');
+for(const zone of [1,2]){const p=pawHomePlateProject({x:77,y:72},zone),l=pawHomeLightPoints([{id:'lamp',x:77,y:72}],zone)[0];check(Math.abs(l.x-p.x)<1e-6&&Math.abs(l.y-p.y+2)<1e-6,'expanded fixture light anchor')}
 check(!pawHomeShellEligible('morning',0,{wall:'wallBlue',floor:'plain'},defaultItems,0),'paid finish preserved');
 check(!pawHomeShellEligible('morning',0,defaultFinish,[...defaultItems,{id:'frame',x:40,y:35,kind:'wall'}],0),'wall art preserved');
 check(!pawHomeShellEligible('morning',0,defaultFinish,defaultItems,1),'displayed rewards preserved');
