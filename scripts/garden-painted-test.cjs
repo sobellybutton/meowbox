@@ -199,6 +199,9 @@ console.log('Catalogue return and blind box scene ownership passed.');
  const a=new Function(extract('/* PAW_WISH_PHYSICAL_ROUTE_BEGIN */','/* PAW_WISH_PHYSICAL_ROUTE_END */')+';return {pawWishPhysicalGeometry,pawWishPhysicalWalk,pawWishPhysicalAssigned}')();
  const p={x:100,y:-65,w:600,h:600*1648/928},g=a.pawWishPhysicalGeometry(p);
  assert.equal(g.slots.length,12);assert.equal(g.path.length,7);assert.ok(g.paper.x<p.x+p.w*.25);
+ assert.ok(g.path[0].x-g.paper.x>p.w*.12,'Traveller must not overlap kiosk paper');
+ assert.ok(g.writeLabel.y-g.path[0].y>p.h*.045,'Writing label must remain below the traveller');
+ assert.ok(g.path.at(-1).scale>=.58&&g.path.at(-1).x-g.rack.x>p.w*.14,'Rack label must not cover the traveller');
  assert.ok(g.slots.every(q=>q.x>p.x+p.w*.7&&q.x<p.x+p.w*.92&&q.y<p.y+p.h*.26));
  let n=0;
  for(const reverse of [false,true])for(const reduced of [false,true])for(const age of [-1,0,.2,1,2,2.8,4]){
