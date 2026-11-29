@@ -87,6 +87,11 @@ check(lightPoints.length===2,'only valid painted lamps illuminate the room');
 for(let i=0;i<2;i++){const p=pawHomePlateProject(lightItems[i]);check(Math.abs(lightPoints[i].x-p.x)<1e-7&&Math.abs(lightPoints[i].y-(p.y-2))<1e-7,'light anchored to projected fixture')}
 check(pawHomeLightPoints([]).length===0&&pawHomeLightPoints(null).length===0,'no phantom lamp glow');
 check(pawHomeLightPoints(Array.from({length:8},()=>({id:'lamp',x:50,y:80}))).length===4,'bounded lighting layers');
+const edgeGoal=pawHomeFloorGoal({x:9.8,y:67.9},pawHomeBounds,{x:.4,y:.3});
+check(edgeGoal?.x===10&&edgeGoal?.y===68,'pixel rounding at rear floor edge');
+check(pawHomeFloorGoal({x:9,y:67},pawHomeBounds,{x:.4,y:.3})===null,'wall tap rejected');
+check(pawHomeFloorGoal({x:90.2,y:94.1},pawHomeBounds,{x:.4,y:.3})?.y===94,'front floor edge clamped');
+check(pawHomeFloorGoal(null)===null&&pawHomeFloorGoal({x:50,y:40})===null,'invalid and wall positions rejected');
 const now=100000000;
 check(pawTopicSeen('exchange','flowers',[['hong','bouquet',now-1]],now),'semantic topic across dialogue modes');
 check(!pawTopicSeen('exchange','flowers',[['hong','bouquet',now-86400001]],now),'topic expires');
