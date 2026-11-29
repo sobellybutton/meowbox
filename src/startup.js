@@ -10992,16 +10992,17 @@ function pawFortuneTransferClock(q,now,blocked){
  q.pawTransferClock={kind:q.pawFortuneTransfer,start:q.pawFortuneTransferAt,now,blocked:!!blocked};
  return true
 }
+function pawFortuneFailureCount(q){return Number.isInteger(q?.pawFortuneFailures)?Math.max(0,Math.min(3,q.pawFortuneFailures)):0}
 function pawFortuneNext(q,kind,now,blocked){
  if(blocked||!q||q.pawFortuneTransfer||!pawFortuneSlipNumber(q.pawFortuneNumber))return null;
  if(kind==='sticks'&&q.stickDelivered)return 'confirm';
- if(kind==='moon'&&!q.moonPending&&!(q.tossUntil>now)&&!pawFortuneResultHolding(q,now))return q.count===1?(q.result===0?'receive':'retry'):q.count===0?'toss':null;
+ if(kind==='moon'&&!q.moonPending&&!(q.tossUntil>now)&&!pawFortuneResultHolding(q,now))return q.count===1?(q.result===0?'receive':pawFortuneFailureCount(q)>=3?'finish':'retry'):q.count===0?'toss':null;
  return null
 }
 function pawFortuneAction(q,current,kind,now,blocked,action){
  if(q!==current)return false;
  const next=pawFortuneNext(q,kind,now,blocked);
- return ['receive','confirm','retry'].includes(action)&&action===next
+ return ['receive','confirm','retry','finish'].includes(action)&&action===next
 }
 function pawTempleCatVisit(q){
  if(!q||q.catVisited)return false;
@@ -11071,7 +11072,7 @@ function pawFortuneWalkTick(){
 }
 function pawFortuneMove(action,run=state){
  if(!['confirm','retry'].includes(action)||!pawFortuneAction(run,state,activity,t,pawArcadeInputBlocked(),action))return false;
- const n=run.pawFortuneNumber,from=activity,to=action==='retry'?'sticks':'moon';
+ const n=run.pawFortuneNumber,failures=pawFortuneFailureCount(run),from=activity,to=action==='retry'?'sticks':'moon';
  releaseWalkKeys();joystickReset();
  if(pawAlcoveActive()){
   run.pawFortuneTransfer=action;run.pawFortuneTransferAt=t;pawFortuneTransferClock(run,t,false);
@@ -11082,6 +11083,7 @@ function pawFortuneMove(action,run=state){
  q.arrive=()=>{
   if(pawFortuneWalk!==q||room!=='temple'||activity||state!==q.hallState||pawArcadeInputBlocked())return;
   pawFortuneWalk=null;start(to);
+  state.pawFortuneFailures=failures;
   if(to==='moon'){
    state.pawFortuneNumber=n;
    hint("Cast the moon blocks. One flat side and one rounded side (Sheng Bei) confirm your stick. Otherwise, draw a new one.","请掷筊。一平一凸才是圣杯，方可领取签文；若不是圣杯，就要重新摇签。");
@@ -11095,12 +11097,22 @@ function pawFortuneMove(action,run=state){
 }
 function pawFortuneConfirm(run=state){return pawFortuneMove('confirm',run)}
 function pawFortuneRetry(run=state){return pawFortuneMove('retry',run)}
+function pawFortuneFinish(run=state){
+ if(room!=='temple'||!pawFortuneAction(run,state,activity,t,pawArcadeInputBlocked(),'finish'))return false;
+ $('back').click();return true
+}
+function pawFortuneEndConversation(run=state){
+ if(room!=='temple'||run.pawFortuneEndSpoken||!pawFortuneAction(run,state,activity,t,pawArcadeInputBlocked(),'finish'))return;
+ run.pawFortuneEndSpoken=true;
+ const valid=()=>room==='temple'&&state===run&&activity==='moon';
+ say(tr('Temple keeper','庙祝'),tr('Three tries is enough for now. Come back another time. You can still enjoy a quiet moment here.','已经试了三次，今天就先到这里吧。改天再来，也可以在这里清静一会儿。'),[[tr('Back to the hall','返回大殿'),()=>{if(valid()){closeTalk();pawFortuneFinish(run)}}],[tr('Stay a little longer','再待一会儿'),()=>{if(valid())closeTalk()}]])
+}
 const pawFortuneWalkLoopBefore=loop;
 function pawFortuneTransferTick(now){
  if(room==='temple'&&['sticks','moon'].includes(activity))pawFortuneTransferClock(state,now,document.hidden||pawArcadeInputBlocked())
 }
 document.addEventListener('visibilitychange',()=>pawFortuneTransferTick(performance.now()/1000));
-loop=function(ms,...args){pawFortuneTransferTick(ms/1000);const result=pawFortuneWalkLoopBefore(ms,...args);pawFortuneWalkTick();return result};
+loop=function(ms,...args){pawFortuneTransferTick(ms/1000);const result=pawFortuneWalkLoopBefore(ms,...args);pawFortuneWalkTick();if(room==='temple'&&activity==='moon')pawFortuneEndConversation();return result};
 const pawFortuneAssistSpecBefore=mb5AssistSpec;
 mb5AssistSpec=function(kind,q,now){
  const next=pawFortuneNext(q,kind,now,false);
@@ -11109,6 +11121,7 @@ mb5AssistSpec=function(kind,q,now){
  if(next==='confirm')return {key:'fortune-confirm',label:['Confirm with moon blocks','掷筊确认'],action:'fortune-confirm'};
  if(next==='receive')return {key:'fortune-receive',label:['Receive your confirmed fortune slip','领取签文'],action:'fortune-receive'};
  if(next==='retry')return {key:'fortune-retry',label:['Draw another fortune stick','重新求签'],action:'fortune-retry'};
+ if(next==='finish')return {key:'fortune-finish',label:['Return to the hall','返回大殿'],action:'fortune-finish'};
  return pawFortuneAssistSpecBefore(kind,q,now)
 };
 const pawFortuneAssistPerformBefore=mb5AssistPerform;
@@ -11116,6 +11129,7 @@ mb5AssistPerform=function(action){
  if(action==='fortune-confirm')return pawFortuneConfirm();
  if(action==='fortune-receive')return pawFortuneReceive();
  if(action==='fortune-retry')return pawFortuneRetry();
+ if(action==='fortune-finish')return pawFortuneFinish();
  return pawFortuneAssistPerformBefore(action)
 };
 const pawFortuneMoonTossBefore=pawMoonToss;
@@ -11463,6 +11477,25 @@ function pawTemplePaperAllowed(q,current,kind,now,blocked,id){
  return !blocked&&kind==='templePaper'&&q===current&&pawTemplePaperActions(q,now).includes(id)
 }
 /* PAW_TEMPLE_PAPER_ACCESS_END */
+/* PAW_SLIP_REFLECTION_BEGIN */
+const pawSlipReflections=[["If a decision can wait, give yourself a little time before answering.","能晚一点决定的事，就先给自己一点时间。"],["Leave one nonessential task for another day. Rest is allowed.","不急的事留到改天吧。休息也是正事。"],["Look for a small possibility you can actually try, rather than waiting for luck.","找一件自己能尝试的小事，不必只等好运。"],["Tell someone you trust what has been weighing on you. You needn't solve it alone.","找个信任的人说说心事，不必什么都自己扛。"],["Choose one thing you can finish today. The rest can take a number.","今天先做完一件事。其他的，排队吧。"],["You don't have to make every day remarkable. Enjoy an ordinary moment.","不用每天都过得精彩。平常的日子也值得珍惜。"],["Help where you can, and leave yourself enough time and energy.","能帮就帮，也给自己留点时间和力气。"],["If you don't have enough information yet, ask or observe before deciding.","还没看清楚，就先问问、看看，再作决定。"],["Pick one tiny habit you can repeat, even on a busy day.","选一个再忙也能坚持的小习惯。"],["An honest, kind conversation may help more than rehearsing an argument.","好好说一句真心话，也许比在心里吵十遍有用。"],["Leave a little room in your plans for something you enjoy.","别把日程填满，给喜欢的事留点空。"],["Choose the next useful step. Being busy isn't a destination.","选一个真正有用的下一步。忙碌不是目的地。"]];
+function pawSlipReflection(number,lines){
+ if(!Number.isInteger(number)||number<1||number>pawSlipReflections.length||!Array.isArray(lines?.[number-1]))return null;
+ return {verse:lines[number-1],reflection:pawSlipReflections[number-1]}
+}
+/* PAW_SLIP_REFLECTION_END */
+function pawExplainTempleSlip(run){
+ if(room!=='temple'||activity!=='templePaper'||state!==run||run.paperStage!=='open'||pawArcadeInputBlocked())return;
+ const r=pawSlipReflection(run.paperNumber,shrinePaperLines);if(!r)return;
+ const valid=()=>room==='temple'&&activity==='templePaper'&&state===run&&run.paperStage==='open';
+ const name=tr('Temple keeper','庙祝');
+ const settle=tie=>{if(!valid())return;closeTalk();if(valid()&&!pawArcadeInputBlocked())templePaperKeep(tie)};
+ say(name,tr(...r.verse)+'\n\n'+tr(...r.reflection)+'\n\n'+tr('Take it as a reminder, not a promise.','把它当作一个提醒，不是预言。'),[
+  [tr('Keep my slip','收好签纸'),()=>settle(false)],
+  [tr('Tie it here','把签留下'),()=>settle(true)],
+  [tr('Look at my slip','再看看签文'),()=>{if(valid())closeTalk()}]
+ ])
+}
 let pawPaperControlRun=null,pawPaperControlKey='';
 function pawPaperControlsClear(){
  const el=$('gameControls');
@@ -11476,13 +11509,14 @@ function pawPaperControlsSync(){
  if(!el)return;
  if(activity!=='templePaper'||room!=='temple'){pawPaperControlsClear();return}
  if(pawArcadeInputBlocked()){if(el.classList.contains('pawTemplePaperControls'))el.hidden=true;return}
- const actions=pawTemplePaperActions(run,t),key=actions.join('|')+'|'+zh;
+ const actions=pawTemplePaperActions(run,t);if(run.paperStage==='open'&&pawSlipReflection(run.paperNumber,shrinePaperLines))actions.unshift('meaning');const key=actions.join('|')+'|'+zh;
  if(pawPaperControlRun===run&&pawPaperControlKey===key&&el.querySelectorAll('[data-paw-paper-action]').length===actions.length){el.hidden=!actions.length;return}
  el.replaceChildren();el.classList.remove('mb5ActivityAssist');el.classList.add('pawTemplePaperControls');
  pawPaperControlRun=run;pawPaperControlKey=key;el.hidden=!actions.length;
- const words={open:['Unfold fortune slip','展开签纸'],keep:['Keep in bag','收入背包'],tie:['Tie on rack','系上签纸'],rack:['Read other fortunes','看看其他签文'],return:['Back to hall','返回大殿']};
- const action={open:templePaperTap,keep:()=>templePaperKeep(false),tie:()=>templePaperKeep(true),rack:pawFortuneRackPage,return:()=>$('back').click()};
+ const words={open:['Unfold fortune slip','展开签纸'],meaning:['What does it mean?','这支签是什么意思？'],keep:['Keep in bag','收入背包'],tie:['Tie on rack','系上签纸'],rack:['Read other fortunes','看看其他签文'],return:['Back to hall','返回大殿']};
+ const action={open:templePaperTap,meaning:()=>pawExplainTempleSlip(run),keep:()=>templePaperKeep(false),tie:()=>templePaperKeep(true),rack:pawFortuneRackPage,return:()=>$('back').click()};
  for(const id of actions){const button=b(el,tr(...words[id]),()=>{
+  if(id==='meaning'){pawExplainTempleSlip(run);return}
   if(pawTemplePaperAllowed(run,state,activity,t,pawArcadeInputBlocked(),id))action[id]()
  });button.dataset.pawPaperAction=id;button.type='button'}
 }
@@ -12412,7 +12446,8 @@ function pawDrawAlcoveMoon(){
 function pawDrawAlcoveFortuneTransfer(){
  const run=state,g=pawAlcoveGeometry(),pose=pawFortuneTransferFrame(run,t,g);if(!pose)return false;
  if(pose.done&&!pawArcadeInputBlocked()){
-  const n=run.pawFortuneNumber;start(pose.retry?'sticks':'moon');
+  const n=run.pawFortuneNumber,failures=pawFortuneFailureCount(run);start(pose.retry?'sticks':'moon');
+  state.pawFortuneFailures=failures;
   if(!pose.retry)state.pawFortuneNumber=n;
   hint(...(pose.retry?['Shake the holder for a fresh stick.','重新摇签筒吧。']:['Toss the moon blocks to confirm your stick.','掷筊确认手中的签吧。']));mb5AssistSync(true);return false
  }
@@ -14439,11 +14474,10 @@ yueReadingHub=function(...args){
  pawYueAdoptSeatedVisit(pawHostVisit,room,activity,transitioning,()=>pawHostFamilyReady('destiny'));
  if(!pawHostVisit?.ready)pawWarmReadingHost('destiny');
  if(pawHostVisit?.id==='destiny'&&!pawHostVisit.subjectChosen)return pawYueChooseSubject();
- say(tr('Master Yue','月师傅'),tr('What shall we look at next?','接下来想看些什么？'),[
+ say(tr('Master Yue','月师傅'),tr('What shall we look at today?','今天想看看哪一方面？'),[
  [tr('Year ahead','生肖流年'),()=>pawYueDeskChoose('year')],
  [tr('Birth chart','生辰命盘'),()=>pawYueDeskChoose('chart')],
- [tr('Weekly star signs','本周星座'),()=>pawYueDeskChoose('stars')],
- [tr('Read for someone else','换个人看看'),()=>pawYueChooseSubject()]])
+ [tr('Weekly star signs','本周星座'),()=>pawYueDeskChoose('stars')]])
 };
 destinyConsultMenu=function(){closeTalk();return yueReadingHub()};
 const pawYueDeskPageBefore=page;
@@ -14775,9 +14809,9 @@ gardenWrite=function(){
   run.pendingGardenWish=value;run.gardenStage='carry';closeTalk();
   hint('Choose a glowing hook. Your wish doesn\'t need a follow-up email.','选个发光的挂钩挂灯。心愿不用发邮件催进度。')
  };
- say(tr('Wish paper','心愿纸'),tr('Only you can read this wish.','这份心愿只有你能看见。'),[
+ say(tr('Garden keeper','花园管理员'),tr('Write whatever is on your mind. This lantern is only for you.','想写什么就写吧。这盏灯只属于你。'),[
   [tr('Fold into a lantern','折进心愿灯'),fold],
-  [tr('Leave it blank','暂时不写'),closeTalk]
+  [tr('Not ready to write','还没想好'),closeTalk]
  ]);
  const paper=document.createElement('div');paper.className='pawWishPaper';
  const input=document.createElement('textarea');input.maxLength=300;input.rows=3;input.placeholder=tr('Dear universe…','亲爱的宇宙……');input.setAttribute('aria-label',tr('Your private wish','你的私人心愿'));input.autocomplete='off';
@@ -15685,7 +15719,10 @@ drawActivity=function(...args){
 /* PAW_DISCOVERY_DIALOGUE_CONTINUITY_BEGIN */
 // Preserve the current visit and its exact activity when a resident offers
 // another page of a reading. Do not dispatch a detached choice after leaving.
-const pawVisitDialogueRooms=new Set(['quiz','curiosity','story','match','tarot','destiny']);
+// One conversation surface for retained houses; legacy IDs are included only
+// for saved routes and redirects, not to create extra destinations.
+const pawWorldDialogueRooms=['temple','tarot','destiny','wishes','tea','park','fish','kitchen','boba','arcade','mystery','quiz','story','match','curiosity','office','daily','news','sticks','moon'];
+const pawVisitDialogueRooms=new Set(pawWorldDialogueRooms);
 let pawVisitDialogueSequence=0;
 function pawVisitChoiceMatches(origin,current){
  return !!origin&&!!current&&origin.sequence===current.sequence&&origin.scene===current.scene&&origin.room===current.room&&origin.activity===current.activity&&(!origin.activity||origin.run===current.run)&&current.open&&!current.transitioning;
@@ -15947,7 +15984,15 @@ function pawTarotWholeConversation(run){
  const entry=tarotShareSnapshot(run);if(!entry||!run.readFlip.every(v=>v>=0&&t-v>=.72))return;
  const names=entry.cards.map(v=>tr(...tarotDeck[v.i].slice(0,2))+' · '+orient(v.rev));
  const words=entry.cards.length===3?readingConnection(entry):entry.cards.length===5?tr('Look at '+names[0]+' as the situation, and '+names[1]+' as the challenge. '+names[2]+' offers a possible resource; '+names[3]+' invites a small practical step. Keep '+names[4]+' in mind as another perspective. What feels useful to you?','把'+names[0]+'当作现状，'+names[1]+'当作挑战。'+names[2]+'提醒你可用的助力，'+names[3]+'提示一个实际的小行动。最后的'+names[4]+'提供另一种视角。哪些对你有启发？'):tr('Take one useful thought from '+names[0]+' into your day. The card offers reflection, not a prediction.','从'+names[0]+'带走一点有用的启发。牌意是反思，不是预言。');
- say(tr('Fortune Teller','占卜师'),words,[[tr('Look at the spread','看看牌阵'),()=>{if(state===run)readingReturnSpread()}],[tr('Make a keepsake','制作纪念牌卡'),()=>{if(state===run){closeTalk();shareReadingResult(entry)}}]]);
+ const stillHere=()=>room==='tarot'&&state===run&&['tarot','love'].includes(activity);
+ const choices=[[tr('Look at the spread','看看牌阵'),()=>{if(stillHere())readingReturnSpread()}],[tr('Make a keepsake','制作纪念牌卡'),()=>{if(stillHere()){closeTalk();shareReadingResult(entry)}}]];
+ choices.push([tr('What about the bigger picture?','那更长远的方向呢？'),()=>{
+  if(!stillHere())return;
+  say(tr('Fortune Teller','占卜师'),tr('These cards offer a view of what is on your mind now. Master Yue looks at longer patterns through birth charts. Neither of us gets to decide your future.','塔罗聊的是你眼下的心事。月师傅会从生辰命盘谈更长远的方向。不过，未来还是由你自己决定。'),[[tr('Back to my reading','回到我的解读'),()=>{if(stillHere())pawTarotWholeConversation(run)}],[tr('Look at the spread','看看牌阵'),()=>{if(stillHere())readingReturnSpread()}]]);
+  $('dialogue').setAttribute('data-paw-tarot-conversation','true')
+ }]);
+ const invitation=entry.cards.length===1?tr('Come back tomorrow for a fresh daily card.','明天再来看看新的每日一牌吧。'):tr('Come by again when something is on your mind. No need to bring a whole list.','下次有心事就来坐坐，不用准备一整张清单。');
+ say(tr('Fortune Teller','占卜师'),words+'\n\n'+invitation,choices);
  $('dialogue').setAttribute('data-paw-tarot-conversation','true')
 }
 readingFocusMeaning=function(){return pawTarotCardConversation(state.readFocus)};
@@ -16014,7 +16059,7 @@ function pawChatPhrases(value){
  }
  return out
 }
-const pawChatRooms=new Set(['tarot','destiny','wishes']);
+const pawChatRooms=new Set(pawWorldDialogueRooms);
 const pawChatBarSay=say,pawChatBarClose=closeTalk;
 say=function(name,words,choices=[],...rest){
  const value=pawChatBarSay(name,words,choices,...rest),panel=$('dialogue');
@@ -16794,7 +16839,12 @@ drawActivity=function(...args){
    if(lantern)gardenLantern(lantern.x,lantern.y,run.gardenSlot,lantern.scale);
    if(f>=1&&canTap&&!document.hidden){run.gardenStage='write';run.pawWishReturnAt=t;pawWishPhysicalClock(run,t,false);delete run.pawWishRiseFrom;hint('Your wish has found its place.','心愿找到自己的位置了。')}
   }else if(!returning||pose.done){
-   if(returning&&canTap&&!document.hidden)delete run.pawWishReturnAt;
+   if(returning&&canTap&&!document.hidden){
+    delete run.pawWishReturnAt;
+    const valid=()=>room==='wishes'&&activity==='wishes'&&state===run&&run.gardenStage==='write';
+    const next=fn=>()=>{if(!valid())return;closeTalk();if(valid()&&!pawArcadeInputBlocked())fn()};
+    say(tr('Garden keeper','花园管理员'),tr('There. Your lantern is home. No need to check on it every five minutes.','好啦，心愿灯挂好了。不用每隔五分钟就来看看。'),[[tr('Write another wish','再写一个心愿'),next(gardenWrite)],[tr('Look at my lanterns','看看我的心愿灯'),next(gardenWishBook)],[tr('Enjoy the garden','在花园待一会儿'),()=>{if(valid())closeTalk()}]])
+   }
    const q=g.paper;
    ctx.save();ctx.translate(q.x,q.y);ctx.scale(q.scale,q.scale);ctx.rotate(-.08);
    round(-52,-62,104,124,3,'#f6e6c2','#b99a67');for(let i=0;i<5;i++)line(-35,-30+i*14,34,-30+i*14,'#cfb98f',.8);txt('願',0,-39,22,'#9d5e44');ctx.restore();
@@ -17031,3 +17081,250 @@ html #game #page[data-paw-yue-desk=true] .yueReadingEmblem .yueAlmanacSeal{width
 html #game #page[data-paw-yue-desk=true] .yueReadingEmblem .yueSealSmall{min-width:0!important;font-size:14px!important}
 @media(orientation:portrait){html #game #page[data-paw-yue-desk=true]{width:calc(100% - 12px)!important;max-height:calc(100dvh - 12px)!important}}
 `;document.head.append(pawRoomContinuationStyle);
+
+// Shared choice geometry, independent of the room's mechanics. Keep short
+// menus balanced; never squeeze a third action into an orphaned second row.
+/* PAW_WORLD_DIALOGUE_LAYOUT_BEGIN */
+function pawWorldDialogueLayout(count){
+ if(!Number.isInteger(count)||count<1)return 'none';
+ return count===1?'one':count===2?'two':count===3?'three':count===4?'four':'many'
+}
+/* PAW_WORLD_DIALOGUE_LAYOUT_END */
+const pawWorldChoiceSayBefore=say,pawWorldChoiceCloseBefore=closeTalk;
+say=function(name,words,choices=[],...rest){
+ const result=pawWorldChoiceSayBefore(name,words,choices,...rest),dialogue=$('dialogue');
+ if(pawChatRooms.has(room))dialogue.dataset.pawChoiceLayout=pawWorldDialogueLayout($('choices').querySelectorAll('button').length);
+ else delete dialogue.dataset.pawChoiceLayout;
+ return result
+};
+closeTalk=function(...args){delete $('dialogue').dataset.pawChoiceLayout;return pawWorldChoiceCloseBefore(...args)};
+const pawWorldChoiceStyle=document.createElement('style');pawWorldChoiceStyle.textContent=`
+html #game #dialogue[data-paw-chat-bar]:not(.pawWishWriting):not([data-paw-yue-question]) #choices{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important}
+html #game #dialogue[data-paw-chat-bar][data-paw-choice-layout=one]:not(.pawWishWriting) #choices,
+html #game #dialogue[data-paw-chat-bar][data-paw-choice-layout=three]:not(.pawWishWriting) #choices{grid-template-columns:minmax(0,1fr)}
+html #game #dialogue[data-paw-chat-bar][data-paw-choice-layout=many] #choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+html #game #dialogue[data-paw-chat-bar]:not(.pawWishWriting) #choices button{min-height:44px!important;width:100%!important;max-width:100%!important;white-space:normal!important;text-align:center!important;line-height:1.25!important}
+@media(orientation:landscape) and (min-width:740px){
+ html #game #dialogue[data-paw-chat-bar][data-paw-choice-layout=three]:not(.pawWishWriting) #choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+`;document.head.append(pawWorldChoiceStyle);
+
+
+// Weekly reflections belong to the same consultation. They are authored
+// prompts, not astronomical forecasts or a substitute for the birth chart.
+/* PAW_YUE_WEEKLY_BEGIN */
+const pawYueWeeklyTopics=[
+ [["Start the task that matters before volunteering for three more.","先把最重要的事做好，别急着再揽三件。"],["Say what you need without making it a contest.","把需求说清楚，不必争个输赢。"],["Use your energy for a walk, not another imaginary argument.","把精力留给散步，别在脑内继续吵架。"]],
+ [["Finish one practical improvement rather than rearranging everything.","先做好一项实际改进，不必推倒重来。"],["Make time for someone without planning every minute.","陪陪在乎的人，不必把每分钟都安排好。"],["Enjoy something familiar, but leave room for a small change.","享受熟悉的日常，也给一点新鲜感留位置。"]],
+ [["Pick one idea to finish before opening another tab.","先完成一个点子，再打开下一个页面。"],["Listen to the answer instead of preparing your next question.","听完对方的回答，再想下一个问题。"],["A quiet hour can be more interesting than another notification.","安静一小时，也许比新通知更有意思。"]],
+ [["Offer help within your actual capacity.","量力而行地帮忙，不必事事接手。"],["Tell someone how you feel instead of hoping they will notice.","说出自己的感受，不必等别人猜到。"],["Make a small ritual that helps you unwind at home.","给自己留个回家后放松的小仪式。"]],
+ [["Share credit and choose the work you genuinely enjoy.","分享功劳，也选一点自己真心喜欢的事。"],["Give a friend the spotlight without turning it into a performance.","让朋友当一次主角，不必把聊天变成表演。"],["Do something delightful without needing an audience.","做件让自己开心的事，不必有人围观。"]],
+ [["Decide what good enough looks like before you begin.","开始前先想好，做到什么程度就够了。"],["Offer kindness before offering corrections.","先关心对方，再考虑要不要纠正。"],["Leave one small imperfection alone this week.","这周允许一件小事不那么完美。"]],
+ [["Make the decision whose cost and benefit you understand.","选一个自己明白利弊的方案。"],["A clear preference is kinder than a week of indecision.","坦白自己的偏好，比犹豫一星期更体贴。"],["Spend a little time doing exactly what you like.","留一点时间，只做自己喜欢的事。"]],
+ [["Separate useful evidence from assumptions before replying.","回复前先分清事实和自己的猜测。"],["Say what bothered you instead of quietly collecting evidence.","与其默默记账，不如说清楚哪里不舒服。"],["Keep a little space for yourself without disappearing entirely.","给自己留点空间，也不必彻底失联。"]],
+ [["Try one new approach while keeping the important deadline in view.","试个新方法，但别忘了真正重要的截止日期。"],["Make a plan with someone rather than promising a spontaneous adventure.","和朋友约个实际的计划，不必每次都临时起意。"],["A different walking route is enough novelty for today.","今天换条路散步，就已经有新鲜感了。"]],
+ [["Choose a realistic stopping point before starting overtime.","加班前先决定几点收工。"],["Make space for someone without treating the meeting like a task.","留时间陪伴别人，不必把见面当成任务。"],["Rest before you feel you have earned it.","不用等到觉得自己够努力，才允许休息。"]],
+ [["Test one unusual idea on a small scale.","先小范围试试那个与众不同的点子。"],["Explain your perspective and make room for another one.","说说自己的看法，也听听别人的。"],["Spend time on a curiosity that is purely yours.","花点时间研究一个纯粹属于自己的兴趣。"]],
+ [["Turn one appealing idea into a concrete first step.","把一个喜欢的点子变成实际的第一步。"],["Care about someone without taking on their whole problem.","关心别人，不等于要替对方解决所有问题。"],["Write down an idea before the daydream disappears.","趁灵感还没溜走，先把它写下来。"]]
+];
+function pawYueWeeklyValid(i,records=signNotebook){return Number.isInteger(i)&&i>=0&&i<records.length&&!!pawYueWeeklyTopics[i]}
+function pawYueWeeklyReading(i,date,reader=signReading){
+ if(!pawYueWeeklyValid(i))return null;
+ const r=reader(i,date);return {sign:r.sign,opening:r.line,theme:r.sign.theme,topics:pawYueWeeklyTopics[i]}
+}
+/* PAW_YUE_WEEKLY_END */
+const pawYueWeeklyPageBefore=starSignPage;
+function pawYueWeeklyPicker(){
+ if(room!=='destiny')return;
+ const visit=pawHostVisit,subject=yueSubject;
+ pawCloseYueDesk();$('page').style.display='none';closeTalk();
+ const valid=()=>room==='destiny'&&pawHostVisit===visit&&yueSubject===subject;
+ say(tr('Master Yue','月师傅'),tr('Which sun sign shall we look at? Just a little reflection for the week.','想看看哪个星座？聊聊这一周的小提醒。'),signNotebook.map((sign,i)=>[sign.symbol+' '+tr(...sign.name),()=>{if(valid())pawYueWeeklyCard(i)}]));
+ $('dialogue').setAttribute('data-paw-yue-weekly-picker','true')
+}
+function pawYueWeeklyCard(i){
+ if(room!=='destiny'||!pawYueWeeklyValid(i))return;
+ const visit=pawHostVisit,subject=yueSubject,sign=signNotebook[i],title=tr(...sign.name);
+ const valid=()=>room==='destiny'&&pawHostVisit===visit&&yueSubject===subject;
+ const label=tr('Flip your star card','翻开星座卡');
+ say(tr('Master Yue','月师傅'),tr('Ah, '+title+'. Let’s see what this week has in store for reflection.','原来是'+title+'。来看看这一周有什么小提醒。'),[
+  [label,()=>{if(valid()){pawYueWeeklyShow(i);$('dialogue').setAttribute('data-paw-yue-weekly-face','true')}}],
+  [tr('Choose another sign','换个星座'),()=>{if(valid())pawYueWeeklyPicker()}]
+ ]);
+ const panel=$('dialogue'),button=$('choices').querySelector('button');
+ panel.setAttribute('data-paw-yue-weekly-card','true');
+ if(button){
+  button.setAttribute('aria-label',label);
+  const mark=document.createElement('span');mark.className='pawWeeklyCardMark';mark.textContent=sign.symbol.replace(/[\uFE0E\uFE0F]/g,'')+'\uFE0E';mark.setAttribute('aria-hidden','true');
+  const name=document.createElement('span');name.className='pawWeeklyCardName';name.textContent=title;
+  const action=document.createElement('span');action.className='pawWeeklyCardAction';action.textContent=label;
+  button.replaceChildren(mark,name,action)
+ }
+}
+function pawYueWeeklyShow(i,topic=-1){
+ if(room!=='destiny'||!pawYueWeeklyValid(i))return;
+ const visit=pawHostVisit,subject=yueSubject,r=pawYueWeeklyReading(i);
+ const valid=()=>room==='destiny'&&pawHostVisit===visit&&yueSubject===subject;
+ yueProfile().sign=i;
+ const choices=[['Work & studies','工作与学习'],['Relationships','人际与感情'],['A little advice','给自己一点建议']].map((v,k)=>[tr(...v),()=>{if(valid())pawYueWeeklyShow(i,k)}]).filter((v,k)=>k!==topic);
+ if(topic>=0)choices.unshift([tr('Weekly overview','本周总览'),()=>{if(valid())pawYueWeeklyShow(i)}]);
+ choices.push([tr('Another sign','换个星座'),()=>{if(valid())pawYueWeeklyPicker()}],[tr('Other readings','看看其他解读'),()=>{if(valid())yueReadingHub()}]);
+ const title=tr(...r.sign.name),words=topic<0?title+' · '+tr(...r.theme)+'\n\n'+tr(...r.opening)+'\n\n'+tr('Come back next week for another reflection. Even the stars take a day off.','下周再来聊聊吧，星星也有休息的时候。')+'\n'+tr('For reflection, not a prediction.','仅供自我反思，并非预言。'):tr(...r.topics[topic]);
+ say(tr('Master Yue','月师傅'),words,choices)
+}
+starSignPage=function(selected=null){
+ if(room!=='destiny')return pawYueWeeklyPageBefore(selected);
+ if(pawYueWeeklyValid(selected))return pawYueWeeklyShow(selected);
+ const previous=yueProfile().sign;if(pawYueWeeklyValid(previous))return pawYueWeeklyShow(previous);
+ return pawYueWeeklyPicker()
+};
+const pawYueWeeklySayBefore=say,pawYueWeeklyCloseBefore=closeTalk;
+function pawYueWeeklyClearVisual(){for(const attr of ['data-paw-yue-weekly-picker','data-paw-yue-weekly-card','data-paw-yue-weekly-face'])$('dialogue').removeAttribute(attr)}
+say=function(...args){pawYueWeeklyClearVisual();return pawYueWeeklySayBefore(...args)};
+closeTalk=function(...args){pawYueWeeklyClearVisual();return pawYueWeeklyCloseBefore(...args)};
+const pawYueWeeklyStyle=document.createElement('style');pawYueWeeklyStyle.textContent=`
+html #game #dialogue[data-paw-yue-weekly-picker]{max-height:50dvh!important;overflow-y:auto!important}
+html #game #dialogue[data-paw-yue-weekly-picker] #choices{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px!important}
+html #game #dialogue[data-paw-yue-weekly-picker] #choices button{width:100%!important;min-height:44px!important;padding:4px 2px!important;font:13px/1.25 var(--paw-body,system-ui,sans-serif)!important}
+@media(orientation:landscape){html #game #dialogue[data-paw-yue-weekly-picker]{max-height:65dvh!important}html #game #dialogue[data-paw-yue-weekly-picker] #choices{grid-template-columns:repeat(4,minmax(0,1fr))}}
+`;document.head.append(pawYueWeeklyStyle);
+
+const pawReadingContrast=document.createElement('style');pawReadingContrast.textContent=`
+html #game #dialogue[data-paw-tarot-conversation]{background-color:#f0e5d1!important;color:#352e29!important}
+html #game #dialogue[data-paw-tarot-conversation] #speaker{color:#3f5345!important}
+html #game #dialogue[data-paw-tarot-conversation] #line,html #game #dialogue[data-paw-tarot-conversation] #line *{color:#352e29!important;text-shadow:none!important}
+html #game #dialogue[data-paw-tarot-conversation] #choices button{background:#f7ebd6!important;color:#3e352c!important;border:1px solid #a88d6d!important;text-shadow:none!important}
+html #game #dialogue[data-paw-yue-weekly-card] #choices{display:grid!important;grid-template-columns:1fr!important;justify-items:center}
+html #game #dialogue[data-paw-yue-weekly-card] #choices button:first-child{display:grid!important;justify-items:center;gap:3px;max-width:138px!important;min-height:132px!important;padding:12px 8px!important;background:#3f504c!important;color:#fff1d4!important;border:3px double #d5b983!important;border-radius:6px!important;box-shadow:0 3px 7px #33291f55!important;text-shadow:none!important}
+html #game #dialogue[data-paw-yue-weekly-card] #choices button:first-child span{color:#fff1d4!important}
+html #game #dialogue[data-paw-yue-weekly-card] .pawWeeklyCardMark{font:36px/1.1 Georgia,"Noto Sans Symbols 2",serif;font-variant-emoji:text}
+html #game #dialogue[data-paw-yue-weekly-card] .pawWeeklyCardName{font:600 16px/1.3 Georgia,"Songti SC",serif}
+html #game #dialogue[data-paw-yue-weekly-card] .pawWeeklyCardAction{font:13px/1.3 Georgia,"Songti SC",serif}
+html #game #dialogue[data-paw-yue-weekly-card] #choices button:last-child{max-width:240px!important}
+html #game #dialogue[data-paw-yue-weekly-face] #line{animation:pawWeeklyReveal .3s ease-out both;color:#352e29!important;text-shadow:none!important;transform-origin:center}
+@keyframes pawWeeklyReveal{from{opacity:0;transform:perspective(360px) rotateY(90deg)}to{opacity:1;transform:perspective(360px) rotateY(0deg)}}
+@media(prefers-reduced-motion:reduce){html #game #dialogue[data-paw-yue-weekly-face] #line{animation:none}}
+`;document.head.append(pawReadingContrast);
+
+
+/* PAW_YUE_ZODIAC_DIALOGUE_BEGIN */
+const pawYueElements=[['Wood','木'],['Fire','火'],['Earth','土'],['Metal','金'],['Water','水']];
+const pawYueYearTopics=[
+ [['Choose one thing worth finishing.','先选一件值得做完的事。'],['Protect some time to learn something new.','给学新东西留点时间。'],['Agree on the deadline before saying yes.','答应之前，先把期限说清楚。']],
+ [['Leave room in your budget for something you enjoy.','给真正喜欢的东西留点预算。'],['Check recurring expenses before adding another.','增加开销前，先看看固定支出。'],['Take time to compare before a big purchase.','大额消费前，多花点时间比较。']],
+ [['Make time for people you can be yourself with.','多陪陪能让你自在做自己的人。'],['Ask instead of trying to read someone’s mind.','与其猜心思，不如开口问问。'],['A kind boundary is still a boundary.','温柔地拒绝，也是一种界限。']],
+ [['Leave a little space for an unplanned afternoon.','给午后留一点没有安排的时间。'],['Enjoy a quiet walk without a destination.','散散步，不一定要有目的地。'],['A proper meal and some rest are worthwhile.','好好吃饭、好好休息，都值得。']]
+];
+function pawYueZodiacData(date,year,today,calendar=yueZodiacYear){
+ if(!yueValidDate(date,today)||!Number.isInteger(year))return null;
+ try{
+  const birthYear=calendar(date),lunar=calendar(today),now=Number(today.slice(0,4));
+  if(![lunar,now,now+1].includes(year)||!Number.isInteger(birthYear))return null;
+  const i=yueZodiacIndex(birthYear),j=yueZodiacIndex(year),stem=((birthYear-4)%10+10)%10;
+  return {i,j,birthYear,year,animal:yueZodiacAnimals[i],yearAnimal:yueZodiacAnimals[j],element:pawYueElements[Math.floor(stem/2)],flags:yueZodiacRelations(i,j),topics:pawYueYearTopics.map((group,k)=>group[(i+j+k)%group.length])}
+ }catch{return null}
+}
+/* PAW_YUE_ZODIAC_DIALOGUE_END */
+const pawYueYearPagePrior=yueZodiacAlmanac;
+function pawYueYearContext(){
+ const visit=pawHostVisit,subject=yueSubject,profile=yueProfile();
+ return {profile,valid:()=>room==='destiny'&&pawHostVisit===visit&&yueSubject===subject&&yueProfile()===profile}
+}
+function pawYueYearInput(context=pawYueYearContext()){
+ if(!context.valid())return;
+ const today=shrineClock().day;
+ say(tr('Master Yue','月师傅'),tr('What is the birth date? I only need the date for this reading.','出生日期是哪一天？看生肖，只需要出生日期。'),[[tr('Other readings','看看其他解读'),()=>{if(context.valid())yueReadingHub()}]]);
+ const form=document.createElement('form');form.className='pawYueYearQuestion';
+ const label=document.createElement('label');label.textContent=tr('Date of birth','公历出生日期');
+ const input=document.createElement('input');input.type='date';input.required=true;input.min='1900-01-02';input.max=today;input.value=context.profile.date||'';label.append(input);form.append(label);
+ const error=document.createElement('p');error.setAttribute('role','status');error.className='pawYueYearError';form.append(error);
+ const submit=document.createElement('button');submit.type='submit';submit.textContent=tr('Tell Master Yue','告诉月师傅');form.append(submit);
+ const panel=$('dialogue');panel.insertBefore(form,$('choices'));panel.setAttribute('data-paw-yue-year-question','true');
+ form.onsubmit=event=>{
+  event.preventDefault();if(!context.valid()||!form.isConnected||!talkOpen)return;
+  const date=input.value;let lunar;try{lunar=yueZodiacYear(today)}catch{}
+  if(!pawYueZodiacData(date,lunar,today)||!yueAcceptDate(context.profile,date,today)){error.textContent=tr('Please enter a valid birth date.','请输入有效的出生日期。');return}
+  pawYueYearIdentify(context)
+ }
+}
+function pawYueYearIdentify(context=pawYueYearContext()){
+ if(!context.valid())return;
+ const today=shrineClock().day;let lunar;try{lunar=yueZodiacYear(today)}catch{}
+ const data=pawYueZodiacData(context.profile.date,lunar,today);if(!data)return pawYueYearInput(context);
+ const a=data.animal,el=data.element;
+ const name=tr(el[0]+' '+a[0],el[1]+a[1]);
+ const who=yueSubject==='self'?tr('Ah, your sign is '+name+'.','原来你属'+a[1]+'，是'+name+'。'):tr('Ah, '+name+'.','原来是'+name+'。');
+ say(tr('Master Yue','月师傅'),who+'\n\n'+tr(a[2],a[3])+'\n\n'+tr('Which year would you like to explore?','想看看哪一年的流年？'),[
+  ...[...new Set([lunar,Number(today.slice(0,4)),Number(today.slice(0,4))+1])].map(year=>[year+' · '+tr(yueZodiacAnimals[yueZodiacIndex(year)][0],yueZodiacAnimals[yueZodiacIndex(year)][1]+'年'),()=>{if(context.valid())pawYueYearSpeak(context,year)}]),
+  [tr('Other readings','看看其他解读'),()=>{if(context.valid())yueReadingHub()}]
+ ]);
+ $('dialogue').setAttribute('data-paw-yue-year-animal','true');
+ const seal=document.createElement('div');seal.className='pawYueYearAnimal';seal.setAttribute('aria-hidden','true');seal.textContent=a[1];$('dialogue').insertBefore(seal,$('choices'))
+}
+function pawYueYearSpeak(context,year,topic=-1){
+ if(!context.valid())return;
+ const data=pawYueZodiacData(context.profile.date,year,shrineClock().day);if(!data)return pawYueYearIdentify(context);
+ context.profile.year=year;context.profile.almanacReady=true;
+ const topics=[['Work','事业'],['Money','财运'],['Relationships','感情与人际'],['Everyday life','日常生活'],['Tai Sui','太岁']];
+ const choices=topics.map((v,k)=>[tr(...v),()=>pawYueYearSpeak(context,year,k)]).filter((_,k)=>k!==topic);
+ if(topic>=0)choices.unshift([tr('Year overview','流年总览'),()=>pawYueYearSpeak(context,year)]);
+ choices.push([tr('Another year','看看其他年份'),()=>pawYueYearIdentify(context)],[tr('Other readings','看看其他解读'),()=>{if(context.valid())yueReadingHub()}]);
+ const flagText=data.flags.length?data.flags.map(v=>tr(...v)).join(' · '):tr('No direct Tai Sui relation in this tradition.','按此民俗算法，无直接犯太岁关系。');
+ const title=year+' · '+tr(data.yearAnimal[0]+' year',data.yearAnimal[1]+'年');
+ let words;
+ if(topic===4)words=flagText+'\n\n'+tr('These are traditional symbolic relationships, not a forecast of bad luck. No need to buy a remedy.','这些是民俗上的象征关系，不代表一定会倒霉，也不用特地买化解用品。');
+ else if(topic>=0)words=tr(...data.topics[topic]);
+ else words=title+'\n\n'+flagText+'\n\n'+tr(...data.topics[3])+'\n\n'+tr('Come back when life gives you another question. Lottery numbers, however, are not my department.','以后有心事再来找我。至于彩票号码，那不归我管。');
+ say(tr('Master Yue','月师傅'),words,choices)
+}
+yueZodiacAlmanac=function(birth='',selection=null,...rest){
+ if(room!=='destiny')return pawYueYearPagePrior(birth,selection,...rest);
+ pawCloseYueDesk();$('page').style.display='none';closeTalk();
+ const context=pawYueYearContext(),today=shrineClock().day;
+ if(birth&&yueValidDate(birth,today))yueAcceptDate(context.profile,birth,today);
+ if(!yueValidDate(context.profile.date,today))return pawYueYearInput(context);
+ if(Number.isInteger(selection)&&pawYueZodiacData(context.profile.date,selection,today))return pawYueYearSpeak(context,selection);
+ if(context.profile.almanacReady&&pawYueZodiacData(context.profile.date,context.profile.year,today))return pawYueYearSpeak(context,context.profile.year);
+ return pawYueYearIdentify(context)
+};
+function pawYueYearClean(){const panel=$('dialogue');panel.querySelectorAll('.pawYueYearQuestion,.pawYueYearAnimal').forEach(e=>e.remove());panel.removeAttribute('data-paw-yue-year-question');panel.removeAttribute('data-paw-yue-year-animal')}
+const pawYueYearSayPrior=say,pawYueYearClosePrior=closeTalk;
+say=function(...args){pawYueYearClean();return pawYueYearSayPrior(...args)};
+closeTalk=function(...args){pawYueYearClean();return pawYueYearClosePrior(...args)};
+const pawYueYearDialogueStyle=document.createElement('style');pawYueYearDialogueStyle.textContent=
+'#game #dialogue .pawYueYearQuestion{display:grid;gap:6px;padding:5px 0;color:#453b30}'+
+'#game #dialogue .pawYueYearQuestion label{display:grid;gap:4px}'+
+'#game #dialogue .pawYueYearQuestion input,#game #dialogue .pawYueYearQuestion button{min-height:44px;width:100%;box-sizing:border-box;font-size:16px;background:#f8ecd3;color:#453b30;border:1px solid #a88d6d;border-radius:4px}'+
+'#game #dialogue .pawYueYearError:empty{display:none}'+
+'#game #dialogue .pawYueYearAnimal{margin:5px auto;padding:6px;width:58px;text-align:center;border:3px double #995d43;color:#995d43;background:#f3e5c9;font:600 29px/1.2 Georgia,"Songti SC",serif;border-radius:4px}';
+document.head.append(pawYueYearDialogueStyle);
+
+
+/* PAW_TEMPLE_DIALOGUE_OUTCOME_BEGIN */
+function pawTempleDialogueOutcome(kind,q,now,blocked){
+ if(blocked||!q||q.pawTempleOutcomeSpoken)return null;
+ if(kind==='templeWater'&&q.waterStage===3&&q.waterRewarded)return 'water';
+ if(kind==='prayer'&&q.prayerStage==='complete'&&q.prayerRewarded)return 'prayer';
+ if(kind==='templeBell'&&q.bellRung&&Number.isFinite(q.bellAt)&&now-q.bellAt>=2.5)return 'bell';
+ return null
+}
+/* PAW_TEMPLE_DIALOGUE_OUTCOME_END */
+function pawTempleOutcomeDialogue(){
+ if(room!=='temple')return;
+ const run=state,kind=activity,outcome=pawTempleDialogueOutcome(kind,run,t,pawArcadeInputBlocked());
+ if(!outcome)return;
+ run.pawTempleOutcomeSpoken=true;
+ const valid=()=>room==='temple'&&activity===kind&&state===run;
+ const next=fn=>()=>{if(!valid())return;closeTalk();if(valid()&&!pawArcadeInputBlocked())fn()};
+ const stay=[tr('Stay a little longer','再待一会儿'),next(()=>{})];
+ const back=[tr('Return to the hall','返回大殿'),next(()=>$('back').click())];
+ const lines={
+  water:[['That’s it. Clean hands, a little quiet. The altar is just ahead.','净手礼成，心也静一静。香案就在前面。'],['Take your time. The incense can wait.','慢慢来，香案不着急。'],['Leave the outside noise at the gate, if you can.','能放下的话，就把外面的纷扰留在山门外吧。']],
+  prayer:[['Your offering is complete. You can draw a fortune or rest in the garden.','上香礼成。可以去求签，也可以到后院坐坐。'],['Let the incense burn. There is nothing else you need to prove today.','让香慢慢燃着吧。今天不用再证明什么了。'],['If you have something on your mind, the fortune sticks are nearby.','若还有心事，签筒就在旁边。']],
+  bell:[['Listen to the last note. Not every silence needs filling.','听听最后一点余音。安静的时候，不一定要说话。'],['One clear sound. A good moment to stop rushing.','一声清响，正好让脚步慢一点。'],['The bell has done its part. You can take your time.','钟已经响过了，接下来慢慢走就好。']]
+ };
+ const choices=outcome==='prayer'?[[tr('Draw a fortune','求签'),next(()=>pawTempleContinue('sticks'))],[tr('Visit the garden','去后院走走'),next(()=>pawTempleContinue('secretGarden'))],stay]:[back,stay];
+ say(tr('Temple keeper','庙祝'),tr(...townReaction('temple-outcome-'+outcome,lines[outcome])),choices)
+}
+const pawTempleOutcomeLoopPrior=loop;
+loop=function(...args){const result=pawTempleOutcomeLoopPrior(...args);pawTempleOutcomeDialogue();return result};
