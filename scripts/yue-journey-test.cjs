@@ -141,7 +141,7 @@ const assert=(v,m)=>{if(!v)throw Error(m)};
    assert(await p.getByRole('button',{name:'Mine',exact:true}).count()===0,'Repeated subject prompt');
    const picker=p.locator('#dialogue[data-paw-yue-weekly-picker]');
    await picker.waitFor({state:'visible'});
-   assert.equal(await picker.locator('#choices button').count(),12);
+   assert(await picker.locator('#choices button').count()===12,'Weekly sign picker must offer all 12 signs');
    await click(picker.getByRole('button',{name:/Gemini/}));
    assert(await p.locator('#page').isHidden(),'Weekly sign opened a separate page');
    assert((await p.locator('#line').textContent()).includes('Gemini'));
