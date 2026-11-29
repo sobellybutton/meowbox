@@ -164,3 +164,24 @@ console.log('Resting ladle retry and exclusive held-tool ownership checks passed
  assert.deepEqual(a.pawAlcoveStickContact(g,{picked:false,shake:true}).hand,g.tubeGrip);
  console.log('PASS '+(n+2)+' physical stick approach and contact checks');
 }
+
+// A suspended striker is clear of the bell at rest and reaches exactly
+// the painted contact point at impact, with the original prop proportions.
+{
+ const api=new Function(get('TEMPLE_PHYSICAL_SCENES')+get('PAINTED_BELL_CONTACT')+';return {pawTempleBellMotion,pawPaintedBellLayout}')();
+ let n=0;
+ for(const strength of [.15,.5,1]){
+  for(const age of [-2,0,.11,.22,.32,.42,1,4]){
+   const m=api.pawTempleBellMotion({bellAt:10,bellStrength:strength},10+age);
+   const g=api.pawPaintedBellLayout(500,650,m.swing,m.gap),gap=g.contact.x-(g.sx+g.length);
+   assert.ok(gap>=-1e-8);n++;
+   if(age===.22){assert.ok(Math.abs(gap)<1e-8&&Math.abs(g.sy-g.contact.y)<1e-8);n++}
+   else{assert.ok(gap>0);n++}
+   assert.equal(g.thickness,g.length*74/512);n++;
+  }
+  const m=api.pawTempleBellMotion({bellAt:-100,bellStrength:strength},10,30);
+  const g=api.pawPaintedBellLayout(500,650,m.swing,m.gap);
+  assert.ok(g.contact.x-g.sx-g.length>7);n++;
+ }
+ console.log('PASS '+n+' bell resting clearance, impact and rebound checks');
+}
