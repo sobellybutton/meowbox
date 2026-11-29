@@ -9798,6 +9798,13 @@ function pawIncenseLighting(hand,flame,age){
  const contact={x:flame.x-Math.sin(angle)*length,y:flame.y+Math.cos(angle)*length};
  return {angle,reach,grip:{x:hand.x+(contact.x-hand.x)*reach,y:hand.y+(contact.y-hand.y)*reach}};
 }
+// The exposed part of each stick shortens as it enters the censer.
+// Match the final planted bundle exactly before releasing the hands.
+function pawIncenseInsertion(stage,age){
+ const u=stage==='placing'?Math.max(0,Math.min(1,(age-1.9)/.2)):0;
+ const f=u*u*(3-2*u);
+ return {length:39-14*f,spacing:3.8-.8*f,fan:.065*(1-f),released:stage==='placing'&&age>=2.1}
+}
 /* PAW_TEMPLE_OWNER_CONTACT_END */
 function pawDrawIncenseSupply(supply){
  const {rack,remaining}=supply,x=rack.x,y=rack.y;
@@ -9843,7 +9850,7 @@ function pawPrayerStep(){
   const lighting=stage==='lighting'?pawIncenseLighting(hand,supply.flame,age):{angle:0,grip:hand};
   const lightAngle=lighting.angle;
   const grip=stage==='placing'?blend(hand,burner,poseEase(Math.max(0,Math.min(1,(age-1.25)/.65)))):lighting.grip;
-  const placed=!!state.prayerOffered||stage==='placing'&&age>=1.98;
+  const insertion=pawIncenseInsertion(stage,age),placed=!!state.prayerOffered||insertion.released;
   const shown=placed||['returnMat','complete'].includes(stage)?0:Math.min(3,held);
   // The empty supply stays on the counter throughout the ritual.
   pawDrawIncenseSupply({...supply,remaining:['walkMat','hold','bow','offer','placing','returnMat','complete'].includes(stage)?[]:supply.remaining});
@@ -9858,7 +9865,7 @@ function pawPrayerStep(){
    if(shown||pick){
     const shoulder={x:foot.x+(dir==='left'?-6:7)*sc,y:foot.y-48*sc+q.bow*9};
     ctx.save();try{
-     if(shown){pawIncenseArm(shoulder,grip,sc,true);for(let j=0;j<shown;j++)incenseStem(grip.x+(j-(shown-1)/2)*3.8,grip.y,lightAngle+(j-(shown-1)/2)*.065,lit,39,j===0)}
+     if(shown){pawIncenseArm(shoulder,grip,sc,true);for(let j=0;j<shown;j++)incenseStem(grip.x+(j-(shown-1)/2)*insertion.spacing,grip.y,lightAngle+(j-(shown-1)/2)*insertion.fan,lit,insertion.length,j===0)}
      if(pick&&supply.removed)incenseStem(pick.x,pick.y,0,false,39);
      pawIncenseArm(shoulder,pick||grip,sc,false)
     }finally{ctx.restore()}
