@@ -48,3 +48,46 @@ const pawKoiFeedArt=(()=>{
  return Object.freeze({root,assets,box,bowl,frame,draw,scoopAngle});
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=pawKoiFeedArt;
+
+/* PAW_RECOVERED_KOI_SWIM_BEGIN */
+// Batch 17 has eight matched painted frames, right-facing with a fixed head.
+// Use them only in the separate wishing pond, never over the rear garden's
+// painted-in koi. Keep the original fish until every frame is decoded.
+function pawKoiSwimIndex(elapsed,offset=0,reduced=false){return reduced?0:Math.floor(Math.max(0,elapsed+offset)/110)%8}
+if(typeof animateWishKoi==='function'&&typeof Image!=='undefined'){
+ const pawKoiSwimRoot='assets/visual/staging/batches-13-19/prepared/batch-17/';
+ let pawKoiSwimLoading=null;
+ function pawKoiSwimLoad(){
+  if(!pawKoiSwimLoading)pawKoiSwimLoading=Promise.all(Array.from({length:8},(_,i)=>new Promise(resolve=>{
+   const im=new Image();im.decoding='async';im.onload=async()=>{try{if(im.decode)await im.decode();resolve(im.naturalWidth===144&&im.naturalHeight===96?im:null)}catch{resolve(null)}};
+   im.onerror=()=>resolve(null);im.src=pawKoiSwimRoot+'koi-swim-'+String(i).padStart(2,'0')+'.webp';
+  }))).then(frames=>frames.every(Boolean)?frames:null);
+  return pawKoiSwimLoading
+ }
+ const pawKoiSwimBefore=animateWishKoi;
+ animateWishKoi=function(pond,visitCurrent=()=>pond.isConnected&&$('page').style.display!=='none'){
+  const life=pawKoiSwimBefore(pond,visitCurrent);
+  const actors=Array.from(pond.querySelectorAll('.livingKoi img'));
+  let stopped=false,timer=null;
+  const stop=()=>{stopped=true;if(timer!==null)clearTimeout(timer);timer=null};
+  const priorStop=life.stop;life.stop=function(...args){stop();return priorStop.apply(this,args)};
+  pawKoiSwimLoad().then(frames=>{
+   if(!frames||stopped||!visitCurrent()||!actors.length)return;
+   const start=performance.now();
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+   function tick(){
+    timer=null;
+    if(stopped||!visitCurrent()){stop();return}
+    if(!document.hidden)actors.forEach((im,i)=>{
+     if(!im.isConnected)return;
+     const url=frames[pawKoiSwimIndex(performance.now()-start,i*220,reduced.matches)].src;
+     if(im.src!==url)im.src=url
+    });
+    timer=setTimeout(tick,document.hidden?500:110)
+   }
+   tick()
+  });
+  return life
+ }
+}
+/* PAW_RECOVERED_KOI_SWIM_END */
