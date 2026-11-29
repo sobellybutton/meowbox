@@ -10451,7 +10451,21 @@ target=function(x,y,w,h,fn,id){
 const pawTarotShuffleGuard=readingShuffle,pawTarotDealGuard=readingDeal,pawTarotRevealGuard=readingReveal,pawTarotShowGuard=readingShow,pawTarotSaveGuard=readingSave;
 readingShuffle=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotShuffleGuard(...args)};
 readingDeal=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotDealGuard(...args)};
-readingReveal=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotRevealGuard(...args)};
+/* PAW_TAROT_REDUCED_REVEAL_BEGIN */
+// readFlip stores the start of the visual flip, not a reading timestamp.
+// For reduced motion, admit a newly revealed face already at its settled frame.
+function pawTarotRevealFrame(previous,started,now,reduced){
+ if(!reduced||!Number.isFinite(previous)||previous>=0||!Number.isFinite(started)||started<0||!Number.isFinite(now))return started;
+ return Math.max(0,now-.73)
+}
+/* PAW_TAROT_REDUCED_REVEAL_END */
+readingReveal=function(...args){
+ if(!pawTarotActive(state,activity)||pawArcadeInputBlocked())return;
+ const run=state,i=args[0],previous=run.readFlip?.[i],result=pawTarotRevealGuard(...args);
+ if(state===run&&Number.isInteger(i)&&run.readFlip&&Number.isFinite(run.readFlip[i])&&run.readFlip[i]>=0)
+  run.readFlip[i]=pawTarotRevealFrame(previous,run.readFlip[i],t,residentReducedMotion.matches);
+ return result
+};
 readingShow=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotShowGuard(...args)};
 readingSave=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotSaveGuard(...args)};
 const pawTarotKeyboard=new WeakMap();
@@ -10860,6 +10874,15 @@ function pawFortuneTransferFrame(q,now,g){
  const duration=Math.max(.8,Math.hypot(b.x-a.x,b.y-a.y)/155),f=Math.max(0,Math.min(1,(now-q.pawFortuneTransferAt)/duration)),u=f*f*(3-2*f);
  return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,done:f>=1,retry,direction:retry?'left':'right'}
 }
+// Keep an interrupted walk at its last visible position. The same clock is
+// sampled by visibility changes, even when requestAnimationFrame is suspended.
+function pawFortuneTransferClock(q,now,blocked){
+ if(!q?.pawFortuneTransfer||!Number.isFinite(q.pawFortuneTransferAt)||!Number.isFinite(now))return false;
+ const prev=q.pawTransferClock;
+ if(prev&&prev.kind===q.pawFortuneTransfer&&prev.start===q.pawFortuneTransferAt&&now>=prev.now&&(prev.blocked||blocked))q.pawFortuneTransferAt+=now-prev.now;
+ q.pawTransferClock={kind:q.pawFortuneTransfer,start:q.pawFortuneTransferAt,now,blocked:!!blocked};
+ return true
+}
 function pawFortuneNext(q,kind,now,blocked){
  if(blocked||!q||q.pawFortuneTransfer||!pawFortuneSlipNumber(q.pawFortuneNumber))return null;
  if(kind==='sticks'&&q.stickDelivered)return 'confirm';
@@ -10942,7 +10965,7 @@ function pawFortuneMove(action,run=state){
  const n=run.pawFortuneNumber,from=activity,to=action==='retry'?'sticks':'moon';
  releaseWalkKeys();joystickReset();
  if(pawAlcoveActive()){
-  run.pawFortuneTransfer=action;run.pawFortuneTransferAt=t;
+  run.pawFortuneTransfer=action;run.pawFortuneTransferAt=t;pawFortuneTransferClock(run,t,false);
   hint(...(action==='retry'?['Return to the holder for another stick.','回到签筒旁，重新摇一支签。']:['Carry your stick to the moon blocks.','拿着签走到筊杯旁。']));mb5AssistSync(true);return true
  }
  activity=null;state={};roomIntro();updateHUD();
@@ -10964,7 +10987,11 @@ function pawFortuneMove(action,run=state){
 function pawFortuneConfirm(run=state){return pawFortuneMove('confirm',run)}
 function pawFortuneRetry(run=state){return pawFortuneMove('retry',run)}
 const pawFortuneWalkLoopBefore=loop;
-loop=function(...args){const result=pawFortuneWalkLoopBefore(...args);pawFortuneWalkTick();return result};
+function pawFortuneTransferTick(now){
+ if(room==='temple'&&['sticks','moon'].includes(activity))pawFortuneTransferClock(state,now,document.hidden||pawArcadeInputBlocked())
+}
+document.addEventListener('visibilitychange',()=>pawFortuneTransferTick(performance.now()/1000));
+loop=function(ms,...args){pawFortuneTransferTick(ms/1000);const result=pawFortuneWalkLoopBefore(ms,...args);pawFortuneWalkTick();return result};
 const pawFortuneAssistSpecBefore=mb5AssistSpec;
 mb5AssistSpec=function(kind,q,now){
  const next=pawFortuneNext(q,kind,now,false);
