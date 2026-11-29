@@ -12976,7 +12976,15 @@ drawActivity=function(...args){
   const age=t-run.gardenFeedAt;
   const [x,y]=xy(...q.pos),scale=Math.max(1.35,Math.min(2.25,p.h*(pawRearGardenNodes.seat[1]-.558)/32));
   const feeding=age>=0&&age<1.2&&!moving&&!run.gardenSitting&&!run.pawGardenLeaving&&Math.hypot(q.pos[0]-pawRearGardenNodes.feed[0],q.pos[1]-pawRearGardenNodes.feed[1])<.001;
-  const hand=feeding?pawRearFeedHand(avatar??0,x,y,scale):null,food=hand?pawKoiFeedArt.frame(age,hand,32*scale,Array.from({length:5},(_,i)=>xy(.24+i*.024,.605+(i%2)*.016)),25,still):null;
+  const hand=feeding?pawRearFeedHand(avatar??0,x,y,scale):null;
+  // Choose the illustrated or fallback path once per feed. A late decode
+  // cannot switch the particle origin midway through its flight.
+  if(run.pawRearFeedOrigin?.at!==run.gardenFeedAt){
+   const ready=Object.entries(pawKoiFeedArt.assets).every(([key,a])=>{const im=pawRearFeedImages[key];return im?.complete&&im.naturalWidth===a.w&&im.naturalHeight===a.h});
+   run.pawRearFeedOrigin={at:run.gardenFeedAt,hand:hand&&ready?hand.slice():null,width:32*scale,reduced:still}
+  }
+  const origin=run.pawRearFeedOrigin;
+  const food=age>=0&&age<2.8&&origin?.hand?pawKoiFeedArt.frame(age,origin.hand,origin.width,Array.from({length:5},(_,i)=>xy(.24+i*.024,.605+(i%2)*.016)),25,origin.reduced):null;
   pawKoiFeedArt.draw(ctx,pawRearFeedImages,food?.jar||'closed',xy(.503,.667),49);
   if(age>=0&&age<2.8){
    for(let j=0;j<5;j++){
@@ -12992,7 +13000,7 @@ drawActivity=function(...args){
    const painted=seatAmount>=.98&&run.pawRearSeatArt&&pawDrawRearSeated(im,id,a.hip,scale);
    if(!painted){ctx.save();try{ctx.translate(sx,sy);ctx.scale(-1,1);drawRitualPose(0,0,scale,{seat:seatAmount,bench:true})}finally{ctx.restore()}}
   }else{delete run.pawRearSeatArt;backHuman(x,y,avatar??0,moving&&!residentReducedMotion.matches,q.dir||'up',scale)}
-  if(food?.scoop&&pawKoiFeedArt.draw(ctx,pawRearFeedImages,food.scoop,hand,32*scale))run.pawRearFeedVisual=food.scoop;
+  if(feeding&&hand&&food?.scoop&&pawKoiFeedArt.draw(ctx,pawRearFeedImages,food.scoop,hand,32*scale,food.angle))run.pawRearFeedVisual=food.scoop;
   const chimeAge=t-run.gardenChimeAt,catAge=t-run.pawCatAt,reduced=residentReducedMotion.matches;
   // Only the hanging paper tail moves. The beam, chain, bell and ceramic figures stay rigid.
   const breeze=reduced?0:Math.sin(t*1.45)*.42+Math.sin(t*.83)*.18;
