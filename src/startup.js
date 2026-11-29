@@ -16904,3 +16904,88 @@ hideoutPage=function(...args){
  if(tabs) (tools||stage).after(tabs);
  return result
 };
+
+
+/* PAW_HOME_JOURNAL_LEAVES_BEGIN */
+// Keep real room movement and placement in the existing scene. The book
+// separates its editable contents into meaningful leaves, not a new stack.
+function pawHomeAlbumPage(index,total,size=6){
+ const pages=Math.max(1,Math.ceil(Math.max(0,total)/size));
+ return {index:Math.max(0,Math.min(pages-1,Number.isFinite(index)?Math.floor(index):0)),pages}
+}
+/* PAW_HOME_JOURNAL_LEAVES_END */
+const pawHomeSpreadArt='assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-08/journal-open-landscape.webp';
+let pawHomeEditLeaf='furnish',pawHomeAlbumIndex=0;
+const pawHomeJournalEditorBefore=hideoutPage;
+hideoutPage=function(...args){
+ const q=$('content'),continuing=!!q.querySelector('.pawRoomJournalLeaves');
+ if(!continuing)pawHomeEditLeaf='furnish';
+ const result=pawHomeJournalEditorBefore(...args),stage=q.querySelector('.hideoutScene');
+ if(!hideoutEditing||!stage)return result;
+ const tray=q.querySelector('.hideoutFurnitureTray'),finish=q.querySelector('.komorebiBook:has(.komorebiFinishChoices)');
+ if(!tray||!finish)return result;
+ const book=element('section','',q,'pawRoomJournalLeaves');tray.before(book);
+ const nav=element('nav','',book,'pawRoomLeafTabs');nav.setAttribute('aria-label',tr('Room journal chapters','小窝手账章节'));
+ const leaves=element('div','',book,'pawRoomLeaves');
+ const furnishing=element('section','',leaves,'pawRoomLeaf');
+ const materials=element('section','',leaves,'pawRoomLeaf');
+ furnishing.dataset.leaf='furnish';materials.dataset.leaf='finish';
+ element('h2',tr('Furnishings','家具'),furnishing);
+ furnishing.append(tray);materials.append(finish);
+ const buttons=[];
+ function select(key,animate){
+  const previous=pawHomeEditLeaf;pawHomeEditLeaf=key;
+  furnishing.hidden=key!=='furnish';materials.hidden=key!=='finish';
+  buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.leaf===key)));
+  if(animate&&previous!==key&&!activity)pawBookAnimate(false,key==='furnish')
+ }
+ for(const [key,en,cn] of [['furnish','Furnishings','家具'],['finish','Wallpaper & floors','墙纸与地板']]){
+  const btn=b(nav,tr(en,cn),()=>select(key,true));btn.dataset.leaf=key;buttons.push(btn)
+ }
+ select(pawHomeEditLeaf,false);return result
+};
+const pawHomeAlbumBefore=figureCabinetPage;
+figureCabinetPage=function(back='room'){
+ const q=$('content'),continuing=!!q.querySelector('.pawCabinetLeaves');
+ if(!continuing)pawHomeAlbumIndex=0;
+ const result=pawHomeAlbumBefore(back),book=q.querySelector('.figureCabinetBook'),grid=book?.querySelector('.figureCabinetGrid'),preview=book?.querySelector('.figureCabinetPreview');
+ if(!book||!grid||!preview)return result;
+ const spread=element('section','',book,'pawCabinetLeaves');spread.style.setProperty('--paw-home-spread',"url('"+pawHomeSpreadArt+"')");
+ const left=element('section','',spread,'pawCabinetLeft');const right=element('section','',spread,'pawCabinetRight');
+ element('h2',tr('On my shelf','我的收藏架'),left);preview.before(spread);left.append(preview);
+ for(const p of Array.from(book.children).filter(n=>n.tagName==='P'))left.append(p);
+ element('h2',tr('Little treasures','珍藏小物'),right);right.append(grid);
+ const nav=element('nav','',right,'pawCabinetPagination');nav.setAttribute('aria-label',tr('Album pages','收藏册页码'));
+ const tiles=Array.from(grid.querySelectorAll(':scope > .figureCabinetTile'));
+ const prev=b(nav,tr('‹ Previous','‹ 上一页'),()=>show(pawHomeAlbumIndex-1,true)),count=element('span','',nav),next=b(nav,tr('Next ›','下一页 ›'),()=>show(pawHomeAlbumIndex+1,true));
+ count.setAttribute('aria-live','polite');
+ function show(index,animate){
+  const old=pawHomeAlbumIndex,p=pawHomeAlbumPage(index,tiles.length);pawHomeAlbumIndex=p.index;
+  tiles.forEach((tile,i)=>tile.hidden=Math.floor(i/6)!==p.index);
+  count.textContent=(p.index+1)+' / '+p.pages;prev.disabled=p.index===0;next.disabled=p.index===p.pages-1;
+  if(animate&&old!==p.index&&!activity)pawBookAnimate(false,p.index<old)
+ }
+ show(pawHomeAlbumIndex,false);return result
+};
+const pawHomeJournalLeavesStyle=document.createElement('style');pawHomeJournalLeavesStyle.textContent=`
+#game #content .pawRoomJournalLeaves{margin:10px 0 12px;color:#485543}
+#game #content .pawRoomLeafTabs,#game #content .pawCabinetPagination{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #b09b73;padding:0 0 4px}
+#game #content .pawRoomLeafTabs button{flex:1;min-height:44px;background:transparent!important;border:0!important;box-shadow:none!important;font-family:Georgia,"Songti SC",serif;color:#46543f!important;white-space:normal}
+#game #content .pawRoomLeafTabs button[aria-pressed=true]{border-bottom:3px solid #66795d!important;font-weight:700}
+#game #content .pawRoomLeaf[hidden],#game #content .figureCabinetTile[hidden]{display:none!important}
+#game #content .pawRoomLeaf .komorebiBook{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+#game #content .pawRoomLeaf h2,#game #content .pawCabinetLeaves h2{font:700 18px/1.3 Georgia,"Songti SC",serif;margin:9px 0}
+#game #content .pawCabinetLeaves{display:grid;gap:12px}
+#game #content .pawCabinetLeaves .figureCabinetPreview{width:min(150px,48%);margin:4px auto}
+#game #content .pawCabinetLeaves .figureCabinetTile{background:transparent!important;border:0!important;border-bottom:1px solid #b49c743b!important;box-shadow:none!important}
+#game #content .pawCabinetLeaves .figureCabinetGrid{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0}
+#game #content .pawCabinetPagination{border:0;border-top:1px solid #b09b73;font-size:13px}
+#game #content .pawCabinetPagination button{min-height:44px;background:transparent!important;border:0!important;box-shadow:none!important;color:#46543f!important}
+@media(orientation:landscape) and (min-width:780px){
+ html #game #page[data-paw-full-book=home]:has(.pawCabinetLeaves){background:#4e5946!important}
+ html #game #page[data-paw-full-book=home]:has(.pawCabinetLeaves) #content{max-width:1100px!important;width:100%!important;background:transparent!important}
+ #game #content .pawCabinetLeaves{box-sizing:border-box;width:100%;aspect-ratio:3/2;background:var(--paw-home-spread) center/100% 100% no-repeat;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8%;padding:10% 9.5% 13%}
+ #game #content .pawCabinetLeaves>section{min-width:0;min-height:0;overflow:auto;scrollbar-width:thin}
+ #game #content .pawCabinetLeaves .figureCabinetPreview{width:min(190px,64%)}
+}
+`;document.head.append(pawHomeJournalLeavesStyle);
