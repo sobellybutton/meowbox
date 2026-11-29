@@ -11195,6 +11195,13 @@ function pawTempleStickPose(q,now){
  const pick=picked?Math.max(0,Math.min(1,(now-q.stickPickAt)/.85)):0;
  return {fall,pick,picked,done,shake:!!q.drawing&&age<.38,show:!!(q.fallenStick||q.drawing&&age>=.38)}
 }
+// The striker must approach the bronze, touch on impact, then rebound.
+// Idle and held frames retain an air gap; the painted contact point stays fixed.
+function pawBellRestGap(age,dragged=0){
+ if(!Number.isFinite(age)||age<0||dragged>0)return 7;
+ if(age<=.22)return 7*(1-age/.22);
+ return 7*Math.min(1,(age-.22)/.20)
+}
 function pawTempleBellMotion(q,now,dragged=0){
  const age=now-q.bellAt,pull=Math.min(45,Math.max(0,dragged)),strength=q.bellStrength||0;
  const swing=pull?-pull:age>=0&&age<.22?-34*strength*(1-age/.22):age>=.22&&age<1.5?-Math.abs(Math.sin((age-.22)*5))*18*strength*Math.exp(-age):0;
@@ -11262,13 +11269,6 @@ function pawTempleDrawMoon(){
 /* PAW_PAINTED_BELL_CONTACT_BEGIN */
 // Original isolated bronze bell and wooden striker. The centre medallion
 // is the contact height; the rope attaches to the actual top ring.
-// The striker must approach the bronze, touch on impact, then rebound.
-// Idle and held frames retain an air gap; the painted contact point stays fixed.
-function pawBellRestGap(age,dragged=0){
- if(!Number.isFinite(age)||age<0||dragged>0)return 7;
- if(age<=.22)return 7*(1-age/.22);
- return 7*Math.min(1,(age-.22)/.20)
-}
 function pawPaintedBellLayout(x,floor,swing=0,gap=0){
  const w=84,h=w*520/510,left=x+9-w/2,top=floor-128;
  const contact={x:left+w*.075,y:top+h*.685};
