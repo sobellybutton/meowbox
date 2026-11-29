@@ -1,0 +1,400 @@
+{
+  "batch": 20,
+  "status": "reuse candidate mapping, not live",
+  "source_manifest_blob": "9e4a5129febbfa4ed7ced85ecfec0a1cc23c44ef",
+  "source_runtime_blob": "dc477191916d07adde098cd41a4bfcc2c178785c",
+  "frames": [
+    {
+      "player": 0,
+      "frame": 0,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-0/reach-tap/frame-0.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "267673924dac30cd291f29a608f26bc85ba0c208",
+      "sha256": "c8f40994238d0fbd27e51d303c14ef63cf5536c84d49269f06114c7d90b3a390",
+      "runtime_duplicate": "assets/visual/painted/player-0/strike/ready.webp",
+      "grip": [
+        150,
+        170
+      ]
+    },
+    {
+      "player": 0,
+      "frame": 1,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-0/reach-tap/frame-1.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "b075cbe72524bbc20230d61cf104373ece1e9d25",
+      "sha256": "f5cd969deb2721ceb92d9b6d28ce9f6049c5ed12ebbf50b8f0a4b66b8a9554d0",
+      "runtime_duplicate": "assets/visual/painted/player-0/strike/anticipation.webp",
+      "grip": [
+        165,
+        101
+      ]
+    },
+    {
+      "player": 0,
+      "frame": 2,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-0/reach-tap/frame-2.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "f34f23167860e89e953a216d507f2c5bbe96dce6",
+      "sha256": "afbad2e01399ed6b6f8e41a6098c577e27dc1e97e7af917b3ebfe71ba3959f9a",
+      "runtime_duplicate": "assets/visual/painted/player-0/strike/swing.webp",
+      "grip": [
+        178,
+        125
+      ]
+    },
+    {
+      "player": 0,
+      "frame": 3,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-0/reach-tap/frame-3.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "bb020cb1a0d935c7955e2f9833835e76f95f4979",
+      "sha256": "fadd81882e43c2645727bda8d6e164747717ea0241d2d2de99bebb9e744261d3",
+      "runtime_duplicate": "assets/visual/painted/player-0/strike/impact.webp",
+      "grip": [
+        190,
+        151
+      ]
+    },
+    {
+      "player": 0,
+      "frame": 4,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-0/reach-tap/frame-4.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "722325d7be6efb3a3fbd1520e5429e4ca5615767",
+      "sha256": "9f62febbc9e33d28bea0128fba0b1b8f2d133864d63b8390d843e83a311a216d",
+      "runtime_duplicate": "assets/visual/painted/player-0/strike/recovery.webp",
+      "grip": [
+        147,
+        146
+      ]
+    },
+    {
+      "player": 1,
+      "frame": 0,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-1/reach-tap/frame-0.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "66129876105dc3fac02b8cf1182442d9b8a21439",
+      "sha256": "5847a9e086b18df2da49f68380cdd085da3be8edcaaf25d27a427f206a373564",
+      "runtime_duplicate": "assets/visual/painted/player-1/strike/ready.webp",
+      "grip": [
+        150,
+        159
+      ]
+    },
+    {
+      "player": 1,
+      "frame": 1,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-1/reach-tap/frame-1.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "bd5586331dd0a1d7b1f5b85f9fa2501593b24548",
+      "sha256": "c38776218a73d9c8691670548caccd7ded3e64a11ce87f65fff4e36ea6d4db2f",
+      "runtime_duplicate": "assets/visual/painted/player-1/strike/anticipation.webp",
+      "grip": [
+        163,
+        88
+      ]
+    },
+    {
+      "player": 1,
+      "frame": 2,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-1/reach-tap/frame-2.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "d01a134a2595ab07f39bdc995cc03a3f6b33fc17",
+      "sha256": "3f52ffde1377e8d468d2528e93b872e6ab3bb3cfaf511c2301bafc2e2080797f",
+      "runtime_duplicate": "assets/visual/painted/player-1/strike/swing.webp",
+      "grip": [
+        181,
+        106
+      ]
+    },
+    {
+      "player": 1,
+      "frame": 3,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-1/reach-tap/frame-3.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "9f034820ff106d1befdb8d3a760755fd99836750",
+      "sha256": "eba73b6f30e3a18ce95d9cf8ec1e3ba96f41cdadbfbd8c32e150c0b53b165146",
+      "runtime_duplicate": "assets/visual/painted/player-1/strike/impact.webp",
+      "grip": [
+        193,
+        135
+      ]
+    },
+    {
+      "player": 1,
+      "frame": 4,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-1/reach-tap/frame-4.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "9b8d260cdb90c01e52d3f2f6bbd12519ccc9ab5f",
+      "sha256": "dc5e36b1a14a3bef2d25744008fa8e8f4dc3e9097e7dcd11be1cd7f09b6fa91b",
+      "runtime_duplicate": "assets/visual/painted/player-1/strike/recovery.webp",
+      "grip": [
+        145,
+        137
+      ]
+    },
+    {
+      "player": 2,
+      "frame": 0,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-2/reach-tap/frame-0.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "78ee2131bd11a3ed47fd55792ef294499a0f4a48",
+      "sha256": "e53ada62e7bf5d77885260fe65f5842bf7d558d9ff34dc834add0199c80ba15a",
+      "runtime_duplicate": "assets/visual/painted/player-2/strike/ready.webp",
+      "grip": [
+        154,
+        176
+      ]
+    },
+    {
+      "player": 2,
+      "frame": 1,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-2/reach-tap/frame-1.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "dce84c69d40a52d452df63aab44c0d05ab40909f",
+      "sha256": "6bfe28deaa6640d788f1cdddc73e1d0e960623e5d17992adb6bd37e07dbc27aa",
+      "runtime_duplicate": "assets/visual/painted/player-2/strike/anticipation.webp",
+      "grip": [
+        164,
+        98
+      ]
+    },
+    {
+      "player": 2,
+      "frame": 2,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-2/reach-tap/frame-2.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "fbf12624d14d9aae76c42d0c7ade470693341044",
+      "sha256": "5f810d884c2e503c1a77652edba600b22d8bb24418711d1a074e0d38d98664c5",
+      "runtime_duplicate": "assets/visual/painted/player-2/strike/swing.webp",
+      "grip": [
+        183,
+        123
+      ]
+    },
+    {
+      "player": 2,
+      "frame": 3,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-2/reach-tap/frame-3.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "f13f33dabe757cfe22e4a0f0fc80cc05bc8d02d4",
+      "sha256": "e94b653679ef34f5e54db0f9d8de118ba7395aa91d1de6f6c1af61efc35a2c05",
+      "runtime_duplicate": "assets/visual/painted/player-2/strike/impact.webp",
+      "grip": [
+        194,
+        150
+      ]
+    },
+    {
+      "player": 2,
+      "frame": 4,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-2/reach-tap/frame-4.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "1e4d9544c86edd4346a0b3b22120b4414035b2c2",
+      "sha256": "d6878f922da827de41b4e0c91f014eb5c070ef0cbf33dbc27b082265a4a2c101",
+      "runtime_duplicate": "assets/visual/painted/player-2/strike/recovery.webp",
+      "grip": [
+        148,
+        151
+      ]
+    },
+    {
+      "player": 3,
+      "frame": 0,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-3/reach-tap/frame-0.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "933f2e974e919a7373fe9786ad6d18473a9f964b",
+      "sha256": "41e4de2c281fb70652962ce8d3e7a1839eab7dbbc5577f59e4a1e3e45ef5bfda",
+      "runtime_duplicate": null,
+      "grip": null
+    },
+    {
+      "player": 3,
+      "frame": 1,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-3/reach-tap/frame-1.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "94357c625b4e34c808aa8d1731a589cbc1e48a25",
+      "sha256": "45f60516ea1fd543956ebb6ff9d73931a11aea2eed7a8cc1b4cc3a9b06b88c7a",
+      "runtime_duplicate": null,
+      "grip": null
+    },
+    {
+      "player": 3,
+      "frame": 2,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-3/reach-tap/frame-2.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "a273d4c2ed228fabb203e5c17817c1e74fa219ca",
+      "sha256": "5f074f77b6461b55f58dac3f1150ff4df374ad97474fd30eae9c20d57da764f6",
+      "runtime_duplicate": null,
+      "grip": null
+    },
+    {
+      "player": 3,
+      "frame": 3,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-3/reach-tap/frame-3.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "b9859f196dfbd939a2d6862818c8587fe60c544e",
+      "sha256": "a7d92af365b38b09f1fda6f5808472d03ed34474e4a7f6fa06320659b9254234",
+      "runtime_duplicate": null,
+      "grip": null
+    },
+    {
+      "player": 3,
+      "frame": 4,
+      "path": "assets/visual/staging/2026-11-26-recovered-characters/player-3/reach-tap/frame-4.webp",
+      "canvas": [
+        224,
+        300
+      ],
+      "foot": [
+        112,
+        286
+      ],
+      "git_blob_sha1": "011cc57ef53a06f5ffbc2667efacff98a60900e6",
+      "sha256": "5bbb74b379924a2619c93a7973869d9f482170a324ffacdc8812771fe9362b4f",
+      "runtime_duplicate": null,
+      "grip": null
+    }
+  ],
+  "uses": {
+    "shelf_retrieval": "Use existing reach-tap frames 0,2,3,4 as approach/extend/contact/return candidates. Keep held item independent, establish grip and item front/back layering, avoid treating fist as an open hand. Player 3 grip requires calibration.",
+    "wish_attachment": "Only low/shoulder-height single-hand placement candidates; two-handed cord tying remains missing.",
+    "fortune_sticks": "Single-hand grasp candidates only. Dedicated two-handed tube shake and blocks release remain missing."
+  },
+  "verified_visual": "Fetched and inspected frame 2 for all four identities and all five player 3 frames; blob IDs matched their source manifest. Other frame metadata from manifest; no exhaustive binary verification or runtime fit.",
+  "rules": "No copy of existing WebPs. Preserve originals and selected avatar. No shelf or prop generation. Verify actual live hand/furniture contact before use."
+}
