@@ -38,3 +38,16 @@ for(const [view,plate,width,expected] of [
  [null,null,390,{left:0,width:390}]
 ])assert.deepEqual(nav.pawRoomArtworkInset(view,plate,width),expected);
 console.log('Room navigation and artwork bounds checks passed.');
+
+const geometry=new Function(excerpt('/* PAW_TAROT_TABLE_SELECTION_BEGIN */','/* PAW_TAROT_TABLE_SELECTION_END */')+'\n'+excerpt('/* PAW_TAROT_TABLE_REVEAL_BEGIN */','/* PAW_TAROT_TABLE_REVEAL_END */')+'\nreturn {pawTarotTableSlots,pawTarotRevealSlots}')();
+for(const [w,h] of [[390,844],[480,850],[720,1280],[928,1648]]) {
+ const p={x:-20,y:10,w,h},slots=geometry.pawTarotTableSlots(p);
+ assert.equal(slots.length,12);
+ assert(slots.every(q=>q.y-q.h/2>=p.y+.445*h&&q.y+q.h/2<=p.y+.505*h));
+ for(const n of [1,3,5]){const r=geometry.pawTarotRevealSlots(p,n);assert.equal(r.length,n);assert(r.every(q=>q.y-q.h/2>=p.y+.445*h&&q.y+q.h/2<=p.y+.505*h))}
+}
+const hintCopy=new Function(excerpt('/* PAW_TAROT_CONTEXT_HINT_BEGIN */','/* PAW_TAROT_CONTEXT_HINT_END */')+'\nreturn pawTarotContextHint')();
+assert.deepEqual(hintCopy({readStage:'choose',readSpreadSize:5},'love'),['Choose 5 cards.','选 5 张牌。']);
+assert.deepEqual(hintCopy({readStage:'choose',readSpreadSize:3},'love'),['Choose 3 cards.','选 3 张牌。']);
+assert.deepEqual(hintCopy({readStage:'choose'},'tarot'),['Choose 1 card.','选 1 张牌。']);
+console.log('Painted tabletop geometry and spread-specific hints passed.');
