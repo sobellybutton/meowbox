@@ -267,6 +267,22 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
         assert(!(await fold.evaluate(n=>n.open)));
        }
        await shot('room-illustrated-starter');
+       if(process.env.PAW_HOME_EXPANDED==='1'){
+        const restore=await page.evaluate(()=>({furniture:hideoutFurniture.map(v=>({...v})),zone:komorebiZone,legacy:load('komorebiLegacyOwnedV1',[])}));
+        try{
+         await page.evaluate(()=>{save('komorebiLegacyOwnedV1',[...new Set([...load('komorebiLegacyOwnedV1',[]),'roomExtension','roomStudio'])]);hideoutFurniture=[...hideoutFurniture,{id:'chineseBench',x:50,y:78,r:0,zone:1},{id:'lamp',x:70,y:74,r:0,zone:2}]});
+         for(const zone of [1,2]){
+          await page.evaluate(z=>{komorebiZone=z;pawHomePositions.set(String(z),{x:15,y:90});hideoutPage()},zone);
+          await page.waitForFunction(z=>{const s=document.querySelector('.hideoutScene'),im=s?.querySelector('.pawHomeShell');return s?.dataset.pawHomePlate===String(z)&&im?.naturalWidth>0},zone);
+          assert(await page.evaluate(()=>{const s=document.querySelector('.hideoutScene'),a=s.querySelector('.hideoutPlayer'),shadow=s.querySelector('.pawHomeContactShadow');return !!a&&!!shadow&&a.style.getPropertyValue('--paw-home-y')===shadow.style.getPropertyValue('--paw-home-y')}),'Grounded expansion traveller');
+          const stage=page.locator('.hideoutScene'),rect=await stage.boundingBox(),p=await stage.evaluate(s=>pawHomeScenePoint(s,{x:25,y:88}));
+          await (width<900?stage.tap({position:{x:rect.width*p.x/100,y:rect.height*p.y/100}}):stage.click({position:{x:rect.width*p.x/100,y:rect.height*p.y/100}}));
+          await page.waitForFunction(()=>!pawHomeWalk,null,{timeout:12000});
+          assert(await page.evaluate(()=>Math.hypot(pawHomePositions.get(String(komorebiZone)).x-25,pawHomePositions.get(String(komorebiZone)).y-88)<2),'Expanded room floor tap maps to logical coordinates');
+          await shot('room-expanded-'+zone);
+         }
+        }finally{await page.evaluate(v=>{hideoutFurniture=v.furniture;komorebiZone=v.zone;save('komorebiLegacyOwnedV1',v.legacy);hideoutPage()},restore)}
+       }
       }
       if(process.env.PAW_HOME_PHYSICAL==='1'){
        const setup=await page.evaluate(()=>{
