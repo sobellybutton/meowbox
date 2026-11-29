@@ -246,6 +246,12 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
        await page.waitForFunction(()=>document.querySelector('.pawHomeShell')?.naturalWidth>0);
        assert(actor.illustrated,'Actual default room must use painted floor plate');
        assert(await page.evaluate(()=>{const stage=document.querySelector('.hideoutScene');return [...stage.querySelectorAll('.hideoutPlaced,.hideoutPlayer')].every(el=>!!el.style.getPropertyValue('--paw-home-x')&&!!el.style.getPropertyValue('--paw-home-y'))}),'All furniture and traveller use shared projection');
+       if(process.env.PAW_HOME_DIRECT==='1'){
+        assert.equal(await page.locator('.pawPassportMotion').count(),0,'No cover blocking actual room');
+        const traveller=page.locator('.hideoutPlayer');
+        await traveller.evaluate(im=>im.decode());
+        assert(await traveller.evaluate(im=>im.naturalWidth>0&&im.getAttribute('src').includes('/painted/player-')&&parseFloat(im.style.getPropertyValue('--paw-home-foot'))>=90),'Painted standing traveller and grounded foot');
+       }
        await shot('room-illustrated-starter');
       }
       if(process.env.PAW_HOME_PHYSICAL==='1'){
@@ -290,6 +296,10 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
        await (width<900?stage.tap({position:pos}):stage.click({position:pos}));
        await page.waitForFunction(()=>!document.querySelector('.hideoutPlayer')?.dataset.pawHomeSeat&&!pawHomeWalk,null,{timeout:12000});
        assert(await page.evaluate(()=>!document.querySelector('.pawHomeContactShadow').hidden),'Standing foot shadow restored');
+       if(process.env.PAW_HOME_DIRECT==='1'){
+        const traveller=page.locator('.hideoutPlayer');await traveller.evaluate(im=>im.decode());
+        assert(await traveller.evaluate(im=>im.naturalWidth>0&&im.getAttribute('src').includes('/painted/player-')),'Walking stop retains original painted family');
+       }
        await shot('room-standing-after-rest');
        await page.evaluate(prior=>{hideoutFurniture=prior;hideoutPage()},original)
       }
