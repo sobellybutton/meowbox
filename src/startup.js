@@ -10971,16 +10971,17 @@ function pawFortuneTransferClock(q,now,blocked){
  q.pawTransferClock={kind:q.pawFortuneTransfer,start:q.pawFortuneTransferAt,now,blocked:!!blocked};
  return true
 }
+function pawFortuneFailureCount(q){return Number.isInteger(q?.pawFortuneFailures)?Math.max(0,Math.min(3,q.pawFortuneFailures)):0}
 function pawFortuneNext(q,kind,now,blocked){
  if(blocked||!q||q.pawFortuneTransfer||!pawFortuneSlipNumber(q.pawFortuneNumber))return null;
  if(kind==='sticks'&&q.stickDelivered)return 'confirm';
- if(kind==='moon'&&!q.moonPending&&!(q.tossUntil>now)&&!pawFortuneResultHolding(q,now))return q.count===1?(q.result===0?'receive':'retry'):q.count===0?'toss':null;
+ if(kind==='moon'&&!q.moonPending&&!(q.tossUntil>now)&&!pawFortuneResultHolding(q,now))return q.count===1?(q.result===0?'receive':pawFortuneFailureCount(q)>=3?'finish':'retry'):q.count===0?'toss':null;
  return null
 }
 function pawFortuneAction(q,current,kind,now,blocked,action){
  if(q!==current)return false;
  const next=pawFortuneNext(q,kind,now,blocked);
- return ['receive','confirm','retry'].includes(action)&&action===next
+ return ['receive','confirm','retry','finish'].includes(action)&&action===next
 }
 function pawTempleCatVisit(q){
  if(!q||q.catVisited)return false;
@@ -11050,7 +11051,7 @@ function pawFortuneWalkTick(){
 }
 function pawFortuneMove(action,run=state){
  if(!['confirm','retry'].includes(action)||!pawFortuneAction(run,state,activity,t,pawArcadeInputBlocked(),action))return false;
- const n=run.pawFortuneNumber,from=activity,to=action==='retry'?'sticks':'moon';
+ const n=run.pawFortuneNumber,failures=pawFortuneFailureCount(run),from=activity,to=action==='retry'?'sticks':'moon';
  releaseWalkKeys();joystickReset();
  if(pawAlcoveActive()){
   run.pawFortuneTransfer=action;run.pawFortuneTransferAt=t;pawFortuneTransferClock(run,t,false);
@@ -11061,6 +11062,7 @@ function pawFortuneMove(action,run=state){
  q.arrive=()=>{
   if(pawFortuneWalk!==q||room!=='temple'||activity||state!==q.hallState||pawArcadeInputBlocked())return;
   pawFortuneWalk=null;start(to);
+  state.pawFortuneFailures=failures;
   if(to==='moon'){
    state.pawFortuneNumber=n;
    hint("Cast the moon blocks. One flat side and one rounded side (Sheng Bei) confirm your stick. Otherwise, draw a new one.","请掷筊。一平一凸才是圣杯，方可领取签文；若不是圣杯，就要重新摇签。");
@@ -11074,12 +11076,22 @@ function pawFortuneMove(action,run=state){
 }
 function pawFortuneConfirm(run=state){return pawFortuneMove('confirm',run)}
 function pawFortuneRetry(run=state){return pawFortuneMove('retry',run)}
+function pawFortuneFinish(run=state){
+ if(room!=='temple'||!pawFortuneAction(run,state,activity,t,pawArcadeInputBlocked(),'finish'))return false;
+ $('back').click();return true
+}
+function pawFortuneEndConversation(run=state){
+ if(room!=='temple'||run.pawFortuneEndSpoken||!pawFortuneAction(run,state,activity,t,pawArcadeInputBlocked(),'finish'))return;
+ run.pawFortuneEndSpoken=true;
+ const valid=()=>room==='temple'&&state===run&&activity==='moon';
+ say(tr('Temple keeper','庙祝'),tr('Three tries is enough for now. Come back another time. You can still enjoy a quiet moment here.','已经试了三次，今天就先到这里吧。改天再来，也可以在这里清静一会儿。'),[[tr('Back to the hall','返回大殿'),()=>{if(valid()){closeTalk();pawFortuneFinish(run)}}],[tr('Stay a little longer','再待一会儿'),()=>{if(valid())closeTalk()}]])
+}
 const pawFortuneWalkLoopBefore=loop;
 function pawFortuneTransferTick(now){
  if(room==='temple'&&['sticks','moon'].includes(activity))pawFortuneTransferClock(state,now,document.hidden||pawArcadeInputBlocked())
 }
 document.addEventListener('visibilitychange',()=>pawFortuneTransferTick(performance.now()/1000));
-loop=function(ms,...args){pawFortuneTransferTick(ms/1000);const result=pawFortuneWalkLoopBefore(ms,...args);pawFortuneWalkTick();return result};
+loop=function(ms,...args){pawFortuneTransferTick(ms/1000);const result=pawFortuneWalkLoopBefore(ms,...args);pawFortuneWalkTick();if(room==='temple'&&activity==='moon')pawFortuneEndConversation();return result};
 const pawFortuneAssistSpecBefore=mb5AssistSpec;
 mb5AssistSpec=function(kind,q,now){
  const next=pawFortuneNext(q,kind,now,false);
@@ -11088,6 +11100,7 @@ mb5AssistSpec=function(kind,q,now){
  if(next==='confirm')return {key:'fortune-confirm',label:['Confirm with moon blocks','掷筊确认'],action:'fortune-confirm'};
  if(next==='receive')return {key:'fortune-receive',label:['Receive your confirmed fortune slip','领取签文'],action:'fortune-receive'};
  if(next==='retry')return {key:'fortune-retry',label:['Draw another fortune stick','重新求签'],action:'fortune-retry'};
+ if(next==='finish')return {key:'fortune-finish',label:['Return to the hall','返回大殿'],action:'fortune-finish'};
  return pawFortuneAssistSpecBefore(kind,q,now)
 };
 const pawFortuneAssistPerformBefore=mb5AssistPerform;
@@ -11095,6 +11108,7 @@ mb5AssistPerform=function(action){
  if(action==='fortune-confirm')return pawFortuneConfirm();
  if(action==='fortune-receive')return pawFortuneReceive();
  if(action==='fortune-retry')return pawFortuneRetry();
+ if(action==='fortune-finish')return pawFortuneFinish();
  return pawFortuneAssistPerformBefore(action)
 };
 const pawFortuneMoonTossBefore=pawMoonToss;
@@ -12411,7 +12425,8 @@ function pawDrawAlcoveMoon(){
 function pawDrawAlcoveFortuneTransfer(){
  const run=state,g=pawAlcoveGeometry(),pose=pawFortuneTransferFrame(run,t,g);if(!pose)return false;
  if(pose.done&&!pawArcadeInputBlocked()){
-  const n=run.pawFortuneNumber;start(pose.retry?'sticks':'moon');
+  const n=run.pawFortuneNumber,failures=pawFortuneFailureCount(run);start(pose.retry?'sticks':'moon');
+  state.pawFortuneFailures=failures;
   if(!pose.retry)state.pawFortuneNumber=n;
   hint(...(pose.retry?['Shake the holder for a fresh stick.','重新摇签筒吧。']:['Toss the moon blocks to confirm your stick.','掷筊确认手中的签吧。']));mb5AssistSync(true);return false
  }
