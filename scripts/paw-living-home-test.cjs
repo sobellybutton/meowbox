@@ -102,3 +102,9 @@ console.log('PASS: '+catalogueReturn()+' catalogue return context checks and 3 w
 
 assert.ok(s.includes("item.dataset.pawHomeInteraction='true'"),'physical handlers installed on furniture before accessibility decoration');
 assert.ok(!s.includes("stage.querySelectorAll('.hideoutPlaced[role=button],.figureCabinetInRoom')"),'no dependency on roles assigned later');
+
+const slots=new Function(part('/* PAW_PAINTED_CABINET_BEGIN */','/* PAW_PAINTED_CABINET_END */')+'return Array.from({length:6},(_,i)=>pawCabinetSlot(i))')();
+for(const p of slots){assert.ok(p.x-p.w/2>=10&&p.x+p.w/2<=78);assert.ok(p.y-p.h>=10&&p.y<=78)}
+assert.ok(new Set(slots.map(p=>p.x+','+p.y)).size===6);
+assert.ok(slots[0].y===slots[1].y&&slots[2].y>slots[0].y&&slots[4].y>slots[2].y);
+console.log('PASS: 14 painted cabinet slot alignment assertions');
