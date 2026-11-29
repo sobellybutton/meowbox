@@ -316,7 +316,10 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
          assert.equal(await page.locator('.hideoutPlayer').count(),1);
          assert(await page.evaluate(()=>document.querySelector('.pawHomeContactShadow').hidden&&document.querySelector('.hideoutPlayer').src.includes('/seated.webp')));
          await shot('room-rest-'+id);
-         await (width<900?seat.tap():seat.click());
+         // The seated traveller is in front of the furniture. Tap that
+         // visible traveller, rather than forcing a click through its body.
+         const resting=page.locator('.hideoutPlayer[data-paw-home-seat="'+id+'"]');
+         await (width<900?resting.tap():resting.click());
          await page.waitForFunction(()=>!document.querySelector('.hideoutPlayer')?.dataset.pawHomeSeat&&!pawHomeWalk,null,{timeout:12000});
          assert(await page.evaluate(()=>!document.querySelector('.pawHomeContactShadow').hidden),'Foot shadow restored after resting');
         }
