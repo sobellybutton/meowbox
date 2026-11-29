@@ -8,6 +8,11 @@ on:
     paths:
       - 'scripts/rail-mobile-matrix-test.cjs'
       - '.github/workflows/rail-station-diagnostic.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/painted-walk-frame-budget-test.cjs'
+      - '.github/workflows/rail-station-diagnostic.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,6 +33,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/build.cjs
+      - run: if test -f scripts/painted-walk-frame-budget-test.cjs; then node scripts/painted-walk-frame-budget-test.cjs; fi
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps webkit
       - name: Reproduce station plaque and edge handoff with ordinary touch
