@@ -16280,13 +16280,13 @@ drawActivity=function(...args){
 /* PAW_WISH_PHYSICAL_ROUTE_BEGIN */
 // Coordinates calibrated against the existing 928 x 1648 garden painting.
 // Walk only along the visible foreground path, stepping stones and bridge.
-const pawWishPhysicalPath=[[.265,.700,1.12],[.345,.588,1.00],[.278,.397,.76],[.318,.343,.68],[.500,.316,.57],[.696,.294,.48],[.754,.300,.46]];
+const pawWishPhysicalPath=[[.330,.700,1.15],[.345,.588,1.00],[.278,.397,.76],[.318,.343,.68],[.500,.316,.60],[.696,.294,.56],[.754,.312,.60]];
 function pawWishPhysicalGeometry(p){
  if(!p||![p.x,p.y,p.w,p.h].every(Number.isFinite)||p.w<=0||p.h<=0)return null;
  const point=(u,v)=>({x:p.x+p.w*u,y:p.y+p.h*v});
  const paper={...point(.183,.626),scale:p.w/600*.43},path=pawWishPhysicalPath.map(([u,v,k])=>({...point(u,v),scale:p.w/600*k}));
  const slots=Array.from({length:12},(_,i)=>({...point(.744+(i%6)*.031,.207+Math.floor(i/6)*.030),scale:p.w/600*.22}));
- return {paper,path,slots,rack:point(.822,.29)}
+ return {paper,path,slots,rack:point(.58,.205),writeLabel:point(.31,.755)}
 }
 function pawWishPhysicalWalk(path,age,reduced=false,reverse=false){
  if(!path?.length)return null;
@@ -16312,7 +16312,7 @@ drawActivity=function(...args){
  if(!g)return pawWishPhysicalDrawBefore(...args);
  const stage=run.gardenStage||'write',carrying=stage==='carry',rising=stage==='rise',returning=stage==='write'&&Number.isFinite(run.pawWishReturnAt);
  if(carrying&&!Number.isFinite(run.pawWishWalkAt))run.pawWishWalkAt=t;
- const pose=carrying?pawWishPhysicalWalk(g.path,t-run.pawWishWalkAt,reduced):rising?g.path.at(-1):returning?pawWishPhysicalWalk(g.path,t-run.pawWishReturnAt,reduced,true):g.path[0];
+ const pose=carrying?pawWishPhysicalWalk(g.path,t-run.pawWishWalkAt,reduced):rising?{...g.path.at(-1),facing:'right'}:returning?pawWishPhysicalWalk(g.path,t-run.pawWishReturnAt,reduced,true):g.path[0];
  const atRack=carrying&&pose.done,canTap=!pawArcadeInputBlocked(),display=pawWishPhysicalAssigned(gardenWishes,carrying),used=new Set(display.map(v=>v.slot));
  const hand={x:pose.x+(pose.facing==='left'?-1:1)*16*pose.scale,y:pose.y-37*pose.scale},held={x:hand.x,y:hand.y+47*.32};
  const hang=slot=>{
@@ -16338,7 +16338,7 @@ drawActivity=function(...args){
      if(canTap)target(q.x-9,q.y-13,18,28,()=>hang(i),'paw-wish-painted-hook-'+i)
     }
     const free=g.slots.findIndex((_,i)=>!used.has(i));
-    if(canTap&&free>=0)label(tr('Hang your lantern','挂上心愿灯'),g.rack.x,g.rack.y+20,()=>hang(free));
+    if(canTap&&free>=0)label(tr('Hang your lantern','挂上心愿灯'),g.rack.x,g.rack.y,()=>hang(free));
    }
   }else if(rising){
    const q=g.slots[run.gardenSlot],origin=run.pawWishRiseFrom||held,f=pawWishRiseProgress(t-run.gardenRise,reduced),e=f*f*(3-2*f);
@@ -16349,7 +16349,7 @@ drawActivity=function(...args){
    const q=g.paper;
    ctx.save();ctx.translate(q.x,q.y);ctx.scale(q.scale,q.scale);ctx.rotate(-.08);
    round(-52,-62,104,124,3,'#f6e6c2','#b99a67');for(let i=0;i<5;i++)line(-35,-30+i*14,34,-30+i*14,'#cfb98f',.8);txt('願',0,-39,22,'#9d5e44');ctx.restore();
-   if(canTap){target(q.x-60*q.scale,q.y-68*q.scale,120*q.scale,142*q.scale,gardenWrite,'paw-wish-painted-paper');label(tr('Write a wish','写下心愿'),q.x+32,q.y+48,gardenWrite);label(tr('My lanterns','我的心愿灯')+' · '+gardenWishes.length,plate.x+plate.w*.55,plate.y+plate.h*.79,gardenWishBook)}
+   if(canTap){target(q.x-60*q.scale,q.y-68*q.scale,120*q.scale,142*q.scale,gardenWrite,'paw-wish-painted-paper');label(tr('Write a wish','写下心愿'),g.writeLabel.x,g.writeLabel.y,gardenWrite);label(tr('My lanterns','我的心愿灯')+' · '+gardenWishes.length,plate.x+plate.w*.55,plate.y+plate.h*.79,gardenWishBook)}
   }
   pawWishPhysicalLastDraw=t
  }finally{ctx.restore()}
