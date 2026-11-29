@@ -16595,7 +16595,7 @@ function pawWishPhysicalWalk(path,age,reduced=false,reverse=false){
  // Distance weighted by local perspective: small distant footsteps cover
  // less projected distance. Follow the same path without sudden speed jumps.
  const lengths=p.slice(1).map((b,i)=>Math.hypot(b.x-p[i].x,b.y-p[i].y)/((p[i].scale+b.scale)/2));
- const total=lengths.reduce((a,b)=>a+b,0),duration=Math.max(2.8,total/210);
+ const total=lengths.reduce((a,b)=>a+b,0),duration=2.8;
  const f=reduced?1:Math.max(0,Math.min(1,age/duration));
  let remaining=total*f,k=0;
  while(k<lengths.length-1&&remaining>=lengths[k]){remaining-=lengths[k];k++}
