@@ -1,0 +1,182 @@
+{
+  "batch": 19,
+  "source": "Kawaii Traveller Interaction Sprite Sheet.png",
+  "source_sha256": "f022666328d762967fbe7be227fff937f99cb9cc73ed6683ff8ee93131f68173",
+  "source_file_id": "file_00000000b1108207a2386360250dfe4a",
+  "assets": [
+    {
+      "path": "sprites/player-0-tea-tabletop.webp",
+      "identity_candidate": 0,
+      "action": "tea",
+      "source_crop": [
+        765,
+        450,
+        978,
+        675
+      ],
+      "native_crop_size": [
+        195,
+        216
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "sha256": "d395dc61609f9020df9782961ee6db65022529b9606a7a54e20542a2aa3761e8",
+      "status": "tabletop close-up candidate only; baked food or cup, cropped body; not full-body walking or seated animation; confirm costume and table occlusion before use; no separate duplicate food overlay"
+    },
+    {
+      "path": "sprites/player-1-tea-tabletop.webp",
+      "identity_candidate": 1,
+      "action": "tea",
+      "source_crop": [
+        978,
+        450,
+        1148,
+        675
+      ],
+      "native_crop_size": [
+        168,
+        222
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "sha256": "67546a66763fde66dd8fb7a15f16c2052a7b5c315ed624c25a085d3e7eac7696",
+      "status": "tabletop close-up candidate only; baked food or cup, cropped body; not full-body walking or seated animation; confirm costume and table occlusion before use; no separate duplicate food overlay"
+    },
+    {
+      "path": "sprites/player-2-tea-tabletop.webp",
+      "identity_candidate": 2,
+      "action": "tea",
+      "source_crop": [
+        1148,
+        450,
+        1337,
+        675
+      ],
+      "native_crop_size": [
+        187,
+        214
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "sha256": "441f529aef97eb70cd0413ac7ff2c6b72d720aaa6481ce4d54b9a10f47e44777",
+      "status": "tabletop close-up candidate only; baked food or cup, cropped body; not full-body walking or seated animation; confirm costume and table occlusion before use; no separate duplicate food overlay"
+    },
+    {
+      "path": "sprites/player-3-tea-tabletop.webp",
+      "identity_candidate": 3,
+      "action": "tea",
+      "source_crop": [
+        1337,
+        450,
+        1536,
+        675
+      ],
+      "native_crop_size": [
+        179,
+        217
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "sha256": "8f7120c35f293358fa328347c01d9b95b8b79d7a7e3078fb0103600c346920ad",
+      "status": "tabletop close-up candidate only; baked food or cup, cropped body; not full-body walking or seated animation; confirm costume and table occlusion before use; no separate duplicate food overlay"
+    },
+    {
+      "path": "sprites/player-0-noodles-tabletop.webp",
+      "identity_candidate": 0,
+      "action": "noodles",
+      "source_crop": [
+        0,
+        686,
+        211,
+        866
+      ],
+      "native_crop_size": [
+        194,
+        178
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "sha256": "41dd83481d676bf98741fd9c4c2f518e245c1f7ac46737856de16914cc1b9548",
+      "status": "tabletop close-up candidate only; baked food or cup, cropped body; not full-body walking or seated animation; confirm costume and table occlusion before use; no separate duplicate food overlay"
+    },
+    {
+      "path": "sprites/player-1-noodles-tabletop.webp",
+      "identity_candidate": 1,
+      "action": "noodles",
+      "source_crop": [
+        211,
+        686,
+        382,
+        866
+      ],
+      "native_crop_size": [
+        151,
+        179
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "sha256": "8bebdde93844029b30364ba78c65e2ca124074b8c1ecc96daff4d41411f93c14",
+      "status": "tabletop close-up candidate only; baked food or cup, cropped body; not full-body walking or seated animation; confirm costume and table occlusion before use; no separate duplicate food overlay"
+    },
+    {
+      "path": "sprites/player-2-noodles-tabletop.webp",
+      "identity_candidate": 2,
+      "action": "noodles",
+      "source_crop": [
+        382,
+        686,
+        568,
+        866
+      ],
+      "native_crop_size": [
+        169,
+        174
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "sha256": "50ea18a19795cd5e6abcd9551a38adffbfe28bb16d3a16e2e2b140376838c695",
+      "status": "tabletop close-up candidate only; baked food or cup, cropped body; not full-body walking or seated animation; confirm costume and table occlusion before use; no separate duplicate food overlay"
+    },
+    {
+      "path": "sprites/player-3-noodles-tabletop.webp",
+      "identity_candidate": 3,
+      "action": "noodles",
+      "source_crop": [
+        568,
+        686,
+        753,
+        866
+      ],
+      "native_crop_size": [
+        159,
+        177
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "sha256": "fa799ed845aff03d45385bdc6f613fb6c434f522ef840bb6f63b7dd5fe1d9a04",
+      "status": "tabletop close-up candidate only; baked food or cup, cropped body; not full-body walking or seated animation; confirm costume and table occlusion before use; no separate duplicate food overlay"
+    }
+  ],
+  "remaining": [
+    "true full-body eating/drinking cycles for all identities",
+    "serving gestures",
+    "matching current costumes and live tabletop occlusion"
+  ],
+  "reuse": "Existing food props and host poses; never layer duplicate cup/noodle bowl over these baked-prop candidates."
+}

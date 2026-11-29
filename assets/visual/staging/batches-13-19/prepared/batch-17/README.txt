@@ -1,0 +1,1 @@
+Batch 17. Reuse the same fish painting, do not replace all existing directional sprites. Animate 8 frames in order at approximately 110 ms each. Rotate the sequence to swim heading about the fixed pivot. Reduced motion: static frame 00. Source and previews are reference only; only numbered WebP frames intended for conditional runtime integration. No claim of live acceptance.

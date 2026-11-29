@@ -1,0 +1,1007 @@
+{
+  "batch": 18,
+  "source": "Watercolor Chibi Traveler Sprite Sheet.png",
+  "source_sha256": "fa375c3ef9b41e0f1b0bf3f5237de14a7326ed58599fb3704a372e9cfa061ca6",
+  "source_file_id": "file_00000000359c8211bcdbd9606ef23200",
+  "status": "recovered candidates; not integrated; no new generated artwork",
+  "limitations": [
+    "Source was RGB with baked light checkerboard; extraction requires edge inspection.",
+    "Only directional stills, not walking cycles.",
+    "Nominal feet anchors need semantic calibration; no live IDs assigned.",
+    "Each candidate needs consistent walk frames and ritual/seat/interaction art before enabling."
+  ],
+  "assets": [
+    {
+      "candidate": "floral-scarf",
+      "direction": "front",
+      "path": "floral-scarf/front.webp",
+      "source_crop": [
+        0,
+        0,
+        287,
+        216
+      ],
+      "native_component_size": [
+        131,
+        208
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        62,
+        40,
+        193,
+        248
+      ],
+      "sha256": "cd9f99c31d94254b1e0c8a1cb7061f347e0143c90c7e25cc5306c9d53d7996be",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "floral-scarf",
+      "direction": "back",
+      "path": "floral-scarf/back.webp",
+      "source_crop": [
+        287,
+        0,
+        493,
+        216
+      ],
+      "native_component_size": [
+        126,
+        209
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        65,
+        39,
+        191,
+        248
+      ],
+      "sha256": "68639c6059928bffdb3b6fd6ed9e7e10782d448a347e319dea7822e8d9e90883",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "floral-scarf",
+      "direction": "left",
+      "path": "floral-scarf/left.webp",
+      "source_crop": [
+        493,
+        0,
+        684,
+        216
+      ],
+      "native_component_size": [
+        124,
+        203
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        66,
+        45,
+        190,
+        248
+      ],
+      "sha256": "0c92cb8e5bd09059c369dfcaa5588f9b38a0c0d3ab305f67cffaab3fb0fb77a6",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "floral-scarf",
+      "direction": "right",
+      "path": "floral-scarf/right.webp",
+      "source_crop": [
+        684,
+        0,
+        883,
+        216
+      ],
+      "native_component_size": [
+        127,
+        203
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        64,
+        45,
+        191,
+        248
+      ],
+      "sha256": "cf38aae9ca120c27831ed70f19168f78faca960e5991ae701365f7f411b0ccb9",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "green-beanie",
+      "direction": "front",
+      "path": "green-beanie/front.webp",
+      "source_crop": [
+        883,
+        0,
+        1150,
+        216
+      ],
+      "native_component_size": [
+        126,
+        203
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        65,
+        45,
+        191,
+        248
+      ],
+      "sha256": "fdb3619f06ca496f0375f4246eeb79897972d312547a8584f6f1f7f7a990bf9c",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "green-beanie",
+      "direction": "back",
+      "path": "green-beanie/back.webp",
+      "source_crop": [
+        1150,
+        0,
+        1345,
+        216
+      ],
+      "native_component_size": [
+        119,
+        201
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        68,
+        47,
+        187,
+        248
+      ],
+      "sha256": "8d68dab02c11c6bcf6e1b4d7312a88feb94a60ea96dfa5c585344babc29405f5",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "green-beanie",
+      "direction": "left",
+      "path": "green-beanie/left.webp",
+      "source_crop": [
+        1345,
+        0,
+        1499,
+        216
+      ],
+      "native_component_size": [
+        128,
+        201
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        64,
+        47,
+        192,
+        248
+      ],
+      "sha256": "74c81debf35b85f62b8b4706004071587d39b5b1d029f4ff933181babcceb282",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "green-beanie",
+      "direction": "right",
+      "path": "green-beanie/right.webp",
+      "source_crop": [
+        1499,
+        0,
+        1774,
+        216
+      ],
+      "native_component_size": [
+        129,
+        200
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        63,
+        48,
+        192,
+        248
+      ],
+      "sha256": "4a75e5c0f43bc980b5531ea4c59421d2e65cdd1fb03aaf8be0b0d3b258cfc543",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "sunhat-shawl",
+      "direction": "front",
+      "path": "sunhat-shawl/front.webp",
+      "source_crop": [
+        0,
+        216,
+        287,
+        440
+      ],
+      "native_component_size": [
+        166,
+        209
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        45,
+        39,
+        211,
+        248
+      ],
+      "sha256": "8be5508ac87dc86c27e87c8bf260c1509da4b56fd3ba5b57770e66f76cd9a508",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "sunhat-shawl",
+      "direction": "back",
+      "path": "sunhat-shawl/back.webp",
+      "source_crop": [
+        287,
+        216,
+        493,
+        440
+      ],
+      "native_component_size": [
+        154,
+        209
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        51,
+        39,
+        205,
+        248
+      ],
+      "sha256": "f3e30388ad5f56553fc03c68cc6ab8da9d0396c6fb2d926828951773c39f8453",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "sunhat-shawl",
+      "direction": "left",
+      "path": "sunhat-shawl/left.webp",
+      "source_crop": [
+        493,
+        216,
+        684,
+        440
+      ],
+      "native_component_size": [
+        147,
+        210
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        54,
+        38,
+        201,
+        248
+      ],
+      "sha256": "714e9ded4e581a1f8c372c2c9fac746629ff0148580812aa0de285ffeec6a09c",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "sunhat-shawl",
+      "direction": "right",
+      "path": "sunhat-shawl/right.webp",
+      "source_crop": [
+        684,
+        216,
+        883,
+        440
+      ],
+      "native_component_size": [
+        147,
+        208
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        54,
+        40,
+        201,
+        248
+      ],
+      "sha256": "6169e834affea7ac270cbcae6f8c994adf957e8b95a1f5c5f7b42641f02a01b1",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "blue-coat-glasses",
+      "direction": "front",
+      "path": "blue-coat-glasses/front.webp",
+      "source_crop": [
+        883,
+        216,
+        1150,
+        440
+      ],
+      "native_component_size": [
+        125,
+        213
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        65,
+        35,
+        190,
+        248
+      ],
+      "sha256": "b0ebf09e6f97ad01843cc846769298c55bd9cca92e70a1831d35e922d81dcc33",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "blue-coat-glasses",
+      "direction": "back",
+      "path": "blue-coat-glasses/back.webp",
+      "source_crop": [
+        1150,
+        216,
+        1345,
+        440
+      ],
+      "native_component_size": [
+        123,
+        212
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        66,
+        36,
+        189,
+        248
+      ],
+      "sha256": "96ad3433da1eecac267590241fc85b5fd22916a4d512f93793c7e7011cbe16f4",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "blue-coat-glasses",
+      "direction": "left",
+      "path": "blue-coat-glasses/left.webp",
+      "source_crop": [
+        1345,
+        216,
+        1499,
+        440
+      ],
+      "native_component_size": [
+        128,
+        212
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        64,
+        36,
+        192,
+        248
+      ],
+      "sha256": "d198ffa619b53ac6b1859d2b86ae6f84cd776d601cac52ca618be916945179cb",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "blue-coat-glasses",
+      "direction": "right",
+      "path": "blue-coat-glasses/right.webp",
+      "source_crop": [
+        1499,
+        216,
+        1774,
+        440
+      ],
+      "native_component_size": [
+        127,
+        209
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        64,
+        39,
+        191,
+        248
+      ],
+      "sha256": "3920e9b7bc1c40040fef643b557f0db3f9b8a1d4e5ecd46a6de3233c8137ba5b",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "pink-braids",
+      "direction": "front",
+      "path": "pink-braids/front.webp",
+      "source_crop": [
+        0,
+        440,
+        287,
+        657
+      ],
+      "native_component_size": [
+        145,
+        207
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        55,
+        41,
+        200,
+        248
+      ],
+      "sha256": "1d2e43dc1faf00beff795a890b65dfc41c5c8dd6284cc5863a9c33700d07b2f3",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "pink-braids",
+      "direction": "back",
+      "path": "pink-braids/back.webp",
+      "source_crop": [
+        287,
+        440,
+        493,
+        657
+      ],
+      "native_component_size": [
+        137,
+        207
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        59,
+        41,
+        196,
+        248
+      ],
+      "sha256": "a0615cec24fd1f49f67d9f97abe65fca707c1f2a0f55d150d43b263bced2287f",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "pink-braids",
+      "direction": "left",
+      "path": "pink-braids/left.webp",
+      "source_crop": [
+        493,
+        440,
+        684,
+        657
+      ],
+      "native_component_size": [
+        127,
+        206
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        64,
+        42,
+        191,
+        248
+      ],
+      "sha256": "9b4ccad241b09b856182c318979206fbab59c73bb6e8a0fdda5e1021bcb9879f",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "pink-braids",
+      "direction": "right",
+      "path": "pink-braids/right.webp",
+      "source_crop": [
+        684,
+        440,
+        883,
+        657
+      ],
+      "native_component_size": [
+        130,
+        205
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        63,
+        43,
+        193,
+        248
+      ],
+      "sha256": "d86ae36a2df0e1ed46b7b085e6a4cff203c1c5c960698e5c9f6e7d1886b53c34",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "trail-hiker",
+      "direction": "front",
+      "path": "trail-hiker/front.webp",
+      "source_crop": [
+        883,
+        440,
+        1150,
+        657
+      ],
+      "native_component_size": [
+        121,
+        207
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        67,
+        41,
+        188,
+        248
+      ],
+      "sha256": "297eb4edde6e8b9846a1ddcee5caac9748866e76e585a9e66e4880d106a287b6",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "trail-hiker",
+      "direction": "back",
+      "path": "trail-hiker/back.webp",
+      "source_crop": [
+        1150,
+        440,
+        1345,
+        657
+      ],
+      "native_component_size": [
+        116,
+        208
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        70,
+        40,
+        186,
+        248
+      ],
+      "sha256": "1d29a90ff13874abcbe86394445f42a49f7ee209b7b3e2409e2ba519ea832106",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "trail-hiker",
+      "direction": "left",
+      "path": "trail-hiker/left.webp",
+      "source_crop": [
+        1345,
+        440,
+        1499,
+        657
+      ],
+      "native_component_size": [
+        124,
+        206
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        66,
+        42,
+        190,
+        248
+      ],
+      "sha256": "fbde70b55a5236ecc1c5d2be8787f47ed057d346d40c52c0639ccdea83643896",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "trail-hiker",
+      "direction": "right",
+      "path": "trail-hiker/right.webp",
+      "source_crop": [
+        1499,
+        440,
+        1774,
+        657
+      ],
+      "native_component_size": [
+        124,
+        207
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        66,
+        41,
+        190,
+        248
+      ],
+      "sha256": "3cbc818acc1081cdd285eeb068e2ae2d882aa420d17b3b6044de1ea8a2406eba",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "lavender-bucket-hat",
+      "direction": "front",
+      "path": "lavender-bucket-hat/front.webp",
+      "source_crop": [
+        0,
+        657,
+        287,
+        887
+      ],
+      "native_component_size": [
+        138,
+        213
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        59,
+        35,
+        197,
+        248
+      ],
+      "sha256": "5547b3c479a589e3ec990948b576cc59ab3a8a96c8cccfe77f5897cd7b59aee4",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "lavender-bucket-hat",
+      "direction": "back",
+      "path": "lavender-bucket-hat/back.webp",
+      "source_crop": [
+        287,
+        657,
+        493,
+        887
+      ],
+      "native_component_size": [
+        134,
+        212
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        61,
+        36,
+        195,
+        248
+      ],
+      "sha256": "162a456f540c96ada6269f6de075849eaecc1ea73c64ee8e8d48bdc578b09921",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "lavender-bucket-hat",
+      "direction": "left",
+      "path": "lavender-bucket-hat/left.webp",
+      "source_crop": [
+        493,
+        657,
+        684,
+        887
+      ],
+      "native_component_size": [
+        132,
+        214
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        62,
+        34,
+        194,
+        248
+      ],
+      "sha256": "3c245820ef0cf31fa1f114dfbc864347b9235c204841a16f21393abed4fcd19b",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "lavender-bucket-hat",
+      "direction": "right",
+      "path": "lavender-bucket-hat/right.webp",
+      "source_crop": [
+        684,
+        657,
+        883,
+        887
+      ],
+      "native_component_size": [
+        131,
+        213
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        62,
+        35,
+        193,
+        248
+      ],
+      "sha256": "42798e20dcf76cf8bbb0cc1b756992ccb59939cda40dc771459ddf49e639ef2a",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "blue-floral-kimono",
+      "direction": "front",
+      "path": "blue-floral-kimono/front.webp",
+      "source_crop": [
+        883,
+        657,
+        1150,
+        887
+      ],
+      "native_component_size": [
+        143,
+        209
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        56,
+        39,
+        199,
+        248
+      ],
+      "sha256": "846f5a4c9d1505a695b53e5ad3c909def88d1d8ed57dcdb59ffcd92b1d0946c3",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "blue-floral-kimono",
+      "direction": "back",
+      "path": "blue-floral-kimono/back.webp",
+      "source_crop": [
+        1150,
+        657,
+        1345,
+        887
+      ],
+      "native_component_size": [
+        133,
+        209
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        61,
+        39,
+        194,
+        248
+      ],
+      "sha256": "0c07fa1ce1835e90132b83feb9db21a61cd8288c8218ab2662d90a11c826823b",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "blue-floral-kimono",
+      "direction": "left",
+      "path": "blue-floral-kimono/left.webp",
+      "source_crop": [
+        1345,
+        657,
+        1499,
+        887
+      ],
+      "native_component_size": [
+        132,
+        211
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        62,
+        37,
+        194,
+        248
+      ],
+      "sha256": "9875eace356588e57b79d08331c9e4a557d7c148b5f26712da27f78ffd356ecb",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    },
+    {
+      "candidate": "blue-floral-kimono",
+      "direction": "right",
+      "path": "blue-floral-kimono/right.webp",
+      "source_crop": [
+        1499,
+        657,
+        1774,
+        887
+      ],
+      "native_component_size": [
+        132,
+        210
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "nominal_foot": [
+        128,
+        248
+      ],
+      "alpha_bounds": [
+        62,
+        38,
+        194,
+        248
+      ],
+      "sha256": "18c76239edd422b38bdaa0c40ca7422aa3dc8eff48f7e4396b5471218a189200",
+      "status": "directional still candidate; not a walk cycle or approved playable character"
+    }
+  ]
+}

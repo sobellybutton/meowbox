@@ -1,0 +1,1 @@
+Batch 19. Recovered original partial-body illustrations, not new generation. Use only if a table or foreground naturally hides the cropped lower body; keep continuous scene and selected player. Do not introduce a detached screen. Verify identity and compare existing closeups before registering. Full-body and serving animation remain open.

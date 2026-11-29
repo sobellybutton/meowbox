@@ -1,0 +1,347 @@
+{
+  "batch": 13,
+  "source": "Pawradise Traveler Action Sprite Sheet.png",
+  "source_file_id": "file_0000000032b08207ad405266cf9731d1",
+  "source_sha256": "84f467b6bb759a34257db5e849c3884e20f5362da4c39adca09b4611982b195f",
+  "status": "recovered candidates; not integrated",
+  "generation_credits_used": 0,
+  "previous_packages_checked": [
+    "Pawradise_Recovery_12_Part_1.zip",
+    "Pawradise_Recovery_12_Part_2.zip",
+    "Pawradise_Recovery_12_Part_3.zip"
+  ],
+  "exact_duplicates_against_previous_packages": 0,
+  "notes": [
+    "Three poses for each candidate traveller; source pixels preserved at original scale, foot nominally aligned.",
+    "Clothing and accessories differ from some current avatars; use only after identity review.",
+    "Hand contact coordinates must be calibrated in actual room before placing paper/card.",
+    "Not a complete smooth animation or seated gesture set.",
+    "Reuse existing fortune slips, cards and scene artwork."
+  ],
+  "assets": [
+    {
+      "file": "player-0-receive.webp",
+      "player_candidate": 0,
+      "phase": "receive",
+      "source_crop": [
+        1560,
+        0,
+        1720,
+        187
+      ],
+      "source_alpha_bounds": [
+        36,
+        8,
+        139,
+        183
+      ],
+      "canvas": [
+        176,
+        192
+      ],
+      "nominal_foot": [
+        88,
+        184
+      ],
+      "sha256": "db47b72f97033bbe4b0a2d402c6e3661be7fc0c3263c523d0606fbcc6478e3af",
+      "status": "staged candidate; costume/scale/contact verification required"
+    },
+    {
+      "file": "player-0-hold.webp",
+      "player_candidate": 0,
+      "phase": "hold",
+      "source_crop": [
+        1760,
+        0,
+        1910,
+        187
+      ],
+      "source_alpha_bounds": [
+        27,
+        8,
+        109,
+        183
+      ],
+      "canvas": [
+        176,
+        192
+      ],
+      "nominal_foot": [
+        88,
+        184
+      ],
+      "sha256": "494038e6317ddf5a28f276946fb525d23cef023931578ae5c607131949dc622d",
+      "status": "staged candidate; costume/scale/contact verification required"
+    },
+    {
+      "file": "player-0-present.webp",
+      "player_candidate": 0,
+      "phase": "present",
+      "source_crop": [
+        1940,
+        0,
+        2120,
+        187
+      ],
+      "source_alpha_bounds": [
+        36,
+        8,
+        152,
+        183
+      ],
+      "canvas": [
+        176,
+        192
+      ],
+      "nominal_foot": [
+        88,
+        184
+      ],
+      "sha256": "4c2f510785d0537972205b1495d40d0cd6fa8cc17934f4f029dab7286ccb6dde",
+      "status": "staged candidate; costume/scale/contact verification required"
+    },
+    {
+      "file": "player-1-receive.webp",
+      "player_candidate": 1,
+      "phase": "receive",
+      "source_crop": [
+        1560,
+        187,
+        1720,
+        367
+      ],
+      "source_alpha_bounds": [
+        39,
+        4,
+        135,
+        176
+      ],
+      "canvas": [
+        176,
+        192
+      ],
+      "nominal_foot": [
+        88,
+        184
+      ],
+      "sha256": "8cda43a02e9ce60c9e3c6d95088dcf9f8e56647cb70151e10e66b23d42ff56de",
+      "status": "staged candidate; costume/scale/contact verification required"
+    },
+    {
+      "file": "player-1-hold.webp",
+      "player_candidate": 1,
+      "phase": "hold",
+      "source_crop": [
+        1760,
+        187,
+        1910,
+        367
+      ],
+      "source_alpha_bounds": [
+        35,
+        4,
+        114,
+        176
+      ],
+      "canvas": [
+        176,
+        192
+      ],
+      "nominal_foot": [
+        88,
+        184
+      ],
+      "sha256": "1287d3a831e20b030a24708e99a66d7051d9fe2bb135ea78a567be4fb87f3ebc",
+      "status": "staged candidate; costume/scale/contact verification required"
+    },
+    {
+      "file": "player-1-present.webp",
+      "player_candidate": 1,
+      "phase": "present",
+      "source_crop": [
+        1940,
+        187,
+        2120,
+        367
+      ],
+      "source_alpha_bounds": [
+        39,
+        5,
+        152,
+        176
+      ],
+      "canvas": [
+        176,
+        192
+      ],
+      "nominal_foot": [
+        88,
+        184
+      ],
+      "sha256": "abf1b2c153839f1d38e2047fd21b8896c378453399f513244641c3c917f2ba3b",
+      "status": "staged candidate; costume/scale/contact verification required"
+    },
+    {
+      "file": "player-2-receive.webp",
+      "player_candidate": 2,
+      "phase": "receive",
+      "source_crop": [
+        1560,
+        367,
+        1720,
+        542
+      ],
+      "source_alpha_bounds": [
+        34,
+        6,
+        139,
+        171
+      ],
+      "canvas": [
+        176,
+        192
+      ],
+      "nominal_foot": [
+        88,
+        184
+      ],
+      "sha256": "5d138824dd454c6241f15a066eded405be42f0b1c5db85ceabbbd45c1f1afa36",
+      "status": "staged candidate; costume/scale/contact verification required"
+    },
+    {
+      "file": "player-2-hold.webp",
+      "player_candidate": 2,
+      "phase": "hold",
+      "source_crop": [
+        1760,
+        367,
+        1910,
+        542
+      ],
+      "source_alpha_bounds": [
+        27,
+        5,
+        122,
+        171
+      ],
+      "canvas": [
+        176,
+        192
+      ],
+      "nominal_foot": [
+        88,
+        184
+      ],
+      "sha256": "ccab721af385ebc5948ae763d15955956ed401330fb68269e0404493587eb442",
+      "status": "staged candidate; costume/scale/contact verification required"
+    },
+    {
+      "file": "player-2-present.webp",
+      "player_candidate": 2,
+      "phase": "present",
+      "source_crop": [
+        1940,
+        367,
+        2120,
+        542
+      ],
+      "source_alpha_bounds": [
+        34,
+        5,
+        154,
+        171
+      ],
+      "canvas": [
+        176,
+        192
+      ],
+      "nominal_foot": [
+        88,
+        184
+      ],
+      "sha256": "f3cfff1016f215c1e58ac45ec31ce9da9555730480ef51992431281ff2fe7a17",
+      "status": "staged candidate; costume/scale/contact verification required"
+    },
+    {
+      "file": "player-3-receive.webp",
+      "player_candidate": 3,
+      "phase": "receive",
+      "source_crop": [
+        1560,
+        542,
+        1720,
+        724
+      ],
+      "source_alpha_bounds": [
+        26,
+        3,
+        135,
+        178
+      ],
+      "canvas": [
+        176,
+        192
+      ],
+      "nominal_foot": [
+        88,
+        184
+      ],
+      "sha256": "7514b476f16b14d18a28be964b1acedf5b51a4caeef1ec45d6fc43b35f739bb8",
+      "status": "staged candidate; costume/scale/contact verification required"
+    },
+    {
+      "file": "player-3-hold.webp",
+      "player_candidate": 3,
+      "phase": "hold",
+      "source_crop": [
+        1760,
+        542,
+        1910,
+        724
+      ],
+      "source_alpha_bounds": [
+        27,
+        4,
+        116,
+        178
+      ],
+      "canvas": [
+        176,
+        192
+      ],
+      "nominal_foot": [
+        88,
+        184
+      ],
+      "sha256": "9bb9844cc2975eff96931adea03ec189a0ec71ec18d485d58b2c2ff7f193c036",
+      "status": "staged candidate; costume/scale/contact verification required"
+    },
+    {
+      "file": "player-3-present.webp",
+      "player_candidate": 3,
+      "phase": "present",
+      "source_crop": [
+        1940,
+        542,
+        2120,
+        724
+      ],
+      "source_alpha_bounds": [
+        27,
+        4,
+        153,
+        178
+      ],
+      "canvas": [
+        176,
+        192
+      ],
+      "nominal_foot": [
+        88,
+        184
+      ],
+      "sha256": "3b22f6ae34083f6297b083cf8b5806f1da6bfffbdc541817a4d6a52d3f4eb2b4",
+      "status": "staged candidate; costume/scale/contact verification required"
+    }
+  ]
+}

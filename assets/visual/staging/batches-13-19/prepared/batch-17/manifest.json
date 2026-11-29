@@ -1,0 +1,162 @@
+{
+  "batch": 17,
+  "status": "staging animation candidate, not integrated",
+  "source": "Fortune Temple Wishing Garden Assets.png",
+  "source_sha256": "bbda21654a5229288bfa79a99ac290e109d2356750bcdd0ea9f8dadf23984dc0",
+  "source_crop": [
+    495,
+    866,
+    618,
+    925
+  ],
+  "method": "manual silhouette mask, same original raster, tail-weighted vertical mesh deformation; fixed head and markings",
+  "facing": "right",
+  "frame_ms": 110,
+  "frames": [
+    {
+      "file": "koi-swim-00.webp",
+      "sha256": "dc90c230b4d00e93ce742781805fc2358c3e7fb7fa556441ab3a39ea264a8117",
+      "canvas": [
+        144,
+        96
+      ],
+      "pivot": [
+        113,
+        46
+      ],
+      "alpha_bounds": [
+        19,
+        24,
+        131,
+        75
+      ]
+    },
+    {
+      "file": "koi-swim-01.webp",
+      "sha256": "5619fbc83d6ee669e4c32bff8f44483b07547cbddc98dff8dcfdf9778644b6ce",
+      "canvas": [
+        144,
+        96
+      ],
+      "pivot": [
+        113,
+        46
+      ],
+      "alpha_bounds": [
+        19,
+        24,
+        131,
+        75
+      ]
+    },
+    {
+      "file": "koi-swim-02.webp",
+      "sha256": "9f8b12a68a20dc117628f8b4c5081b1671398b390353f9dd7588873b5b54c8fb",
+      "canvas": [
+        144,
+        96
+      ],
+      "pivot": [
+        113,
+        46
+      ],
+      "alpha_bounds": [
+        19,
+        24,
+        131,
+        75
+      ]
+    },
+    {
+      "file": "koi-swim-03.webp",
+      "sha256": "9728b32cbbb1088d77bad78dc824ac886d53ec1d1e4d0c4eb49cef111eec7cd7",
+      "canvas": [
+        144,
+        96
+      ],
+      "pivot": [
+        113,
+        46
+      ],
+      "alpha_bounds": [
+        19,
+        24,
+        131,
+        75
+      ]
+    },
+    {
+      "file": "koi-swim-04.webp",
+      "sha256": "5606d1d6f29f01b34eae0de6fc93f39a8b05fcbb7458c006db17eb2a20e9c6ac",
+      "canvas": [
+        144,
+        96
+      ],
+      "pivot": [
+        113,
+        46
+      ],
+      "alpha_bounds": [
+        19,
+        24,
+        131,
+        75
+      ]
+    },
+    {
+      "file": "koi-swim-05.webp",
+      "sha256": "9975007905150d4ba7e7bebb7463a43dfdb9fde47b97baeca8120b0b5349be3e",
+      "canvas": [
+        144,
+        96
+      ],
+      "pivot": [
+        113,
+        46
+      ],
+      "alpha_bounds": [
+        19,
+        22,
+        131,
+        75
+      ]
+    },
+    {
+      "file": "koi-swim-06.webp",
+      "sha256": "e80b0937bb45c631c4f312aede4f66311b2f2ab9929141b2364810715487670a",
+      "canvas": [
+        144,
+        96
+      ],
+      "pivot": [
+        113,
+        46
+      ],
+      "alpha_bounds": [
+        19,
+        20,
+        131,
+        75
+      ]
+    },
+    {
+      "file": "koi-swim-07.webp",
+      "sha256": "ec77bd4c8777bdf01cc537476ccfcdf3ed18e446db0593517c4ae86e5e6bcad4",
+      "canvas": [
+        144,
+        96
+      ],
+      "pivot": [
+        113,
+        46
+      ],
+      "alpha_bounds": [
+        19,
+        21,
+        131,
+        75
+      ]
+    }
+  ],
+  "limitations": "Native fish approx 110 pixels wide; use only at pond scale. Source painted with a curved body, tail bend is a restrained approximation; verify water layering, orientation and contact in actual garden. Existing directional koi retained."
+}

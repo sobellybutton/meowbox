@@ -1,0 +1,1 @@
+Batch 18: eight original traveller concepts, four directional stills each. Existing four playable IDs unchanged. Do not treat the stills as walking animation or add to avatar selection before coherent movement and activity coverage. Source checkerboard was removed using color segmentation, inspect all edges and compare to current repository candidates before importing.
