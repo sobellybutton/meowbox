@@ -9905,6 +9905,28 @@ function pawDrawIncenseSupply(supply){
   const cx=supply.flame.x;ellipse(cx,y+3,6,2.4,'#5c4533');round(cx-3,y-19,6,22,1,'#bc8053','#93633d');ellipse(cx,y-24,2.7,4.8,'#ffcf81');
  }finally{ctx.restore()}
 }
+/* PAW_RECOVERED_INCENSE_HOLD_BEGIN */
+// Recovered Batch 21 side-facing poses each contain exactly three unlit sticks.
+// Only use at the actual collection counter, not for lighting, walking or altar-facing prayer.
+function pawRecoveredIncenseHoldAllowed(stage,held,lit,placed,dir,walking){
+ return stage==='lightReady'&&held===3&&!lit&&!placed&&dir==='right'&&!walking
+}
+function pawRecoveredIncenseHoldBox(x,y,sc){
+ if(![x,y,sc].every(Number.isFinite)||sc<=0)return null;
+ const k=94*sc/516;
+ return {x:x-230*k,y:y-546*k,w:512*k,h:560*k,k}
+}
+function pawRecoveredIncenseHoldImage(kind){
+ if(!Number.isInteger(kind)||kind<0||kind>3)return null;
+ return pawRecoveredImage('assets/visual/staging/batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-'+kind+'-hold.webp')
+}
+function pawDrawRecoveredIncenseHold(im,foot,sc){
+ const b=pawRecoveredIncenseHoldBox(foot.x,foot.y,sc);
+ if(!b||!pawRoomImageReady(im)||im.naturalWidth!==512||im.naturalHeight!==560)return false;
+ ctx.save();try{ellipse(foot.x,foot.y,14*sc,3*sc,'#302a2438');ctx.drawImage(im,b.x,b.y,b.w,b.h)}finally{ctx.restore()}
+ return true
+}
+/* PAW_RECOVERED_INCENSE_HOLD_END */
 function pawPrayerStep(){
  const blocked=document.hidden||talkOpen||transitioning||$('page').style.display==='block'||!proposal.hidden;
  // The shared quiet-activity clock already excludes covered and hidden intervals.
@@ -9942,7 +9964,9 @@ function pawPrayerStep(){
   pawDrawIncenseSupply({...supply,remaining:['walkMat','hold','bow','offer','placing','returnMat','complete'].includes(stage)?[]:supply.remaining});
   // The incense remains behind the retreating traveller, never painted across their face.
   if(placed){for(let j=0;j<3;j++)incenseStem(burner.x+(j-1)*3,burner.y,0,true,25,false);pawVisibleSmoke(burner.x,burner.y-25,1.0)}
-  if(q.walking&&!shown&&!pick)backHuman(foot.x,foot.y,avatar??0,true,dir,sc);
+  const recoveredHold=pawRecoveredIncenseHoldImage(avatar??0);
+  if(pawRecoveredIncenseHoldAllowed(stage,held,lit,placed,dir,q.walking)&&pawDrawRecoveredIncenseHold(recoveredHold,foot,sc)){/* The three sticks are in the painted pose; never draw a second bundle. */}
+  else if(q.walking&&!shown&&!pick)backHuman(foot.x,foot.y,avatar??0,true,dir,sc);
   else{
    // During the actual bow face the altar, rather than bowing towards
    // an invented side table. Keep the incense at the traveller's hands.
