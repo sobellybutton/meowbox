@@ -278,6 +278,13 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
         const original=await page.evaluate(()=>({legacy:load('komorebiLegacyOwnedV1',[]),finishes:JSON.parse(JSON.stringify(hideoutPrefs.finishes||{})),furniture:JSON.stringify(hideoutFurniture)}));
         try{
          await page.evaluate(()=>{save('komorebiLegacyOwnedV1',[...new Set([...load('komorebiLegacyOwnedV1',[]),'floorTatami','floorChecker'])]);hideoutEditing=true;hideoutPage()});
+         if(process.env.PAW_HOME_JOURNAL==='1'){
+          const tabs=page.locator('.pawRoomLeafTabs');assert.equal(await tabs.count(),1);
+          assert(await page.locator('.pawRoomLeaf[data-leaf="furnish"]').isVisible());
+          await tabs.locator('[data-leaf="finish"]').click();
+          assert(await page.locator('.pawRoomLeaf[data-leaf="finish"]').isVisible()&&!await page.locator('.pawRoomLeaf[data-leaf="furnish"]').isVisible());
+          await shot('room-journal-renovation');
+         }
          for(const [id,en,zh] of [['floorTatami','Tatami flooring','榻榻米地板'],['floorChecker','Cream checker tiles','奶油棋盘砖']]){
           const control=page.locator('.komorebiFinishChoices').getByRole('button',{name:language==='中文'?zh:en,exact:true});
           await (width<900?control.tap():control.click());
@@ -357,6 +364,16 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
         await page.locator('.figureCabinetBook').waitFor({state:'visible',timeout:15000});
         await page.locator('.figureCabinetPreview .pawCabinetPainting').evaluate(im=>im.decode());
         await shot('room-painted-cabinet-book');
+        if(process.env.PAW_HOME_JOURNAL==='1'){
+         const nav=page.locator('.pawCabinetPagination'),tiles=page.locator('.figureCabinetTile:visible');
+         assert((await tiles.count())<=6,'Only one collectible leaf visible');
+         await nav.locator('button').last().click();
+         assert((await nav.locator('span').textContent()).startsWith('2 /'),'Next page visible');
+         await shot('room-journal-collectibles-next');
+         await nav.locator('button').first().click();
+         assert((await nav.locator('span').textContent()).startsWith('1 /'),'Previous leaf restored');
+        }
+
         await page.locator('.figureCabinetBook').getByRole('button',{name:language==='中文'?'收起':'Put away',exact:true}).first().click();
         assert.equal(await page.evaluate(()=>figureCabinetIds().length),0,'Put away preserves ownership but clears the visible slot');
         await page.locator('.figureCabinetBook').getByRole('button',{name:language==='中文'?'摆放':'Display',exact:true}).first().click();
