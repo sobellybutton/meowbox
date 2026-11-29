@@ -120,6 +120,14 @@ fs.mkdirSync(out,{recursive:true});
   assert(visibleChoices,'Consultation replies are horizontally clipped');
   assert((await page.locator('#dialogue').innerText()).includes(expectedGreeting),'Daily greeting missing from the actual consultation');
   await shot('yue-seated-welcome');
+  await tapText('Just visiting','只是来坐坐');
+  await page.waitForFunction(()=>!talkOpen&&t-pawYueVisitorLastDraw<.3&&pawHostVisit.visitorSeated===true);
+  await page.waitForTimeout(400);
+  assert(await page.evaluate(()=>!talkOpen&&t-pawYueVisitorLastDraw<.3),'Quiet visit should keep traveller seated');
+  await shot('yue-quiet-seat');
+  await page.evaluate(()=>yueReadingHub());
+  await page.waitForFunction(()=>talkOpen&&t-pawYueVisitorLastDraw<.3);
+
   await tapText('My birth chart','生辰命盘');await tapText('For me','看自己');
   const form=page.locator('#dialogue[data-paw-yue-question] .pawYueGuidedForm');
   await form.waitFor({timeout:10000});assert(await noPage(),'Birth questions opened external page');
