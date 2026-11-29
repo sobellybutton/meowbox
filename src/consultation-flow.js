@@ -125,6 +125,10 @@ if(typeof document!=='undefined'){
  function showScroll(out,grid){
   const s=readSession(true);if(!s||grid.dataset.pawStoryScroll)return;
   grid.dataset.pawStoryScroll='true';paper().dataset.pawStoryScroll='true';grid.classList.remove('palaceListView');
+  // The legacy grid may be nested in a report wrapper. The story scroll
+  // hides those wrappers; make the actual interactive chart a direct child
+  // before hiding them so no palace inherits display:none.
+  if(grid.parentElement!==out)out.append(grid);
   const title=element('h2',tr('Destiny scroll','生辰命盘'),out,'pawStoryScrollTitle');grid.before(title);
   const note=element('small',tr('Traditional main-star symbolism, for reflection. Tap a palace to unfold its reading.','传统十四主星解读，仅供自我反思。点选宫位查看。'),out,'pawStoryScrollNote');title.after(note);
   const slip=element('section','',out,'pawYuePalaceSlip');slip.setAttribute('aria-live','polite');grid.after(slip);
