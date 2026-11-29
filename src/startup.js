@@ -5434,6 +5434,11 @@ function pawHomeFloorGoal(p,bounds=pawHomeBounds,epsilon={x:0,y:0}){
  if(p.x<bounds.l-epsilon.x||p.x>bounds.r+epsilon.x||p.y<bounds.u-epsilon.y||p.y>bounds.d+epsilon.y)return null;
  return {x:Math.max(bounds.l,Math.min(bounds.r,p.x)),y:Math.max(bounds.u,Math.min(bounds.d,p.y))}
 }
+// Preserve the exact finger location instead of browser-adjusted synthetic
+// clicks, which can otherwise snap a nearby floor tap to a piece of furniture.
+function pawHomeTouchTap(start,end,elapsed){
+ return !!start&&!!end&&start.id===end.id&&[start.x,start.y,end.x,end.y,elapsed].every(Number.isFinite)&&elapsed>=0&&elapsed<=650&&Math.hypot(start.x-end.x,start.y-end.y)<=8
+}
 function pawHomeProjectedCSS(node,stage,p){
  const q=pawHomeScenePoint(stage,p);
  if(stage?.dataset.pawHomeIllustrated==='true'){node.style.setProperty('--paw-home-x',q.x+'%');node.style.setProperty('--paw-home-y',q.y+'%')}
@@ -5670,15 +5675,39 @@ hideoutPage=function(...args){
  note.setAttribute('role','status');note.setAttribute('aria-live','polite');
  const playerClick=player.onclick;player.onclick=function(...a){if(pawHomeStand(stage,player,point)){note.textContent='';return}return playerClick?.apply(this,a)};
  stage.tabIndex=0;stage.setAttribute('aria-label',tr('My room. Tap the floor or use arrow keys to walk.','我的小窝。点击地板或使用方向键行走。'));
- stage.addEventListener('click',e=>{
-  if(e.target.closest('.hideoutPlaced,.hideoutDisplay,.figureCabinetInRoom,.hideoutPlayer[data-paw-home-seat],button,[role=button]'))return;
-  const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;
-  const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100,raw=pawHomeInputPoint(stage,x,y);
+ const floorBlockedSelector='.hideoutPlaced,.hideoutDisplay,.figureCabinetInRoom,.hideoutPlayer[data-paw-home-seat],button,[role=button]';
+ function floorTap(clientX,clientY){
+  const r=stage.getBoundingClientRect();if(!r.width||!r.height)return false;
+  const x=(clientX-r.left)/r.width*100,y=(clientY-r.top)/r.height*100,raw=pawHomeInputPoint(stage,x,y);
   // Derive tolerance from the actual inverse projection at this touch.
   const samples=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>pawHomeInputPoint(stage,x+dx*100/r.width,y+dy*100/r.height)).filter(Boolean);
   const epsilon=raw?{x:Math.min(3,Math.max(.01,...samples.map(p=>Math.abs(p.x-raw.x)))*1.5),y:Math.min(3,Math.max(.01,...samples.map(p=>Math.abs(p.y-raw.y)))*1.5)}:{x:0,y:0};
-  const goal=pawHomeFloorGoal(raw,pawHomeBounds,epsilon);if(!goal)return;
-  if(!pawHomeMoveTo(stage,player,point,key,goal,note))note.textContent=tr('A piece of furniture is in the way.','这边被家具挡住啦。')
+  const goal=pawHomeFloorGoal(raw,pawHomeBounds,epsilon);if(!goal)return false;
+  if(!pawHomeMoveTo(stage,player,point,key,goal,note))note.textContent=tr('A piece of furniture is in the way.','这边被家具挡住啦。');
+  return true
+ }
+ const bareFloorAt=(x,y)=>{const hit=document.elementFromPoint(x,y);return !!hit&&stage.contains(hit)&&!hit.closest(floorBlockedSelector)};
+ let floorTouch=null;
+ const finger=t=>({id:t.identifier,x:t.clientX,y:t.clientY});
+ stage.addEventListener('touchstart',e=>{
+  floorTouch=null;if(e.touches.length!==1)return;
+  const t=finger(e.touches[0]);if(bareFloorAt(t.x,t.y))floorTouch={...t,at:performance.now()}
+ },{capture:true,passive:true});
+ stage.addEventListener('touchmove',e=>{
+  if(!floorTouch)return;
+  if(e.touches.length!==1||!pawHomeTouchTap(floorTouch,finger(e.touches[0]),0))floorTouch=null
+ },{capture:true,passive:true});
+ stage.addEventListener('touchcancel',()=>{floorTouch=null},{capture:true,passive:true});
+ stage.addEventListener('touchend',e=>{
+  const start=floorTouch;floorTouch=null;
+  if(!start||e.touches.length||e.changedTouches.length!==1||!e.cancelable||hideoutEditing||!stage.isConnected)return;
+  const end=finger(e.changedTouches[0]);
+  if(!pawHomeTouchTap(start,end,performance.now()-start.at)||!bareFloorAt(end.x,end.y))return;
+  if(floorTap(end.x,end.y)){e.preventDefault();e.stopImmediatePropagation()}
+ },{capture:true,passive:false});
+ stage.addEventListener('click',e=>{
+  if(e.target.closest(floorBlockedSelector))return;
+  floorTap(e.clientX,e.clientY)
  });
  for(const item of stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')){
   const id=item.dataset.furnitureId||(item.classList.contains('figureCabinetInRoom')?'displayCabinet':'');
