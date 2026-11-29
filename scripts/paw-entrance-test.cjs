@@ -275,6 +275,28 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
        }
        await shot('room-illustrated-starter');
       }
+      if(process.env.PAW_HOME_CABINET==='1'){
+       const saved=await page.evaluate(()=>{
+        const original={owned:load('komorebiLegacyOwnedV1',[]),display:load('figureCabinetV1',[]),furniture:hideoutFurniture.map(v=>({...v})),inventory:items.map(v=>[...v])};
+        save('komorebiLegacyOwnedV1',[...new Set([...original.owned,'displayCabinet'])]);hideoutFurniture=[{id:'displayCabinet',x:50,y:76,r:0,zone:komorebiZone}];
+        const prize=boxPrizes[0];if(!items.some(i=>i[0]===prize[0]))items.push([prize[0],prize[1]]);
+        save('figureCabinetV1',[prize[0]]);hideoutPage();return original;
+       });
+       try{
+        const cabinet=page.locator('.figureCabinetInRoom');const painting=cabinet.locator('.pawCabinetPainting');
+        await painting.evaluate(im=>im.decode());assert.equal(await cabinet.locator('.figureCubby').count(),6);
+        assert(await cabinet.evaluate(el=>el.dataset.pawCabinetPaint==='true'&&el.querySelector('.figureCubby').children.length>0&&el.querySelector('.pawCabinetPainting').naturalWidth>0));
+        await shot('room-painted-cabinet');
+        await (width<900?cabinet.tap():cabinet.click());
+        await page.locator('.figureCabinetBook').waitFor({state:'visible',timeout:15000});
+        await page.locator('.figureCabinetPreview .pawCabinetPainting').evaluate(im=>im.decode());
+        await shot('room-painted-cabinet-book');
+        await page.locator('.figureCabinetBook').getByRole('button',{name:language==='中文'?'收起':'Put away',exact:true}).first().click();
+        assert.equal(await page.evaluate(()=>figureCabinetIds().length),0,'Put away preserves ownership but clears the visible slot');
+        await page.locator('.figureCabinetBook').getByRole('button',{name:language==='中文'?'摆放':'Display',exact:true}).first().click();
+        assert.equal(await page.evaluate(()=>figureCabinetIds().length),1,'Display owned figure again');
+       }finally{await page.evaluate(v=>{save('komorebiLegacyOwnedV1',v.owned);save('figureCabinetV1',v.display);hideoutFurniture=v.furniture;items.splice(0,items.length,...v.inventory);hideoutPage()},saved)}
+      }
       if(process.env.PAW_HOME_PHYSICAL==='1'){
        const setup=await page.evaluate(()=>{
         const stage=document.querySelector('.hideoutScene'),lamp=stage.querySelector('.hideoutPlaced[data-furniture-id="lamp"]');
