@@ -1,0 +1,118 @@
+name: Pawradise story RPG first slice
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/startup.js'
+      - 'scripts/story-rpg-first-slice-test.cjs'
+      - 'scripts/yue-journey-test.cjs'
+      - 'scripts/paw-tarot-chair-flow-test.cjs'
+      - '.github/workflows/story-rpg-first-slice.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/story-rpg-first-slice-20261129'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build.cjs
+      - run: node scripts/story-rpg-first-slice-test.cjs
+  tarot:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/story-rpg-first-slice-20261129'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        browser: [chromium, webkit]
+        spread: [1, 3, 5]
+    env:
+      PAW_BROWSER: ${{ matrix.browser }}
+      PAW_SPREAD: ${{ matrix.spread }}
+      PAW_LANGUAGE: ${{ matrix.browser == 'webkit' && '中文' || 'EN' }}
+      PAW_VIEWPORT: '390x844'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build.cjs
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          python3 -m http.server 8772 >/tmp/story-tarot.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8772/index.html >/dev/null && break; sleep 1; done
+          node scripts/paw-tarot-chair-flow-test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: story-tarot-${{ matrix.browser }}-${{ matrix.spread }}
+          path: test-results/tarot-chair
+  study:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/story-rpg-first-slice-20261129'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    env:
+      MEOW_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build.cjs
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          python3 -m http.server 8770 >/tmp/story-study.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8770/index.html >/dev/null && break; sleep 1; done
+          node scripts/yue-journey-test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: story-study-${{ matrix.browser }}
+          path: test-results
+  garden-temple:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/story-rpg-first-slice-20261129'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        venue: [garden, temple]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build.cjs
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - if: matrix.venue == 'garden'
+        run: |
+          python3 -m http.server 8765 >/tmp/story-garden.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && break; sleep 1; done
+          node scripts/paw-painted-wish-flow-test.cjs
+      - if: matrix.venue == 'temple'
+        env:
+          PAW_VIEWPORT: '390x844'
+          PAW_LANGUAGE: EN
+        run: |
+          python3 -m http.server 8772 >/tmp/story-temple.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8772/index.html >/dev/null && break; sleep 1; done
+          node scripts/paw-organic-temple-flow-test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: story-${{ matrix.venue }}
+          path: test-results
