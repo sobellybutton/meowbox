@@ -275,10 +275,21 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
           await page.evaluate(z=>{komorebiZone=z;pawHomePositions.set(String(z),{x:15,y:90});hideoutPage()},zone);
           await page.waitForFunction(z=>{const s=document.querySelector('.hideoutScene'),im=s?.querySelector('.pawHomeShell');return s?.dataset.pawHomePlate===String(z)&&im?.naturalWidth>0},zone);
           assert(await page.evaluate(()=>{const s=document.querySelector('.hideoutScene'),a=s.querySelector('.hideoutPlayer'),shadow=s.querySelector('.pawHomeContactShadow');return !!a&&!!shadow&&a.style.getPropertyValue('--paw-home-y')===shadow.style.getPropertyValue('--paw-home-y')}),'Grounded expansion traveller');
-          const stage=page.locator('.hideoutScene'),rect=await stage.boundingBox(),p=await stage.evaluate(s=>pawHomeScenePoint(s,{x:25,y:88}));
-          await (width<900?stage.tap({position:{x:rect.width*p.x/100,y:rect.height*p.y/100}}):stage.click({position:{x:rect.width*p.x/100,y:rect.height*p.y/100}}));
-          await page.waitForFunction(()=>!pawHomeWalk,null,{timeout:12000});
-          assert(await page.evaluate(()=>Math.hypot(pawHomePositions.get(String(komorebiZone)).x-25,pawHomePositions.get(String(komorebiZone)).y-88)<2),'Expanded room floor tap maps to logical coordinates');
+          const stage=page.locator('.hideoutScene');await stage.scrollIntoViewIfNeeded();
+          const target=await stage.evaluate(s=>{
+           const start=pawHomePositions.get(String(komorebiZone)),blocks=pawHomeStageBlocks(s),r=s.getBoundingClientRect();
+           const options=pawHomeGrid(blocks).filter(p=>Math.hypot(p.x-start.x,p.y-start.y)>16&&Math.hypot(p.x-start.x,p.y-start.y)<35);
+           for(const logical of options){
+            const p=pawHomeScenePoint(s,logical),x=r.width*p.x/100,y=r.height*p.y/100,hit=document.elementFromPoint(r.left+x,r.top+y);
+            if(hit!==s||!pawHomeRoute(start,logical,blocks))continue;
+            return {logical,x,y}
+           }
+           return null
+          });
+          assert(target,'Expanded room has a visible, reachable bare floor target');
+          await (width<900?stage.tap({position:{x:target.x,y:target.y}}):stage.click({position:{x:target.x,y:target.y}}));
+          await page.waitForFunction(goal=>{const p=pawHomePositions.get(String(komorebiZone));return !pawHomeWalk&&p&&Math.hypot(p.x-goal.x,p.y-goal.y)<2},target.logical,{timeout:12000});
+          assert(await stage.evaluate(s=>getComputedStyle(s.querySelector('.hideoutPlayer')).pointerEvents==='none'),'Standing sprite cannot intercept a floor tap');
           await shot('room-expanded-'+zone);
          }
         }finally{await page.evaluate(v=>{hideoutFurniture=v.furniture;komorebiZone=v.zone;save('komorebiLegacyOwnedV1',v.legacy);hideoutPage()},restore)}
