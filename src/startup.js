@@ -17065,8 +17065,27 @@ function pawYueWeeklyPicker(){
  const visit=pawHostVisit,subject=yueSubject;
  pawCloseYueDesk();$('page').style.display='none';closeTalk();
  const valid=()=>room==='destiny'&&pawHostVisit===visit&&yueSubject===subject;
- say(tr('Master Yue','月师傅'),tr('Which sun sign shall we look at? Just a little reflection for the week.','想看看哪个星座？聊聊这一周的小提醒。'),signNotebook.map((sign,i)=>[sign.symbol+' '+tr(...sign.name),()=>{if(valid())pawYueWeeklyShow(i)}]));
+ say(tr('Master Yue','月师傅'),tr('Which sun sign shall we look at? Just a little reflection for the week.','想看看哪个星座？聊聊这一周的小提醒。'),signNotebook.map((sign,i)=>[sign.symbol+' '+tr(...sign.name),()=>{if(valid())pawYueWeeklyCard(i)}]));
  $('dialogue').setAttribute('data-paw-yue-weekly-picker','true')
+}
+function pawYueWeeklyCard(i){
+ if(room!=='destiny'||!pawYueWeeklyValid(i))return;
+ const visit=pawHostVisit,subject=yueSubject,sign=signNotebook[i],title=tr(...sign.name);
+ const valid=()=>room==='destiny'&&pawHostVisit===visit&&yueSubject===subject;
+ const label=tr('Flip your star card','翻开星座卡');
+ say(tr('Master Yue','月师傅'),tr('Ah, '+title+'. Let’s see what this week has in store for reflection.','原来是'+title+'。来看看这一周有什么小提醒。'),[
+  [label,()=>{if(valid()){pawYueWeeklyShow(i);$('dialogue').setAttribute('data-paw-yue-weekly-face','true')}}],
+  [tr('Choose another sign','换个星座'),()=>{if(valid())pawYueWeeklyPicker()}]
+ ]);
+ const panel=$('dialogue'),button=$('choices').querySelector('button');
+ panel.setAttribute('data-paw-yue-weekly-card','true');
+ if(button){
+  button.setAttribute('aria-label',label);
+  const mark=document.createElement('span');mark.className='pawWeeklyCardMark';mark.textContent=sign.symbol.replace(/[\uFE0E\uFE0F]/g,'')+'\uFE0E';mark.setAttribute('aria-hidden','true');
+  const name=document.createElement('span');name.className='pawWeeklyCardName';name.textContent=title;
+  const action=document.createElement('span');action.className='pawWeeklyCardAction';action.textContent=label;
+  button.replaceChildren(mark,name,action)
+ }
 }
 function pawYueWeeklyShow(i,topic=-1){
  if(room!=='destiny'||!pawYueWeeklyValid(i))return;
@@ -17076,20 +17095,39 @@ function pawYueWeeklyShow(i,topic=-1){
  const choices=[['Work & studies','工作与学习'],['Relationships','人际与感情'],['A little advice','给自己一点建议']].map((v,k)=>[tr(...v),()=>{if(valid())pawYueWeeklyShow(i,k)}]).filter((v,k)=>k!==topic);
  if(topic>=0)choices.unshift([tr('Weekly overview','本周总览'),()=>{if(valid())pawYueWeeklyShow(i)}]);
  choices.push([tr('Another sign','换个星座'),()=>{if(valid())pawYueWeeklyPicker()}],[tr('Other readings','看看其他解读'),()=>{if(valid())yueReadingHub()}]);
- const title=tr(...r.sign.name),words=topic<0?tr('Ah, '+title+'. Let’s look at your week.','原来是'+title+'。来看看这一周。')+'\n\n'+tr(...r.theme)+'\n'+tr(...r.opening)+'\n\n'+tr('A little thought for the week, not a prediction.','这是给这一周的小提醒，不是预言。'):tr(...r.topics[topic]);
+ const title=tr(...r.sign.name),words=topic<0?title+' · '+tr(...r.theme)+'\n\n'+tr(...r.opening)+'\n\n'+tr('Come back next week for another reflection. Even the stars take a day off.','下周再来聊聊吧，星星也有休息的时候。')+'\n'+tr('For reflection, not a prediction.','仅供自我反思，并非预言。'):tr(...r.topics[topic]);
  say(tr('Master Yue','月师傅'),words,choices)
 }
 starSignPage=function(selected=null){
  if(room!=='destiny')return pawYueWeeklyPageBefore(selected);
  if(pawYueWeeklyValid(selected))return pawYueWeeklyShow(selected);
+ const previous=yueProfile().sign;if(pawYueWeeklyValid(previous))return pawYueWeeklyShow(previous);
  return pawYueWeeklyPicker()
 };
 const pawYueWeeklySayBefore=say,pawYueWeeklyCloseBefore=closeTalk;
-say=function(...args){$('dialogue').removeAttribute('data-paw-yue-weekly-picker');return pawYueWeeklySayBefore(...args)};
-closeTalk=function(...args){$('dialogue').removeAttribute('data-paw-yue-weekly-picker');return pawYueWeeklyCloseBefore(...args)};
+function pawYueWeeklyClearVisual(){for(const attr of ['data-paw-yue-weekly-picker','data-paw-yue-weekly-card','data-paw-yue-weekly-face'])$('dialogue').removeAttribute(attr)}
+say=function(...args){pawYueWeeklyClearVisual();return pawYueWeeklySayBefore(...args)};
+closeTalk=function(...args){pawYueWeeklyClearVisual();return pawYueWeeklyCloseBefore(...args)};
 const pawYueWeeklyStyle=document.createElement('style');pawYueWeeklyStyle.textContent=`
 html #game #dialogue[data-paw-yue-weekly-picker]{max-height:50dvh!important;overflow-y:auto!important}
 html #game #dialogue[data-paw-yue-weekly-picker] #choices{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px!important}
 html #game #dialogue[data-paw-yue-weekly-picker] #choices button{width:100%!important;min-height:44px!important;padding:4px 2px!important;font:13px/1.25 var(--paw-body,system-ui,sans-serif)!important}
 @media(orientation:landscape){html #game #dialogue[data-paw-yue-weekly-picker]{max-height:65dvh!important}html #game #dialogue[data-paw-yue-weekly-picker] #choices{grid-template-columns:repeat(4,minmax(0,1fr))}}
 `;document.head.append(pawYueWeeklyStyle);
+
+const pawReadingContrast=document.createElement('style');pawReadingContrast.textContent=`
+html #game #dialogue[data-paw-tarot-conversation]{background-color:#f0e5d1!important;color:#352e29!important}
+html #game #dialogue[data-paw-tarot-conversation] #speaker{color:#3f5345!important}
+html #game #dialogue[data-paw-tarot-conversation] #line,html #game #dialogue[data-paw-tarot-conversation] #line *{color:#352e29!important;text-shadow:none!important}
+html #game #dialogue[data-paw-tarot-conversation] #choices button{background:#f7ebd6!important;color:#3e352c!important;border:1px solid #a88d6d!important;text-shadow:none!important}
+html #game #dialogue[data-paw-yue-weekly-card] #choices{display:grid!important;grid-template-columns:1fr!important;justify-items:center}
+html #game #dialogue[data-paw-yue-weekly-card] #choices button:first-child{display:grid!important;justify-items:center;gap:3px;max-width:138px!important;min-height:132px!important;padding:12px 8px!important;background:#3f504c!important;color:#fff1d4!important;border:3px double #d5b983!important;border-radius:6px!important;box-shadow:0 3px 7px #33291f55!important;text-shadow:none!important}
+html #game #dialogue[data-paw-yue-weekly-card] #choices button:first-child span{color:#fff1d4!important}
+html #game #dialogue[data-paw-yue-weekly-card] .pawWeeklyCardMark{font:36px/1.1 Georgia,"Noto Sans Symbols 2",serif;font-variant-emoji:text}
+html #game #dialogue[data-paw-yue-weekly-card] .pawWeeklyCardName{font:600 16px/1.3 Georgia,"Songti SC",serif}
+html #game #dialogue[data-paw-yue-weekly-card] .pawWeeklyCardAction{font:13px/1.3 Georgia,"Songti SC",serif}
+html #game #dialogue[data-paw-yue-weekly-card] #choices button:last-child{max-width:240px!important}
+html #game #dialogue[data-paw-yue-weekly-face] #line{animation:pawWeeklyReveal .3s ease-out both;color:#352e29!important;text-shadow:none!important;transform-origin:center}
+@keyframes pawWeeklyReveal{from{opacity:0;transform:perspective(360px) rotateY(90deg)}to{opacity:1;transform:perspective(360px) rotateY(0deg)}}
+@media(prefers-reduced-motion:reduce){html #game #dialogue[data-paw-yue-weekly-face] #line{animation:none}}
+`;document.head.append(pawReadingContrast);
