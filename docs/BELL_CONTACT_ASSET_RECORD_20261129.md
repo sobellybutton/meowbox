@@ -27,3 +27,16 @@ Recovered sources were checked again before generation. New source file_00000000
 | push | 1598,35,2084,711 | 161b5f38693a20b4d91ac5a2000ee73faf5007a7acea76c1ba96e238d5779d92 |
 
 Rejected file_0000000010a48211a134d4e321a09a33 and file_00000000ccbc82119b7a3454bd8548e1: baked-in temple scenery and striker, incorrect character designs and cropped bodies. Do not import. Remaining genuine gap: cap/headphones and blond hiker full-body two-handed reach/grip/pull/push; avoid regenerating existing two accepted sequences, bell or striker. Grip calibration and actual bell impact remain unverified.
+
+## Cap and headphones traveller, third accepted sequence
+
+Source file_000000007a488211936d65fd14214f25, 2171x724 RGBA, SHA256 69774c9e895394381d55b82dfe749b1f796a5fb2b43ceb4d13b49aebf984c216. Four separate 320x384 lossless WebP frames with .51 source scale and nominal foot anchor (110,372), decoded and checked for alpha range and no clipping. All three sequences inspected together on a neutral background. Local package Pawradise_Bell_Three_Travellers.zip contains 12 frames and per-character manifests. Previous eight frames preserved unchanged.
+
+| Frame | Crop | SHA256 |
+|---|---|---|
+| reach | 109,9,490,714 | 0494a98ac8b59d246faaae99400cc58527075d99f7e6f8a59c24015276f85c80 |
+| grasp | 602,11,988,714 | 5f1beb7c9ee20c39b8e4cbf2c24545bde22371fb8e1277608cf323b8c59331c8 |
+| pull | 1106,25,1428,715 | cd78060521d71c1a8b2da46dc32a344c3837583340547397f279421d6ca912a9 |
+| push | 1577,28,2080,714 | 764418af3083352677cf22fb3a5f319da9fa39ee94e7dad5dff1b25696c33226 |
+
+Reject source files file_0000000065748207bcf877c75048d721 and file_00000000311882118de6b2dcc2a42ecd: alternate character identities, not the original blond male hiker or cap traveller. Do not commission another cap sequence. Only missing bell sequence is original blond male hiker in green jacket, tan cargo trousers, hiking boots, sunglasses on head and rolled mat backpack. Stop repeated generation failures. Existing twelve candidates remain local, binary upload and actual striker hand-contact validation pending.
