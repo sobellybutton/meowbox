@@ -11,7 +11,12 @@ BOARD=Path("assets/visual/painted/home/furniture/board.webp")
 OUT=Path("assets/visual/staging/2026-11-29-interactive-room")
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 def load(p,digest,size):
-    assert sha(p)==digest, f"Unexpected source bytes: {p}"
+    raw=p.read_bytes()
+    blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+    if digest.startswith('git:'):
+        assert blob==digest[4:], (str(p),blob)
+    else:
+        assert sha(p)==digest, f"Unexpected source bytes: {p}"
     im=Image.open(p).convert("RGBA")
     assert im.size==size, (p,im.size)
     return im
