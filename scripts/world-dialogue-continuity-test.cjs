@@ -85,3 +85,12 @@ for(const year of [2025,2028,NaN,'2026'])ck(zodiac.pawYueZodiacData('1990-06-15'
 const own=zodiac.pawYueZodiacData('1990-06-15',2026,today);ck(own.flags.some(v=>v[1]==='值太岁'));ck(own.yearAnimal[0]==='Horse');
 const ctx={date:'1990-06-15',chart:{id:1},sign:2,almanacReady:true};ck(zodiac.yueAcceptDate(ctx,ctx.date,today)&&ctx.chart.id===1);ck(zodiac.yueAcceptDate(ctx,'1992-02-04',today)&&ctx.chart===null&&ctx.sign===null&&!ctx.almanacReady);
 console.log('PASS '+checks+' cumulative first-map dialogue and zodiac calculations');
+
+const outcome=new Function(pick('/* PAW_TEMPLE_DIALOGUE_OUTCOME_BEGIN */','/* PAW_TEMPLE_DIALOGUE_OUTCOME_END */')+';return pawTempleDialogueOutcome')();
+for(const [kind,q,now,want] of [
+ ['templeWater',{waterStage:3,waterRewarded:true},9,'water'],['templeWater',{waterStage:2,waterRewarded:true},9,null],['templeWater',{waterStage:3},9,null],
+ ['prayer',{prayerStage:'complete',prayerRewarded:true},9,'prayer'],['prayer',{prayerStage:'placing',prayerRewarded:true},9,null],['prayer',{prayerStage:'complete'},9,null],
+ ['templeBell',{bellRung:true,bellAt:5},7.5,'bell'],['templeBell',{bellRung:true,bellAt:5},7.49,null],['templeBell',{bellRung:false,bellAt:5},9,null],
+ ['secretGarden',{waterStage:3,waterRewarded:true},9,null]
+]){ck(outcome(kind,q,now,false)===want);ck(outcome(kind,q,now,true)===null);ck(outcome(kind,{...q,pawTempleOutcomeSpoken:true},now,false)===null)}
+console.log('PASS '+checks+' cumulative first-map dialogue, ritual and consultation checks');
