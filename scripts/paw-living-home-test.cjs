@@ -68,6 +68,12 @@ check(!pawHomeShellEligible('morning',0,{wall:'wallBlue',floor:'plain'},defaultI
 check(!pawHomeShellEligible('morning',0,defaultFinish,[...defaultItems,{id:'frame',x:40,y:35,kind:'wall'}],0),'wall art preserved');
 check(!pawHomeShellEligible('morning',0,defaultFinish,defaultItems,1),'displayed rewards preserved');
 check(pawHomePlateInverse({x:NaN,y:50})===null,'invalid floor tap');
+for(let id=0;id<4;id++)for(const dir of ['up','down','right']){
+ const r=pawHomeIdleRecord(id,dir);check(r.path==='assets/visual/painted/player-'+id+'/walk/'+dir+'-0.webp','original painted directional identity');
+ check(pawHomeFootPercent(r)>=90&&pawHomeFootPercent(r)<=100,'painted foot anchor');
+}
+check(pawHomeIdleRecord(4,'down')===null&&pawHomeIdleRecord(0,'left')===null,'invalid identity or direction rejected');
+check(pawHomeFootPercent(null)===100&&pawHomeFootPercent({height:100,foot:[0,0]})===100,'safe legacy foot fallback');
 const now=100000000;
 check(pawTopicSeen('exchange','flowers',[['hong','bouquet',now-1]],now),'semantic topic across dialogue modes');
 check(!pawTopicSeen('exchange','flowers',[['hong','bouquet',now-86400001]],now),'topic expires');
