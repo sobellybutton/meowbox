@@ -1,0 +1,73 @@
+{
+  "batch": "purification contact recovery",
+  "source": "Fortune Temple Wishing Garden Assets.png",
+  "source_sha256": "bbda21654a5229288bfa79a99ac290e109d2356750bcdd0ea9f8dadf23984dc0",
+  "source_crop": [
+    365,
+    540,
+    795,
+    740
+  ],
+  "assets": [
+    {
+      "path": "hands-together.webp",
+      "canvas": [
+        160,
+        208
+      ],
+      "alpha_bounds": [
+        29,
+        108,
+        131,
+        200
+      ],
+      "sha256": "b8c3c1364e851b8ac243a3a1df4e58a4b5547699965ac7dfeb9faa1e47e9aabc",
+      "status": "optional in-scene detail candidate, not full body or finished animation",
+      "baked_components": [
+        "hands"
+      ]
+    },
+    {
+      "path": "rinse-contact.webp",
+      "canvas": [
+        160,
+        208
+      ],
+      "alpha_bounds": [
+        26,
+        28,
+        134,
+        200
+      ],
+      "sha256": "54aa5e10a6c25aaeca67377343fac0ccbb4964825c321bb58471a295d7896c26",
+      "status": "optional in-scene detail candidate, not full body or finished animation",
+      "baked_components": [
+        "ladle",
+        "water",
+        "hands"
+      ]
+    },
+    {
+      "path": "scoop-contact.webp",
+      "canvas": [
+        160,
+        208
+      ],
+      "alpha_bounds": [
+        24,
+        21,
+        135,
+        200
+      ],
+      "sha256": "69923a737f8537fb1cfbac7ca32228b5217a3d00a32db436a36d33f6d131dc7e",
+      "status": "optional in-scene detail candidate, not full body or finished animation",
+      "baked_components": [
+        "ladle",
+        "water",
+        "hands"
+      ]
+    }
+  ],
+  "integration": "Only use as a brief optional close view in existing ritual scene if visual director approves. Do not overlay detached hands on full-body player; do not create another modal or screen; do not duplicate existing ladle/water or change ritual timing. Existing basin and actor remain authoritative. Dedicated full-body contact poses remain open.",
+  "qa": "RGBA extrema and neutral-background preview inspected. Manual masks may need edge cleanup; source has limited native resolution. No gameplay test."
+}

@@ -1,0 +1,89 @@
+{
+  "batch": 25,
+  "source": "Watercolor Chibi Temple Adventure Sprite Sheet.png",
+  "source_sha256": "75986ac11d946aa3ad6e127e1e5a26381be6bf0dbd903fa4895b1fd9fd0ba68e",
+  "status": "staging candidates, no gameplay integration",
+  "assets": [
+    {
+      "file": "player-3-moon-lowered-hold.webp",
+      "source_crop": [
+        0,
+        226,
+        177,
+        445
+      ],
+      "canvas": [
+        224,
+        256
+      ],
+      "nominal_foot": [
+        112,
+        244
+      ],
+      "sha256": "e9d5170775d41891ba9d2cfe06a41034d89e510f1ab57b806216115bbc522ac3",
+      "baked_prop": "red moon block",
+      "status": "map-scale candidate; verify exact avatar, ground and hand contact; do not draw a duplicate held block"
+    },
+    {
+      "file": "player-3-moon-raised-hold.webp",
+      "source_crop": [
+        178,
+        226,
+        334,
+        445
+      ],
+      "canvas": [
+        224,
+        256
+      ],
+      "nominal_foot": [
+        112,
+        244
+      ],
+      "sha256": "e188728501542604172cbed91f67d418e7704702ac9c641acbd887812d58fe3c",
+      "baked_prop": "red moon block",
+      "status": "map-scale candidate; verify exact avatar, ground and hand contact; do not draw a duplicate held block"
+    },
+    {
+      "file": "player-3-moon-standing-hold.webp",
+      "source_crop": [
+        335,
+        226,
+        512,
+        445
+      ],
+      "canvas": [
+        224,
+        256
+      ],
+      "nominal_foot": [
+        112,
+        244
+      ],
+      "sha256": "7edefec55b5b44a0a16a2ac52aaf306395e2f56488071449a7c303e301477c93",
+      "baked_prop": "red moon block",
+      "status": "map-scale candidate; verify exact avatar, ground and hand contact; do not draw a duplicate held block"
+    },
+    {
+      "file": "player-3-moon-reaction.webp",
+      "source_crop": [
+        561,
+        226,
+        735,
+        445
+      ],
+      "canvas": [
+        224,
+        256
+      ],
+      "nominal_foot": [
+        112,
+        244
+      ],
+      "sha256": "63ded9871566edbe07385e6464ae3b94b3fd97a75b2726d87d816d22d367fae1",
+      "baked_prop": null,
+      "status": "map-scale candidate; verify exact avatar, ground and hand contact; do not draw a duplicate held block"
+    }
+  ],
+  "limits": "Not a complete release cycle: no opening hands/release frame. Holding art contains a painted block. Do not substitute this for the two-block outcome logic. Existing block sprites remain independent during flight and landing."
+}

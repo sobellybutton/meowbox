@@ -1,0 +1,144 @@
+{
+  "status": "staging only, not live",
+  "assets": [
+    {
+      "path": "Pawradise_Incense_Batch_21/player-0-bow.webp",
+      "sha256": "3721ff1790969ddb993f8666b2a0dfced9570f072dbe9a45f568b8f176db69e9",
+      "bytes": 54718
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-0-hold.webp",
+      "sha256": "b9e59bd8c81e8fdfab2ac0d76def0a18358c44a9a358d3e3c9d51e4b846d894c",
+      "bytes": 55676
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-0-offer.webp",
+      "sha256": "977b96de6a88d6bf1e633157e52e94df551c93f50b216245d9c3c8064e656d9d",
+      "bytes": 60564
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-0-prayer.webp",
+      "sha256": "4b4cf0b2fc3845a4347aa2d6c193c6ebb63aa3a92408543a4dc1695fbe545891",
+      "bytes": 50942
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-1-bow.webp",
+      "sha256": "ffb899967de69d7cc0d6e3a8d370e64007a806d26391abcfe05ab7a114c9dc16",
+      "bytes": 48578
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-1-hold.webp",
+      "sha256": "00dfb223b428c3205a5ca648a3614a3dce9072fdcdab578dc99a89772bae338d",
+      "bytes": 49422
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-1-offer.webp",
+      "sha256": "66291fd280cfcf2ded614d67e49f0b9ee89531c36f3f5410c1f414c778a22668",
+      "bytes": 51224
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-1-prayer.webp",
+      "sha256": "412e22d314dc1544aae0b28992d1c2d7f0607a68f97b78a1f10046365c1d6fce",
+      "bytes": 45140
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-2-bow.webp",
+      "sha256": "e765689bee5d23c5da907ef6efb980612175dcff2e641d363994d666f940a473",
+      "bytes": 57538
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-2-hold.webp",
+      "sha256": "88db097629e4a20a3ac8c3b7b910574e30c3bceffe7f5e4ab6e1b6f7c2aef3e5",
+      "bytes": 59240
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-2-offer.webp",
+      "sha256": "09a7d45e3a2c4b95962705542885b269b8f35224b0284f65f3dda7b72c9c8242",
+      "bytes": 63042
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-2-prayer.webp",
+      "sha256": "0cebe381b881f4ebd6cc805303811fd8c0a1258fc239219c874cf08c544209b9",
+      "bytes": 53226
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-3-bow.webp",
+      "sha256": "06d1b6bfb91069711c053ccabf10b917c6e01001fccf05f7cf5cd6c6697b2a49",
+      "bytes": 51512
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-3-hold.webp",
+      "sha256": "0d988b3c4b86ad0db7b850c583349016806e57f5109a4704bd9852fb4b85e014",
+      "bytes": 51480
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-3-offer.webp",
+      "sha256": "e813050b42ac9b482a93c5913e4af5e08d8126386ba8eec10e983a4be5c833a6",
+      "bytes": 53416
+    },
+    {
+      "path": "Pawradise_Incense_Batch_21/player-3-prayer.webp",
+      "sha256": "c8dc6ba1c99c974b76ed07b8c48d6b409e89a098a0f42afb40148cb36bea6b6f",
+      "bytes": 47780
+    },
+    {
+      "path": "Pawradise_Ritual_Batch_22/player-0-slip-read.webp",
+      "sha256": "0f1b77307a3a4788277edb6258b19c5798e8973dcd4f9cab57ff751b456df2db",
+      "bytes": 33678
+    },
+    {
+      "path": "Pawradise_Ritual_Batch_22/player-0-stick-hold.webp",
+      "sha256": "856598e74c1d9f6ac14bc9b8f135c967237eb51ab410723e8a4d8f6108b50867",
+      "bytes": 33846
+    },
+    {
+      "path": "Pawradise_Ritual_Batch_22/player-0-tube-hold.webp",
+      "sha256": "65f695364ae63c2bdc80b073ba717d893a07dab01d33c025e6d72d9ad9f6e9aa",
+      "bytes": 35024
+    },
+    {
+      "path": "Pawradise_Ritual_Batch_22/player-1-coin-ready.webp",
+      "sha256": "db319565fe5c80765ec0dc47a1722c2b4a0f077f69141dbf14b671fc84f810e5",
+      "bytes": 27974
+    },
+    {
+      "path": "Pawradise_Ritual_Batch_22/player-1-coin-release.webp",
+      "sha256": "6d9fe7c0442e773e3d462c4f123ac98d9d479e191b369545f73fe067b6d0856a",
+      "bytes": 26692
+    },
+    {
+      "path": "Pawradise_Wish_Batch_24/player-1-wish-reach.webp",
+      "sha256": "23587a6546a7907d7b05d53f20a1f2fbb93168445e2855b3ee508b8e44a1b5ba",
+      "bytes": 25542
+    },
+    {
+      "path": "Pawradise_Moon_Batch_25/player-3-moon-lowered-hold.webp",
+      "sha256": "e9d5170775d41891ba9d2cfe06a41034d89e510f1ab57b806216115bbc522ac3",
+      "bytes": 45314
+    },
+    {
+      "path": "Pawradise_Moon_Batch_25/player-3-moon-raised-hold.webp",
+      "sha256": "e188728501542604172cbed91f67d418e7704702ac9c641acbd887812d58fe3c",
+      "bytes": 42000
+    },
+    {
+      "path": "Pawradise_Moon_Batch_25/player-3-moon-reaction.webp",
+      "sha256": "63ded9871566edbe07385e6464ae3b94b3fd97a75b2726d87d816d22d367fae1",
+      "bytes": 39820
+    },
+    {
+      "path": "Pawradise_Moon_Batch_25/player-3-moon-standing-hold.webp",
+      "sha256": "7edefec55b5b44a0a16a2ac52aaf306395e2f56488071449a7c303e301477c93",
+      "bytes": 40670
+    }
+  ],
+  "remaining": [
+    "Purification poses with original identities and separate basin",
+    "Complete two-handed stick shaking",
+    "Moon block release and two-block grip",
+    "Wish cord tying for all four",
+    "Complete additional traveller walk cycles",
+    "Full-body dining"
+  ],
+  "no_new_composite_in_runtime_package": true
+}

@@ -1,0 +1,1 @@
+Pawradise purification detail candidates. Recovered existing art, no new generation. Optional detail only; not an acceptance of the missing player motion. Do not replace full-body traveller or duplicate props.

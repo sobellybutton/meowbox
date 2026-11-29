@@ -1,0 +1,1202 @@
+[
+  {
+    "path": "batches-13-19/prepared/batch-13/assets/visual/staging/2026-11-29-handover-recovery/player-0-hold.webp",
+    "category": "candidate",
+    "sha256": "494038e6317ddf5a28f276946fb525d23cef023931578ae5c607131949dc622d",
+    "bytes": 20908,
+    "dimensions": [
+      176,
+      192
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-13/assets/visual/staging/2026-11-29-handover-recovery/player-0-present.webp",
+    "category": "candidate",
+    "sha256": "4c2f510785d0537972205b1495d40d0cd6fa8cc17934f4f029dab7286ccb6dde",
+    "bytes": 22452,
+    "dimensions": [
+      176,
+      192
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-13/assets/visual/staging/2026-11-29-handover-recovery/player-0-receive.webp",
+    "category": "candidate",
+    "sha256": "db47b72f97033bbe4b0a2d402c6e3661be7fc0c3263c523d0606fbcc6478e3af",
+    "bytes": 22422,
+    "dimensions": [
+      176,
+      192
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-13/assets/visual/staging/2026-11-29-handover-recovery/player-1-hold.webp",
+    "category": "candidate",
+    "sha256": "1287d3a831e20b030a24708e99a66d7051d9fe2bb135ea78a567be4fb87f3ebc",
+    "bytes": 18508,
+    "dimensions": [
+      176,
+      192
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-13/assets/visual/staging/2026-11-29-handover-recovery/player-1-present.webp",
+    "category": "candidate",
+    "sha256": "abf1b2c153839f1d38e2047fd21b8896c378453399f513244641c3c917f2ba3b",
+    "bytes": 19910,
+    "dimensions": [
+      176,
+      192
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-13/assets/visual/staging/2026-11-29-handover-recovery/player-1-receive.webp",
+    "category": "candidate",
+    "sha256": "8cda43a02e9ce60c9e3c6d95088dcf9f8e56647cb70151e10e66b23d42ff56de",
+    "bytes": 19672,
+    "dimensions": [
+      176,
+      192
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-13/assets/visual/staging/2026-11-29-handover-recovery/player-2-hold.webp",
+    "category": "candidate",
+    "sha256": "ccab721af385ebc5948ae763d15955956ed401330fb68269e0404493587eb442",
+    "bytes": 20718,
+    "dimensions": [
+      176,
+      192
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-13/assets/visual/staging/2026-11-29-handover-recovery/player-2-present.webp",
+    "category": "candidate",
+    "sha256": "f3cfff1016f215c1e58ac45ec31ce9da9555730480ef51992431281ff2fe7a17",
+    "bytes": 22598,
+    "dimensions": [
+      176,
+      192
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-13/assets/visual/staging/2026-11-29-handover-recovery/player-2-receive.webp",
+    "category": "candidate",
+    "sha256": "5d138824dd454c6241f15a066eded405be42f0b1c5db85ceabbbd45c1f1afa36",
+    "bytes": 22052,
+    "dimensions": [
+      176,
+      192
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-13/assets/visual/staging/2026-11-29-handover-recovery/player-3-hold.webp",
+    "category": "candidate",
+    "sha256": "9bb9844cc2975eff96931adea03ec189a0ec71ec18d485d58b2c2ff7f193c036",
+    "bytes": 21076,
+    "dimensions": [
+      176,
+      192
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-13/assets/visual/staging/2026-11-29-handover-recovery/player-3-present.webp",
+    "category": "candidate",
+    "sha256": "3b22f6ae34083f6297b083cf8b5806f1da6bfffbdc541817a4d6a52d3f4eb2b4",
+    "bytes": 23452,
+    "dimensions": [
+      176,
+      192
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-13/assets/visual/staging/2026-11-29-handover-recovery/player-3-receive.webp",
+    "category": "candidate",
+    "sha256": "7514b476f16b14d18a28be964b1acedf5b51a4caeef1ec45d6fc43b35f739bb8",
+    "bytes": 23210,
+    "dimensions": [
+      176,
+      192
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-17/koi-swim-00.webp",
+    "category": "candidate",
+    "sha256": "dc90c230b4d00e93ce742781805fc2358c3e7fb7fa556441ab3a39ea264a8117",
+    "bytes": 8062,
+    "dimensions": [
+      144,
+      96
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-17/koi-swim-01.webp",
+    "category": "candidate",
+    "sha256": "5619fbc83d6ee669e4c32bff8f44483b07547cbddc98dff8dcfdf9778644b6ce",
+    "bytes": 7976,
+    "dimensions": [
+      144,
+      96
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-17/koi-swim-02.webp",
+    "category": "candidate",
+    "sha256": "9f8b12a68a20dc117628f8b4c5081b1671398b390353f9dd7588873b5b54c8fb",
+    "bytes": 8050,
+    "dimensions": [
+      144,
+      96
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-17/koi-swim-03.webp",
+    "category": "candidate",
+    "sha256": "9728b32cbbb1088d77bad78dc824ac886d53ec1d1e4d0c4eb49cef111eec7cd7",
+    "bytes": 8102,
+    "dimensions": [
+      144,
+      96
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-17/koi-swim-04.webp",
+    "category": "candidate",
+    "sha256": "5606d1d6f29f01b34eae0de6fc93f39a8b05fcbb7458c006db17eb2a20e9c6ac",
+    "bytes": 8078,
+    "dimensions": [
+      144,
+      96
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-17/koi-swim-05.webp",
+    "category": "candidate",
+    "sha256": "9975007905150d4ba7e7bebb7463a43dfdb9fde47b97baeca8120b0b5349be3e",
+    "bytes": 8136,
+    "dimensions": [
+      144,
+      96
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-17/koi-swim-06.webp",
+    "category": "candidate",
+    "sha256": "e80b0937bb45c631c4f312aede4f66311b2f2ab9929141b2364810715487670a",
+    "bytes": 8070,
+    "dimensions": [
+      144,
+      96
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-17/koi-swim-07.webp",
+    "category": "candidate",
+    "sha256": "ec77bd4c8777bdf01cc537476ccfcdf3ed18e446db0593517c4ae86e5e6bcad4",
+    "bytes": 8096,
+    "dimensions": [
+      144,
+      96
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-17/source-isolated.webp",
+    "category": "reference",
+    "sha256": "b060f47affbd9597112a8291b8d7546726a982fd708e83d9f2a12dd97458eda7",
+    "bytes": 8100,
+    "dimensions": [
+      144,
+      96
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/blue-coat-glasses/back.webp",
+    "category": "roster candidate",
+    "sha256": "96ad3433da1eecac267590241fc85b5fd22916a4d512f93793c7e7011cbe16f4",
+    "bytes": 32192,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/blue-coat-glasses/front.webp",
+    "category": "roster candidate",
+    "sha256": "b0ebf09e6f97ad01843cc846769298c55bd9cca92e70a1831d35e922d81dcc33",
+    "bytes": 34280,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/blue-coat-glasses/left.webp",
+    "category": "roster candidate",
+    "sha256": "d198ffa619b53ac6b1859d2b86ae6f84cd776d601cac52ca618be916945179cb",
+    "bytes": 31384,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/blue-coat-glasses/right.webp",
+    "category": "roster candidate",
+    "sha256": "3920e9b7bc1c40040fef643b557f0db3f9b8a1d4e5ecd46a6de3233c8137ba5b",
+    "bytes": 30558,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/blue-floral-kimono/back.webp",
+    "category": "roster candidate",
+    "sha256": "0c07fa1ce1835e90132b83feb9db21a61cd8288c8218ab2662d90a11c826823b",
+    "bytes": 37406,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/blue-floral-kimono/front.webp",
+    "category": "roster candidate",
+    "sha256": "846f5a4c9d1505a695b53e5ad3c909def88d1d8ed57dcdb59ffcd92b1d0946c3",
+    "bytes": 41516,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/blue-floral-kimono/left.webp",
+    "category": "roster candidate",
+    "sha256": "9875eace356588e57b79d08331c9e4a557d7c148b5f26712da27f78ffd356ecb",
+    "bytes": 36464,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/blue-floral-kimono/right.webp",
+    "category": "roster candidate",
+    "sha256": "18c76239edd422b38bdaa0c40ca7422aa3dc8eff48f7e4396b5471218a189200",
+    "bytes": 37930,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/floral-scarf/back.webp",
+    "category": "roster candidate",
+    "sha256": "68639c6059928bffdb3b6fd6ed9e7e10782d448a347e319dea7822e8d9e90883",
+    "bytes": 32946,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/floral-scarf/front.webp",
+    "category": "roster candidate",
+    "sha256": "cd9f99c31d94254b1e0c8a1cb7061f347e0143c90c7e25cc5306c9d53d7996be",
+    "bytes": 35130,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/floral-scarf/left.webp",
+    "category": "roster candidate",
+    "sha256": "0c92cb8e5bd09059c369dfcaa5588f9b38a0c0d3ab305f67cffaab3fb0fb77a6",
+    "bytes": 30636,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/floral-scarf/right.webp",
+    "category": "roster candidate",
+    "sha256": "cf38aae9ca120c27831ed70f19168f78faca960e5991ae701365f7f411b0ccb9",
+    "bytes": 30526,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/green-beanie/back.webp",
+    "category": "roster candidate",
+    "sha256": "8d68dab02c11c6bcf6e1b4d7312a88feb94a60ea96dfa5c585344babc29405f5",
+    "bytes": 30444,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/green-beanie/front.webp",
+    "category": "roster candidate",
+    "sha256": "fdb3619f06ca496f0375f4246eeb79897972d312547a8584f6f1f7f7a990bf9c",
+    "bytes": 35498,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/green-beanie/left.webp",
+    "category": "roster candidate",
+    "sha256": "74c81debf35b85f62b8b4706004071587d39b5b1d029f4ff933181babcceb282",
+    "bytes": 30368,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/green-beanie/right.webp",
+    "category": "roster candidate",
+    "sha256": "4a75e5c0f43bc980b5531ea4c59421d2e65cdd1fb03aaf8be0b0d3b258cfc543",
+    "bytes": 30414,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/lavender-bucket-hat/back.webp",
+    "category": "roster candidate",
+    "sha256": "162a456f540c96ada6269f6de075849eaecc1ea73c64ee8e8d48bdc578b09921",
+    "bytes": 32470,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/lavender-bucket-hat/front.webp",
+    "category": "roster candidate",
+    "sha256": "5547b3c479a589e3ec990948b576cc59ab3a8a96c8cccfe77f5897cd7b59aee4",
+    "bytes": 37844,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/lavender-bucket-hat/left.webp",
+    "category": "roster candidate",
+    "sha256": "3c245820ef0cf31fa1f114dfbc864347b9235c204841a16f21393abed4fcd19b",
+    "bytes": 31840,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/lavender-bucket-hat/right.webp",
+    "category": "roster candidate",
+    "sha256": "42798e20dcf76cf8bbb0cc1b756992ccb59939cda40dc771459ddf49e639ef2a",
+    "bytes": 30612,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/pink-braids/back.webp",
+    "category": "roster candidate",
+    "sha256": "a0615cec24fd1f49f67d9f97abe65fca707c1f2a0f55d150d43b263bced2287f",
+    "bytes": 33636,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/pink-braids/front.webp",
+    "category": "roster candidate",
+    "sha256": "1d2e43dc1faf00beff795a890b65dfc41c5c8dd6284cc5863a9c33700d07b2f3",
+    "bytes": 36656,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/pink-braids/left.webp",
+    "category": "roster candidate",
+    "sha256": "9b4ccad241b09b856182c318979206fbab59c73bb6e8a0fdda5e1021bcb9879f",
+    "bytes": 30760,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/pink-braids/right.webp",
+    "category": "roster candidate",
+    "sha256": "d86ae36a2df0e1ed46b7b085e6a4cff203c1c5c960698e5c9f6e7d1886b53c34",
+    "bytes": 31246,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/sunhat-shawl/back.webp",
+    "category": "roster candidate",
+    "sha256": "f3e30388ad5f56553fc03c68cc6ab8da9d0396c6fb2d926828951773c39f8453",
+    "bytes": 42950,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/sunhat-shawl/front.webp",
+    "category": "roster candidate",
+    "sha256": "8be5508ac87dc86c27e87c8bf260c1509da4b56fd3ba5b57770e66f76cd9a508",
+    "bytes": 49008,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/sunhat-shawl/left.webp",
+    "category": "roster candidate",
+    "sha256": "714e9ded4e581a1f8c372c2c9fac746629ff0148580812aa0de285ffeec6a09c",
+    "bytes": 38366,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/sunhat-shawl/right.webp",
+    "category": "roster candidate",
+    "sha256": "6169e834affea7ac270cbcae6f8c994adf957e8b95a1f5c5f7b42641f02a01b1",
+    "bytes": 40184,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/trail-hiker/back.webp",
+    "category": "roster candidate",
+    "sha256": "1d29a90ff13874abcbe86394445f42a49f7ee209b7b3e2409e2ba519ea832106",
+    "bytes": 31354,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/trail-hiker/front.webp",
+    "category": "roster candidate",
+    "sha256": "297eb4edde6e8b9846a1ddcee5caac9748866e76e585a9e66e4880d106a287b6",
+    "bytes": 33278,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/trail-hiker/left.webp",
+    "category": "roster candidate",
+    "sha256": "fbde70b55a5236ecc1c5d2be8787f47ed057d346d40c52c0639ccdea83643896",
+    "bytes": 28596,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-18/trail-hiker/right.webp",
+    "category": "roster candidate",
+    "sha256": "3cbc818acc1081cdd285eeb068e2ae2d882aa420d17b3b6044de1ea8a2406eba",
+    "bytes": 29062,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-19/sprites/player-0-noodles-tabletop.webp",
+    "category": "candidate",
+    "sha256": "41dd83481d676bf98741fd9c4c2f518e245c1f7ac46737856de16914cc1b9548",
+    "bytes": 51132,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-19/sprites/player-0-tea-tabletop.webp",
+    "category": "candidate",
+    "sha256": "d395dc61609f9020df9782961ee6db65022529b9606a7a54e20542a2aa3761e8",
+    "bytes": 62936,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-19/sprites/player-1-noodles-tabletop.webp",
+    "category": "candidate",
+    "sha256": "8bebdde93844029b30364ba78c65e2ca124074b8c1ecc96daff4d41411f93c14",
+    "bytes": 43398,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-19/sprites/player-1-tea-tabletop.webp",
+    "category": "candidate",
+    "sha256": "67546a66763fde66dd8fb7a15f16c2052a7b5c315ed624c25a085d3e7eac7696",
+    "bytes": 55480,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-19/sprites/player-2-noodles-tabletop.webp",
+    "category": "candidate",
+    "sha256": "50ea18a19795cd5e6abcd9551a38adffbfe28bb16d3a16e2e2b140376838c695",
+    "bytes": 47516,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-19/sprites/player-2-tea-tabletop.webp",
+    "category": "candidate",
+    "sha256": "441f529aef97eb70cd0413ac7ff2c6b72d720aaa6481ce4d54b9a10f47e44777",
+    "bytes": 60458,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-19/sprites/player-3-noodles-tabletop.webp",
+    "category": "candidate",
+    "sha256": "fa799ed845aff03d45385bdc6f613fb6c434f522ef840bb6f63b7dd5fe1d9a04",
+    "bytes": 43880,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-13-19/prepared/batch-19/sprites/player-3-tea-tabletop.webp",
+    "category": "candidate",
+    "sha256": "8f7120c35f293358fa328347c01d9b95b8b79d7a7e3078fb0103600c346920ad",
+    "bytes": 57386,
+    "dimensions": [
+      256,
+      256
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/original-pink-dining/noodles-eat.webp",
+    "category": "candidate",
+    "sha256": "df14ff18524ab795bd9e53dd96cb4ba1e81a356ad9773d0baa5c020191ba3d1b",
+    "bytes": 53676,
+    "dimensions": [
+      256,
+      300
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/original-pink-dining/tea-hold.webp",
+    "category": "candidate",
+    "sha256": "04004d23759a294784ff5787c52bb894201601fa6b7eaa9405f2af7ebfbbb6a1",
+    "bytes": 50410,
+    "dimensions": [
+      256,
+      300
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/original-pink-dining/tea-sip.webp",
+    "category": "candidate",
+    "sha256": "4124b945814c418b608be8c6736533622dfff40bee6ceb8916acc2ae7627b5b2",
+    "bytes": 49838,
+    "dimensions": [
+      256,
+      300
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/purification/hands-together.webp",
+    "category": "candidate",
+    "sha256": "b8c3c1364e851b8ac243a3a1df4e58a4b5547699965ac7dfeb9faa1e47e9aabc",
+    "bytes": 9640,
+    "dimensions": [
+      160,
+      208
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/purification/rinse-contact.webp",
+    "category": "candidate",
+    "sha256": "54aa5e10a6c25aaeca67377343fac0ccbb4964825c321bb58471a295d7896c26",
+    "bytes": 19094,
+    "dimensions": [
+      160,
+      208
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/purification/scoop-contact.webp",
+    "category": "candidate",
+    "sha256": "69923a737f8537fb1cfbac7ca32228b5217a3d00a32db436a36d33f6d131dc7e",
+    "bytes": 22520,
+    "dimensions": [
+      160,
+      208
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-0-bow.webp",
+    "category": "candidate",
+    "sha256": "3721ff1790969ddb993f8666b2a0dfced9570f072dbe9a45f568b8f176db69e9",
+    "bytes": 54718,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-0-hold.webp",
+    "category": "candidate",
+    "sha256": "b9e59bd8c81e8fdfab2ac0d76def0a18358c44a9a358d3e3c9d51e4b846d894c",
+    "bytes": 55676,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-0-offer.webp",
+    "category": "candidate",
+    "sha256": "977b96de6a88d6bf1e633157e52e94df551c93f50b216245d9c3c8064e656d9d",
+    "bytes": 60564,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-0-prayer.webp",
+    "category": "candidate",
+    "sha256": "4b4cf0b2fc3845a4347aa2d6c193c6ebb63aa3a92408543a4dc1695fbe545891",
+    "bytes": 50942,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-1-bow.webp",
+    "category": "candidate",
+    "sha256": "ffb899967de69d7cc0d6e3a8d370e64007a806d26391abcfe05ab7a114c9dc16",
+    "bytes": 48578,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-1-hold.webp",
+    "category": "candidate",
+    "sha256": "00dfb223b428c3205a5ca648a3614a3dce9072fdcdab578dc99a89772bae338d",
+    "bytes": 49422,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-1-offer.webp",
+    "category": "candidate",
+    "sha256": "66291fd280cfcf2ded614d67e49f0b9ee89531c36f3f5410c1f414c778a22668",
+    "bytes": 51224,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-1-prayer.webp",
+    "category": "candidate",
+    "sha256": "412e22d314dc1544aae0b28992d1c2d7f0607a68f97b78a1f10046365c1d6fce",
+    "bytes": 45140,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-2-bow.webp",
+    "category": "candidate",
+    "sha256": "e765689bee5d23c5da907ef6efb980612175dcff2e641d363994d666f940a473",
+    "bytes": 57538,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-2-hold.webp",
+    "category": "candidate",
+    "sha256": "88db097629e4a20a3ac8c3b7b910574e30c3bceffe7f5e4ab6e1b6f7c2aef3e5",
+    "bytes": 59240,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-2-offer.webp",
+    "category": "candidate",
+    "sha256": "09a7d45e3a2c4b95962705542885b269b8f35224b0284f65f3dda7b72c9c8242",
+    "bytes": 63042,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-2-prayer.webp",
+    "category": "candidate",
+    "sha256": "0cebe381b881f4ebd6cc805303811fd8c0a1258fc239219c874cf08c544209b9",
+    "bytes": 53226,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-3-bow.webp",
+    "category": "candidate",
+    "sha256": "06d1b6bfb91069711c053ccabf10b917c6e01001fccf05f7cf5cd6c6697b2a49",
+    "bytes": 51512,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-3-hold.webp",
+    "category": "candidate",
+    "sha256": "0d988b3c4b86ad0db7b850c583349016806e57f5109a4704bd9852fb4b85e014",
+    "bytes": 51480,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-3-offer.webp",
+    "category": "candidate",
+    "sha256": "e813050b42ac9b482a93c5913e4af5e08d8126386ba8eec10e983a4be5c833a6",
+    "bytes": 53416,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-3-prayer.webp",
+    "category": "candidate",
+    "sha256": "c8dc6ba1c99c974b76ed07b8c48d6b409e89a098a0f42afb40148cb36bea6b6f",
+    "bytes": 47780,
+    "dimensions": [
+      512,
+      560
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Moon_Batch_25/player-3-moon-lowered-hold.webp",
+    "category": "candidate",
+    "sha256": "e9d5170775d41891ba9d2cfe06a41034d89e510f1ab57b806216115bbc522ac3",
+    "bytes": 45314,
+    "dimensions": [
+      224,
+      256
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Moon_Batch_25/player-3-moon-raised-hold.webp",
+    "category": "candidate",
+    "sha256": "e188728501542604172cbed91f67d418e7704702ac9c641acbd887812d58fe3c",
+    "bytes": 42000,
+    "dimensions": [
+      224,
+      256
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Moon_Batch_25/player-3-moon-reaction.webp",
+    "category": "candidate",
+    "sha256": "63ded9871566edbe07385e6464ae3b94b3fd97a75b2726d87d816d22d367fae1",
+    "bytes": 39820,
+    "dimensions": [
+      224,
+      256
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Moon_Batch_25/player-3-moon-standing-hold.webp",
+    "category": "candidate",
+    "sha256": "7edefec55b5b44a0a16a2ac52aaf306395e2f56488071449a7c303e301477c93",
+    "bytes": 40670,
+    "dimensions": [
+      224,
+      256
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Ritual_Batch_22/player-0-slip-read.webp",
+    "category": "candidate",
+    "sha256": "0f1b77307a3a4788277edb6258b19c5798e8973dcd4f9cab57ff751b456df2db",
+    "bytes": 33678,
+    "dimensions": [
+      192,
+      224
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Ritual_Batch_22/player-0-stick-hold.webp",
+    "category": "candidate",
+    "sha256": "856598e74c1d9f6ac14bc9b8f135c967237eb51ab410723e8a4d8f6108b50867",
+    "bytes": 33846,
+    "dimensions": [
+      192,
+      224
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Ritual_Batch_22/player-0-tube-hold.webp",
+    "category": "candidate",
+    "sha256": "65f695364ae63c2bdc80b073ba717d893a07dab01d33c025e6d72d9ad9f6e9aa",
+    "bytes": 35024,
+    "dimensions": [
+      192,
+      224
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Ritual_Batch_22/player-1-coin-ready.webp",
+    "category": "candidate",
+    "sha256": "db319565fe5c80765ec0dc47a1722c2b4a0f077f69141dbf14b671fc84f810e5",
+    "bytes": 27974,
+    "dimensions": [
+      192,
+      224
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Ritual_Batch_22/player-1-coin-release.webp",
+    "category": "candidate",
+    "sha256": "6d9fe7c0442e773e3d462c4f123ac98d9d479e191b369545f73fe067b6d0856a",
+    "bytes": 26692,
+    "dimensions": [
+      192,
+      224
+    ]
+  },
+  {
+    "path": "batches-21-onwards/candidate/ritual-21-25/Pawradise_Wish_Batch_24/player-1-wish-reach.webp",
+    "category": "candidate",
+    "sha256": "23587a6546a7907d7b05d53f20a1f2fbb93168445e2855b3ee508b8e44a1b5ba",
+    "bytes": 25542,
+    "dimensions": [
+      192,
+      200
+    ]
+  },
+  {
+    "path": "batches-21-onwards/outfit-variant/alternate-dining/alternate-candidate/brunette-noodle-alternate.webp",
+    "category": "optional outfit",
+    "sha256": "6317ab1f6d83ccf7e1255f4972ce3c35c6c0a84046dc2225bb3b59b6504f2bf9",
+    "bytes": 55126,
+    "dimensions": [
+      256,
+      300
+    ]
+  },
+  {
+    "path": "batches-21-onwards/outfit-variant/glasses-noodle/player-1-noodle-eat-variant.webp",
+    "category": "optional outfit",
+    "sha256": "d3efc5f497e7a8001936d2577a7d2fcd7077361fb090e9d113be0e6806581b18",
+    "bytes": 46988,
+    "dimensions": [
+      256,
+      300
+    ]
+  },
+  {
+    "path": "batches-21-onwards/outfit-variant/glasses-tea/player-1-tea-sip.webp",
+    "category": "optional outfit",
+    "sha256": "e2875953c72623652b06c267f8d2506a109445f0f106b85e75fbda7b68ddbd82",
+    "bytes": 45518,
+    "dimensions": [
+      256,
+      300
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/down-0.webp",
+    "category": "roster candidate",
+    "sha256": "fdba85212fd9df51ed443b9416b67c3f5e23f8d0eaf3b563586d7f89738d6400",
+    "bytes": 37060,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/down-1.webp",
+    "category": "roster candidate",
+    "sha256": "a47ad23be14d818258b53a10579599fc5b004cabf5455fedddc4afbce3e50ff1",
+    "bytes": 36014,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/down-2.webp",
+    "category": "roster candidate",
+    "sha256": "3cfe0ad0c54ebce0b944c899cba43fbfbd09a5bae75c34c40612dc85a04f35a3",
+    "bytes": 35580,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/down-3.webp",
+    "category": "roster candidate",
+    "sha256": "43f08e43f468ece4477ef2a9376eb3eb43949c91968fb17ac9874ac126daaedd",
+    "bytes": 36744,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/idle.webp",
+    "category": "roster candidate",
+    "sha256": "61741e8bbdfa7a74a075cb9aaac42caedc5780ff177ba76b1d57fc77d3d3008d",
+    "bytes": 40050,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/reach.webp",
+    "category": "roster candidate",
+    "sha256": "d0aab76a509a8422064f51f9bb6a6f125b6ab72084d9dad68fa8d4d56439dd62",
+    "bytes": 44840,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/right-0.webp",
+    "category": "roster candidate",
+    "sha256": "f277662a8af7327ad52bf7b54fdf803a191d1b8274ff27f4c29801143451a75a",
+    "bytes": 34248,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/right-1.webp",
+    "category": "roster candidate",
+    "sha256": "fb88bcde8bd361dc02a6eb42a4a1fd7a26eace0adcbcba3590df9dcf38b2d728",
+    "bytes": 40796,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/right-2.webp",
+    "category": "roster candidate",
+    "sha256": "e0766961cf872504675aa55dc3abc59995e204a767fd1826e0c0564fbfc74cbd",
+    "bytes": 42230,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/right-3.webp",
+    "category": "roster candidate",
+    "sha256": "7140b3b424087fc6599fd20ed381b7365e78925ac68eb48c62f2a90c634f164e",
+    "bytes": 37158,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/seated.webp",
+    "category": "roster candidate",
+    "sha256": "c481c1636fbde2317fe962ce2e75a8757739fd54d045c464eac00b4fa8894360",
+    "bytes": 40356,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/up-0.webp",
+    "category": "roster candidate",
+    "sha256": "e94fe783405e5a47ff33149ef94e98fddb7596113334451faf942e5030294a31",
+    "bytes": 37344,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/up-1.webp",
+    "category": "roster candidate",
+    "sha256": "945faf401e3f750306bf62a475a9c122af899a55daf2e46528bd07e35c8bc114",
+    "bytes": 34124,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/up-2.webp",
+    "category": "roster candidate",
+    "sha256": "576d449d553b3b7a48f3034fb5cdd3b7553849f6fc8ba0caee085b8718838da9",
+    "bytes": 34146,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/up-3.webp",
+    "category": "roster candidate",
+    "sha256": "d71a51b2ef6f7b039befbe3b702967b2db89cf1a904822479f5eb4dedc512126",
+    "bytes": 34848,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "batches-21-onwards/roster-candidate/olive-traveller/olive-traveller/wave.webp",
+    "category": "roster candidate",
+    "sha256": "f17dbb100cd4383e057416204cbbe5fdea08fdbbf97ebbe499456e780196c85e",
+    "bytes": 42760,
+    "dimensions": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "optional-costume-illustrations/moon-release/cap-green.webp",
+    "category": "optional outfit",
+    "sha256": "6145206f6fb7f1719f7ba1eab21a29d6836ad0710cf1089fd53c095385d4854d",
+    "bytes": 18946,
+    "dimensions": [
+      111,
+      133
+    ]
+  },
+  {
+    "path": "optional-costume-illustrations/moon-release/glasses-blue.webp",
+    "category": "optional outfit",
+    "sha256": "de86908b8ef2b546ad72647416170ef643a11f3e15fecf55c4795a03a80ad20c",
+    "bytes": 18988,
+    "dimensions": [
+      109,
+      133
+    ]
+  },
+  {
+    "path": "optional-costume-illustrations/moon-release/pink-floral.webp",
+    "category": "optional outfit",
+    "sha256": "c50687e7640f6b45032450f14ffa87c7246b868e8b34dea25d8f8b58989280a3",
+    "bytes": 20848,
+    "dimensions": [
+      108,
+      137
+    ]
+  },
+  {
+    "path": "optional-costume-illustrations/moon-release/sunhat-blue.webp",
+    "category": "optional outfit",
+    "sha256": "4c7b5669977a40a7ccc3d31c696f2af69967dac1950f2045fa4561a64ee4a1b1",
+    "bytes": 19342,
+    "dimensions": [
+      109,
+      131
+    ]
+  },
+  {
+    "path": "reference-only/ladle-and-incense-choreography.webp",
+    "category": "reference",
+    "sha256": "d5564c11a15ce6be44a258cb64986a7e52b1a52efdbf5bb073e2699a51eea670",
+    "bytes": 957316,
+    "dimensions": [
+      1774,
+      887
+    ]
+  },
+  {
+    "path": "reference-only/moon-release-and-wish-reference.webp",
+    "category": "reference",
+    "sha256": "c7e93453cd46e62739296122843194426358618e0b92e9b272185e64241bfa5f",
+    "bytes": 823272,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  {
+    "path": "reference-only/purification-and-wish-choreography.webp",
+    "category": "reference",
+    "sha256": "d109b5fb4ea3d57e2c6acda987ca5469d93fd90a498cdf72c89a18d80e9a641b",
+    "bytes": 685044,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  {
+    "path": "reference-only/ritual-choreography-and-dining.webp",
+    "category": "reference",
+    "sha256": "24e01607b1fa124753f0bca461947c3536a9988819a31391aecc8008e893e58a",
+    "bytes": 930080,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  }
+]

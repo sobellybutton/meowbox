@@ -1,0 +1,1 @@
+Use with existing Batch 13 sprites. This package intentionally contains no duplicate WebP files. All 12 source filenames and SHA256 hashes are listed in contact-reuse.json. Reuse only after identity and actual contact review. The release sequence is an interim candidate, not final animation.

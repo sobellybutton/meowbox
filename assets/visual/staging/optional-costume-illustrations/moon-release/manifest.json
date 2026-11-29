@@ -1,0 +1,66 @@
+[
+  {
+    "file": "optional-costume-illustrations/moon-release/pink-floral.webp",
+    "source": "a_clean_high_detail_sprite_sheet_game_asset_she.png",
+    "source_crop": [
+      250,
+      511,
+      370,
+      655
+    ],
+    "dimensions": [
+      108,
+      137
+    ],
+    "status": "optional costume illustration / choreography reference, NOT original avatar animation",
+    "note": "Kneeling release pose; outfit differs from registered avatar. Small native crop; do not enlarge or activate for existing avatar."
+  },
+  {
+    "file": "optional-costume-illustrations/moon-release/glasses-blue.webp",
+    "source": "a_clean_high_detail_sprite_sheet_game_asset_she.png",
+    "source_crop": [
+      563,
+      511,
+      681,
+      655
+    ],
+    "dimensions": [
+      109,
+      133
+    ],
+    "status": "optional costume illustration / choreography reference, NOT original avatar animation",
+    "note": "Kneeling release pose; outfit differs from registered avatar. Small native crop; do not enlarge or activate for existing avatar."
+  },
+  {
+    "file": "optional-costume-illustrations/moon-release/cap-green.webp",
+    "source": "a_clean_high_detail_sprite_sheet_game_asset_she.png",
+    "source_crop": [
+      915,
+      512,
+      1036,
+      655
+    ],
+    "dimensions": [
+      111,
+      133
+    ],
+    "status": "optional costume illustration / choreography reference, NOT original avatar animation",
+    "note": "Kneeling release pose; outfit differs from registered avatar. Small native crop; do not enlarge or activate for existing avatar."
+  },
+  {
+    "file": "optional-costume-illustrations/moon-release/sunhat-blue.webp",
+    "source": "a_clean_high_detail_sprite_sheet_game_asset_she.png",
+    "source_crop": [
+      1271,
+      512,
+      1394,
+      655
+    ],
+    "dimensions": [
+      109,
+      131
+    ],
+    "status": "optional costume illustration / choreography reference, NOT original avatar animation",
+    "note": "Kneeling release pose; outfit differs from registered avatar. Small native crop; do not enlarge or activate for existing avatar."
+  }
+]

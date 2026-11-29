@@ -1,0 +1,296 @@
+{
+  "status": "reuse proposal, not integrated",
+  "source": "Batch 13 exact existing pixels, no new sprite files",
+  "players": [
+    {
+      "player": 0,
+      "frames": [
+        {
+          "phase": "hold",
+          "source_filename": "player-0-hold.webp",
+          "source_package": "Pawradise_Handover_Batch_13.zip",
+          "sha256": "494038e6317ddf5a28f276946fb525d23cef023931578ae5c607131949dc622d",
+          "canvas": [
+            176,
+            192
+          ],
+          "nominal_foot": [
+            88,
+            184
+          ],
+          "estimated_hand_anchor": [
+            105,
+            94
+          ],
+          "hand_anchor_alpha": 250
+        },
+        {
+          "phase": "present",
+          "source_filename": "player-0-present.webp",
+          "source_package": "Pawradise_Handover_Batch_13.zip",
+          "sha256": "4c2f510785d0537972205b1495d40d0cd6fa8cc17934f4f029dab7286ccb6dde",
+          "canvas": [
+            176,
+            192
+          ],
+          "nominal_foot": [
+            88,
+            184
+          ],
+          "estimated_hand_anchor": [
+            148,
+            76
+          ],
+          "hand_anchor_alpha": 248
+        },
+        {
+          "phase": "receive",
+          "source_filename": "player-0-receive.webp",
+          "source_package": "Pawradise_Handover_Batch_13.zip",
+          "sha256": "db47b72f97033bbe4b0a2d402c6e3661be7fc0c3263c523d0606fbcc6478e3af",
+          "canvas": [
+            176,
+            192
+          ],
+          "nominal_foot": [
+            88,
+            184
+          ],
+          "estimated_hand_anchor": [
+            130,
+            108
+          ],
+          "hand_anchor_alpha": 249
+        }
+      ]
+    },
+    {
+      "player": 1,
+      "frames": [
+        {
+          "phase": "hold",
+          "source_filename": "player-1-hold.webp",
+          "source_package": "Pawradise_Handover_Batch_13.zip",
+          "sha256": "1287d3a831e20b030a24708e99a66d7051d9fe2bb135ea78a567be4fb87f3ebc",
+          "canvas": [
+            176,
+            192
+          ],
+          "nominal_foot": [
+            88,
+            184
+          ],
+          "estimated_hand_anchor": [
+            102,
+            100
+          ],
+          "hand_anchor_alpha": 251
+        },
+        {
+          "phase": "present",
+          "source_filename": "player-1-present.webp",
+          "source_package": "Pawradise_Handover_Batch_13.zip",
+          "sha256": "abf1b2c153839f1d38e2047fd21b8896c378453399f513244641c3c917f2ba3b",
+          "canvas": [
+            176,
+            192
+          ],
+          "nominal_foot": [
+            88,
+            184
+          ],
+          "estimated_hand_anchor": [
+            148,
+            89
+          ],
+          "hand_anchor_alpha": 247
+        },
+        {
+          "phase": "receive",
+          "source_filename": "player-1-receive.webp",
+          "source_package": "Pawradise_Handover_Batch_13.zip",
+          "sha256": "8cda43a02e9ce60c9e3c6d95088dcf9f8e56647cb70151e10e66b23d42ff56de",
+          "canvas": [
+            176,
+            192
+          ],
+          "nominal_foot": [
+            88,
+            184
+          ],
+          "estimated_hand_anchor": [
+            129,
+            118
+          ],
+          "hand_anchor_alpha": 248
+        }
+      ]
+    },
+    {
+      "player": 2,
+      "frames": [
+        {
+          "phase": "hold",
+          "source_filename": "player-2-hold.webp",
+          "source_package": "Pawradise_Handover_Batch_13.zip",
+          "sha256": "ccab721af385ebc5948ae763d15955956ed401330fb68269e0404493587eb442",
+          "canvas": [
+            176,
+            192
+          ],
+          "nominal_foot": [
+            88,
+            184
+          ],
+          "estimated_hand_anchor": [
+            105,
+            109
+          ],
+          "hand_anchor_alpha": 249
+        },
+        {
+          "phase": "present",
+          "source_filename": "player-2-present.webp",
+          "source_package": "Pawradise_Handover_Batch_13.zip",
+          "sha256": "f3cfff1016f215c1e58ac45ec31ce9da9555730480ef51992431281ff2fe7a17",
+          "canvas": [
+            176,
+            192
+          ],
+          "nominal_foot": [
+            88,
+            184
+          ],
+          "estimated_hand_anchor": [
+            148,
+            94
+          ],
+          "hand_anchor_alpha": 249
+        },
+        {
+          "phase": "receive",
+          "source_filename": "player-2-receive.webp",
+          "source_package": "Pawradise_Handover_Batch_13.zip",
+          "sha256": "5d138824dd454c6241f15a066eded405be42f0b1c5db85ceabbbd45c1f1afa36",
+          "canvas": [
+            176,
+            192
+          ],
+          "nominal_foot": [
+            88,
+            184
+          ],
+          "estimated_hand_anchor": [
+            134,
+            124
+          ],
+          "hand_anchor_alpha": 246
+        }
+      ]
+    },
+    {
+      "player": 3,
+      "frames": [
+        {
+          "phase": "hold",
+          "source_filename": "player-3-hold.webp",
+          "source_package": "Pawradise_Handover_Batch_13.zip",
+          "sha256": "9bb9844cc2975eff96931adea03ec189a0ec71ec18d485d58b2c2ff7f193c036",
+          "canvas": [
+            176,
+            192
+          ],
+          "nominal_foot": [
+            88,
+            184
+          ],
+          "estimated_hand_anchor": [
+            105,
+            94
+          ],
+          "hand_anchor_alpha": 252
+        },
+        {
+          "phase": "present",
+          "source_filename": "player-3-present.webp",
+          "source_package": "Pawradise_Handover_Batch_13.zip",
+          "sha256": "3b22f6ae34083f6297b083cf8b5806f1da6bfffbdc541817a4d6a52d3f4eb2b4",
+          "canvas": [
+            176,
+            192
+          ],
+          "nominal_foot": [
+            88,
+            184
+          ],
+          "estimated_hand_anchor": [
+            148,
+            83
+          ],
+          "hand_anchor_alpha": 248
+        },
+        {
+          "phase": "receive",
+          "source_filename": "player-3-receive.webp",
+          "source_package": "Pawradise_Handover_Batch_13.zip",
+          "sha256": "7514b476f16b14d18a28be964b1acedf5b51a4caeef1ec45d6fc43b35f739bb8",
+          "canvas": [
+            176,
+            192
+          ],
+          "nominal_foot": [
+            88,
+            184
+          ],
+          "estimated_hand_anchor": [
+            134,
+            111
+          ],
+          "hand_anchor_alpha": 243
+        }
+      ]
+    }
+  ],
+  "actions": {
+    "moon_blocks": {
+      "sequence": [
+        {
+          "phase": "hold",
+          "duration_ms": 220
+        },
+        {
+          "phase": "present",
+          "duration_ms": 180,
+          "release_at_ms": 0
+        },
+        {
+          "phase": "receive",
+          "duration_ms": 240
+        }
+      ],
+      "notes": "Approximate standing release gesture: partially open fingers, not true two-handed toss. Render independent existing blocks at hand anchor before release; detach both immediately on release, preserve existing result/physics. Do not use alongside baked-prop holding art. Return to existing idle."
+    },
+    "coin_toss": {
+      "sequence": [
+        "receive",
+        "hold",
+        "present",
+        "receive"
+      ],
+      "notes": "Release independent existing coin at present anchor. Preserve existing aiming and strength mechanics."
+    },
+    "shelf_placement": {
+      "sequence": [
+        "hold",
+        "present",
+        "receive"
+      ],
+      "notes": "Use existing prop layer and shelf depth; only shoulder-height contact. No dedicated tying or overhead reach."
+    }
+  },
+  "limitations": [
+    "Anchor points estimated visually in source-pixel coordinates; alpha check is not semantic contact validation.",
+    "Clothes and proportions differ from some active avatars. Compare live identities and reject unsuitable replacements.",
+    "No true two-hand release or purification motion created. No runtime or browser acceptance."
+  ]
+}

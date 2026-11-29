@@ -1,0 +1,414 @@
+{
+  "status": "candidate only; not selectable or integrated",
+  "identity": "olive scarf traveller (alternate adult proportions; not one of the eight chibi turnaround designs)",
+  "source": "Watercolour Traveller Sprite Sheet.png",
+  "source_sha256": "fed6e6e49d222bc163194befd7042a7d0de5014d2a420141562df828f254fdf5",
+  "assets": [
+    {
+      "file": "down-0.webp",
+      "source_crop": [
+        0,
+        0,
+        319,
+        308
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        105,
+        17,
+        216,
+        309
+      ],
+      "sha256": "fdba85212fd9df51ed443b9416b67c3f5e23f8d0eaf3b563586d7f89738d6400",
+      "pose": "down-0"
+    },
+    {
+      "file": "down-1.webp",
+      "source_crop": [
+        319,
+        0,
+        638,
+        308
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        111,
+        18,
+        215,
+        310
+      ],
+      "sha256": "a47ad23be14d818258b53a10579599fc5b004cabf5455fedddc4afbce3e50ff1",
+      "pose": "down-1"
+    },
+    {
+      "file": "down-2.webp",
+      "source_crop": [
+        638,
+        0,
+        956,
+        308
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        109,
+        17,
+        210,
+        309
+      ],
+      "sha256": "3cfe0ad0c54ebce0b944c899cba43fbfbd09a5bae75c34c40612dc85a04f35a3",
+      "pose": "down-2"
+    },
+    {
+      "file": "down-3.webp",
+      "source_crop": [
+        956,
+        0,
+        1275,
+        308
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        108,
+        19,
+        215,
+        310
+      ],
+      "sha256": "43f08e43f468ece4477ef2a9376eb3eb43949c91968fb17ac9874ac126daaedd",
+      "pose": "down-3"
+    },
+    {
+      "file": "right-0.webp",
+      "source_crop": [
+        0,
+        308,
+        319,
+        617
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        114,
+        28,
+        213,
+        310
+      ],
+      "sha256": "f277662a8af7327ad52bf7b54fdf803a191d1b8274ff27f4c29801143451a75a",
+      "pose": "right-0"
+    },
+    {
+      "file": "right-1.webp",
+      "source_crop": [
+        319,
+        308,
+        638,
+        617
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        93,
+        28,
+        256,
+        310
+      ],
+      "sha256": "fb88bcde8bd361dc02a6eb42a4a1fd7a26eace0adcbcba3590df9dcf38b2d728",
+      "pose": "right-1"
+    },
+    {
+      "file": "right-2.webp",
+      "source_crop": [
+        638,
+        308,
+        956,
+        617
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        71,
+        28,
+        253,
+        309
+      ],
+      "sha256": "e0766961cf872504675aa55dc3abc59995e204a767fd1826e0c0564fbfc74cbd",
+      "pose": "right-2"
+    },
+    {
+      "file": "right-3.webp",
+      "source_crop": [
+        956,
+        308,
+        1275,
+        617
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        91,
+        28,
+        215,
+        310
+      ],
+      "sha256": "7140b3b424087fc6599fd20ed381b7365e78925ac68eb48c62f2a90c634f164e",
+      "pose": "right-3"
+    },
+    {
+      "file": "up-0.webp",
+      "source_crop": [
+        0,
+        617,
+        319,
+        926
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        105,
+        26,
+        216,
+        309
+      ],
+      "sha256": "e94fe783405e5a47ff33149ef94e98fddb7596113334451faf942e5030294a31",
+      "pose": "up-0"
+    },
+    {
+      "file": "up-1.webp",
+      "source_crop": [
+        319,
+        617,
+        638,
+        926
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        105,
+        29,
+        212,
+        310
+      ],
+      "sha256": "945faf401e3f750306bf62a475a9c122af899a55daf2e46528bd07e35c8bc114",
+      "pose": "up-1"
+    },
+    {
+      "file": "up-2.webp",
+      "source_crop": [
+        638,
+        617,
+        956,
+        926
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        108,
+        30,
+        214,
+        310
+      ],
+      "sha256": "576d449d553b3b7a48f3034fb5cdd3b7553849f6fc8ba0caee085b8718838da9",
+      "pose": "up-2"
+    },
+    {
+      "file": "up-3.webp",
+      "source_crop": [
+        956,
+        617,
+        1275,
+        926
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        100,
+        31,
+        213,
+        309
+      ],
+      "sha256": "d71a51b2ef6f7b039befbe3b702967b2db89cf1a904822479f5eb4dedc512126",
+      "pose": "up-3"
+    },
+    {
+      "file": "idle.webp",
+      "source_crop": [
+        0,
+        926,
+        319,
+        1234
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        108,
+        16,
+        212,
+        309
+      ],
+      "sha256": "61741e8bbdfa7a74a075cb9aaac42caedc5780ff177ba76b1d57fc77d3d3008d",
+      "pose": "idle"
+    },
+    {
+      "file": "wave.webp",
+      "source_crop": [
+        319,
+        926,
+        638,
+        1234
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        92,
+        16,
+        212,
+        309
+      ],
+      "sha256": "f17dbb100cd4383e057416204cbbe5fdea08fdbbf97ebbe499456e780196c85e",
+      "pose": "wave"
+    },
+    {
+      "file": "seated.webp",
+      "source_crop": [
+        638,
+        926,
+        956,
+        1234
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        90,
+        49,
+        249,
+        309
+      ],
+      "sha256": "c481c1636fbde2317fe962ce2e75a8757739fd54d045c464eac00b4fa8894360",
+      "pose": "seated"
+    },
+    {
+      "file": "reach.webp",
+      "source_crop": [
+        956,
+        926,
+        1275,
+        1234
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "foot_baseline": [
+        160,
+        306
+      ],
+      "alpha_bbox": [
+        104,
+        16,
+        294,
+        309
+      ],
+      "sha256": "d0aab76a509a8422064f51f9bb6a6f125b6ab72084d9dad68fa8d4d56439dd62",
+      "pose": "reach"
+    }
+  ],
+  "limitations": [
+    "Native down/right/up four-frame sequences; no independently painted left-facing sequence. Do not mirror asymmetric bag without visual approval.",
+    "Some walking frames have near-identical leg positions. Actual gait playback, scale, seat and grip alignment not verified.",
+    "One wave, seated and reach pose each; not full action cycles. Not a replacement for any original four travellers.",
+    "Original overhead wish tying remains missing; this alternate does not close that gap."
+  ]
+}

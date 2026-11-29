@@ -1,0 +1,1 @@
+Batch 21: 16 recovered prayer, hold, bow and offer frames for original four traveller candidates. Existing artwork, no generation. Inspect QA preview; do not overlay duplicate held incense. Keep actual game logic and existing props. Staging only.

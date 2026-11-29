@@ -1,0 +1,400 @@
+{
+  "batch": 21,
+  "workstreams": [
+    "ART-02",
+    "ROOM-01"
+  ],
+  "source": "existing Library source sheets, no new image generation",
+  "assets": [
+    {
+      "file": "player-0-prayer.webp",
+      "player_candidate": 0,
+      "pose": "prayer",
+      "source": "Chibi Traveler Incense Offering Sequence.png",
+      "source_sha256": "0ac79a48c55986ef76183499e2f36b34ecb44e8e213f97a78b4b4a0206a53308",
+      "crop": [
+        100,
+        14,
+        405,
+        716
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": false,
+      "sha256": "4b4cf0b2fc3845a4347aa2d6c193c6ebb63aa3a92408543a4dc1695fbe545891",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-0-hold.webp",
+      "player_candidate": 0,
+      "pose": "hold",
+      "source": "Chibi Traveler Incense Offering Sequence.png",
+      "source_sha256": "0ac79a48c55986ef76183499e2f36b34ecb44e8e213f97a78b4b4a0206a53308",
+      "crop": [
+        596,
+        11,
+        938,
+        715
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": true,
+      "sha256": "b9e59bd8c81e8fdfab2ac0d76def0a18358c44a9a358d3e3c9d51e4b846d894c",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-0-bow.webp",
+      "player_candidate": 0,
+      "pose": "bow",
+      "source": "Chibi Traveler Incense Offering Sequence.png",
+      "source_sha256": "0ac79a48c55986ef76183499e2f36b34ecb44e8e213f97a78b4b4a0206a53308",
+      "crop": [
+        1102,
+        38,
+        1517,
+        715
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": true,
+      "sha256": "3721ff1790969ddb993f8666b2a0dfced9570f072dbe9a45f568b8f176db69e9",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-0-offer.webp",
+      "player_candidate": 0,
+      "pose": "offer",
+      "source": "Chibi Traveler Incense Offering Sequence.png",
+      "source_sha256": "0ac79a48c55986ef76183499e2f36b34ecb44e8e213f97a78b4b4a0206a53308",
+      "crop": [
+        1651,
+        11,
+        2076,
+        715
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": true,
+      "sha256": "977b96de6a88d6bf1e633157e52e94df551c93f50b216245d9c3c8064e656d9d",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-1-prayer.webp",
+      "player_candidate": 1,
+      "pose": "prayer",
+      "source": "Four-Panel Incense Offering Ritual.png",
+      "source_sha256": "4194552d0eeac6addd1b25b6e0f5f48358ebc7f5c7d640d99b4efd3f012d755e",
+      "crop": [
+        101,
+        3,
+        349,
+        716
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": false,
+      "sha256": "412e22d314dc1544aae0b28992d1c2d7f0607a68f97b78a1f10046365c1d6fce",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-1-hold.webp",
+      "player_candidate": 1,
+      "pose": "hold",
+      "source": "Four-Panel Incense Offering Ritual.png",
+      "source_sha256": "4194552d0eeac6addd1b25b6e0f5f48358ebc7f5c7d640d99b4efd3f012d755e",
+      "crop": [
+        610,
+        3,
+        902,
+        716
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": true,
+      "sha256": "00dfb223b428c3205a5ca648a3614a3dce9072fdcdab578dc99a89772bae338d",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-1-bow.webp",
+      "player_candidate": 1,
+      "pose": "bow",
+      "source": "Four-Panel Incense Offering Ritual.png",
+      "source_sha256": "4194552d0eeac6addd1b25b6e0f5f48358ebc7f5c7d640d99b4efd3f012d755e",
+      "crop": [
+        1071,
+        39,
+        1482,
+        715
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": true,
+      "sha256": "ffb899967de69d7cc0d6e3a8d370e64007a806d26391abcfe05ab7a114c9dc16",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-1-offer.webp",
+      "player_candidate": 1,
+      "pose": "offer",
+      "source": "Four-Panel Incense Offering Ritual.png",
+      "source_sha256": "4194552d0eeac6addd1b25b6e0f5f48358ebc7f5c7d640d99b4efd3f012d755e",
+      "crop": [
+        1615,
+        18,
+        1993,
+        715
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": true,
+      "sha256": "66291fd280cfcf2ded614d67e49f0b9ee89531c36f3f5410c1f414c778a22668",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-2-prayer.webp",
+      "player_candidate": 2,
+      "pose": "prayer",
+      "source": "Watercolour Traveler Incense Pose Sheet.png",
+      "source_sha256": "76df78752efa5172b5c9b1b83a52a4b2d0b7e830b0ed03458561e46db0e7108f",
+      "crop": [
+        108,
+        6,
+        409,
+        717
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": false,
+      "sha256": "0cebe381b881f4ebd6cc805303811fd8c0a1258fc239219c874cf08c544209b9",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-2-hold.webp",
+      "player_candidate": 2,
+      "pose": "hold",
+      "source": "Watercolour Traveler Incense Pose Sheet.png",
+      "source_sha256": "76df78752efa5172b5c9b1b83a52a4b2d0b7e830b0ed03458561e46db0e7108f",
+      "crop": [
+        593,
+        8,
+        921,
+        717
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": true,
+      "sha256": "88db097629e4a20a3ac8c3b7b910574e30c3bceffe7f5e4ab6e1b6f7c2aef3e5",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-2-bow.webp",
+      "player_candidate": 2,
+      "pose": "bow",
+      "source": "Watercolour Traveler Incense Pose Sheet.png",
+      "source_sha256": "76df78752efa5172b5c9b1b83a52a4b2d0b7e830b0ed03458561e46db0e7108f",
+      "crop": [
+        1105,
+        29,
+        1535,
+        717
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": true,
+      "sha256": "e765689bee5d23c5da907ef6efb980612175dcff2e641d363994d666f940a473",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-2-offer.webp",
+      "player_candidate": 2,
+      "pose": "offer",
+      "source": "Watercolour Traveler Incense Pose Sheet.png",
+      "source_sha256": "76df78752efa5172b5c9b1b83a52a4b2d0b7e830b0ed03458561e46db0e7108f",
+      "crop": [
+        1671,
+        4,
+        2081,
+        717
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": true,
+      "sha256": "09a7d45e3a2c4b95962705542885b269b8f35224b0284f65f3dda7b72c9c8242",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-3-prayer.webp",
+      "player_candidate": 3,
+      "pose": "prayer",
+      "source": "Chibi Traveler Incense Ritual Sprite Sheet.png",
+      "source_sha256": "f29bc2ce9d1896a804a570a0aaa864f213a31ddc402ddd40bf8f70177ee9da53",
+      "crop": [
+        145,
+        0,
+        406,
+        710
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": false,
+      "sha256": "c8dc6ba1c99c974b76ed07b8c48d6b409e89a098a0f42afb40148cb36bea6b6f",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-3-hold.webp",
+      "player_candidate": 3,
+      "pose": "hold",
+      "source": "Chibi Traveler Incense Ritual Sprite Sheet.png",
+      "source_sha256": "f29bc2ce9d1896a804a570a0aaa864f213a31ddc402ddd40bf8f70177ee9da53",
+      "crop": [
+        626,
+        1,
+        907,
+        710
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": true,
+      "sha256": "0d988b3c4b86ad0db7b850c583349016806e57f5109a4704bd9852fb4b85e014",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-3-bow.webp",
+      "player_candidate": 3,
+      "pose": "bow",
+      "source": "Chibi Traveler Incense Ritual Sprite Sheet.png",
+      "source_sha256": "f29bc2ce9d1896a804a570a0aaa864f213a31ddc402ddd40bf8f70177ee9da53",
+      "crop": [
+        1112,
+        38,
+        1501,
+        710
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": true,
+      "sha256": "06d1b6bfb91069711c053ccabf10b917c6e01001fccf05f7cf5cd6c6697b2a49",
+      "status": "candidate; not registered or live"
+    },
+    {
+      "file": "player-3-offer.webp",
+      "player_candidate": 3,
+      "pose": "offer",
+      "source": "Chibi Traveler Incense Ritual Sprite Sheet.png",
+      "source_sha256": "f29bc2ce9d1896a804a570a0aaa864f213a31ddc402ddd40bf8f70177ee9da53",
+      "crop": [
+        1663,
+        8,
+        2033,
+        709
+      ],
+      "canvas": [
+        512,
+        560
+      ],
+      "nominal_foot": [
+        230,
+        546
+      ],
+      "incense_baked": true,
+      "sha256": "e813050b42ac9b482a93c5913e4af5e08d8126386ba8eec10e983a4be5c833a6",
+      "status": "candidate; not registered or live"
+    }
+  ],
+  "limitations": [
+    "Original pose sheets have baked incense sticks in hold/bow/offer frames. Suppress separate carried sticks while using these; never suppress the physical stored/placed object state. Exact stick count and identity match must be visually checked before runtime adoption.",
+    "Feet are nominally aligned by lower silhouette. Scale, grip, flame tip and burner contact require in-scene calibration.",
+    "Do not use as continuous walk frames. Preserve current tested three-stick ritual and return to empty-hand prayer after placement.",
+    "Search for source hashes in GitHub returned no matches; not exhaustive deduplication."
+  ]
+}

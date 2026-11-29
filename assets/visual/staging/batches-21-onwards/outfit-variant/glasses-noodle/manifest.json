@@ -1,0 +1,28 @@
+{
+  "status": "alternate outfit candidate only; not approved for original player 1",
+  "source": "a_clean_isolated_illustration_sheet_on_a_transpare.png",
+  "source_sha256": "0ebcf9627d2addbb8ce72d8ead2852844dbd5856abb4d1e409e7502eaa764d3f",
+  "assets": [
+    {
+      "path": "player-1-noodle-eat-variant.webp",
+      "canvas": [
+        256,
+        300
+      ],
+      "alpha_bbox": [
+        64,
+        16,
+        192,
+        286
+      ],
+      "sha256": "d3efc5f497e7a8001936d2577a7d2fcd7077361fb090e9d113be0e6806581b18",
+      "foot_baseline_y": 286,
+      "seat_anchor_approx": [
+        112,
+        219
+      ],
+      "notes": "Baked bowl, noodles and chopsticks. Navy jacket and mustard scarf differ from original. Do not substitute into live avatar or duplicate bowl. Seat coordinate is provisional; verify contact against actual furniture. Steam removed with alpha cleanup."
+    }
+  ],
+  "excluded": "Other two tea poses excluded as redundant outfit variants; intended cap-wearing traveller not generated."
+}

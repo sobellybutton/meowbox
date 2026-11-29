@@ -1,0 +1,515 @@
+[
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/README.txt",
+    "sha256": "41f4483a709417370157cd109700fbf4c1fdbeb84afce84d45d51bfd8a5c9baf",
+    "bytes": 247,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/manifest.json",
+    "sha256": "963ea33fd11d31da351c4a6a447c7e7e4e83aa3424ec50d3c02267f69e99e8c8",
+    "bytes": 10501,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-0-bow.webp",
+    "sha256": "3721ff1790969ddb993f8666b2a0dfced9570f072dbe9a45f568b8f176db69e9",
+    "bytes": 54718,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-0-hold.webp",
+    "sha256": "b9e59bd8c81e8fdfab2ac0d76def0a18358c44a9a358d3e3c9d51e4b846d894c",
+    "bytes": 55676,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-0-offer.webp",
+    "sha256": "977b96de6a88d6bf1e633157e52e94df551c93f50b216245d9c3c8064e656d9d",
+    "bytes": 60564,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-0-prayer.webp",
+    "sha256": "4b4cf0b2fc3845a4347aa2d6c193c6ebb63aa3a92408543a4dc1695fbe545891",
+    "bytes": 50942,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-1-bow.webp",
+    "sha256": "ffb899967de69d7cc0d6e3a8d370e64007a806d26391abcfe05ab7a114c9dc16",
+    "bytes": 48578,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-1-hold.webp",
+    "sha256": "00dfb223b428c3205a5ca648a3614a3dce9072fdcdab578dc99a89772bae338d",
+    "bytes": 49422,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-1-offer.webp",
+    "sha256": "66291fd280cfcf2ded614d67e49f0b9ee89531c36f3f5410c1f414c778a22668",
+    "bytes": 51224,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-1-prayer.webp",
+    "sha256": "412e22d314dc1544aae0b28992d1c2d7f0607a68f97b78a1f10046365c1d6fce",
+    "bytes": 45140,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-2-bow.webp",
+    "sha256": "e765689bee5d23c5da907ef6efb980612175dcff2e641d363994d666f940a473",
+    "bytes": 57538,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-2-hold.webp",
+    "sha256": "88db097629e4a20a3ac8c3b7b910574e30c3bceffe7f5e4ab6e1b6f7c2aef3e5",
+    "bytes": 59240,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-2-offer.webp",
+    "sha256": "09a7d45e3a2c4b95962705542885b269b8f35224b0284f65f3dda7b72c9c8242",
+    "bytes": 63042,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-2-prayer.webp",
+    "sha256": "0cebe381b881f4ebd6cc805303811fd8c0a1258fc239219c874cf08c544209b9",
+    "bytes": 53226,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-3-bow.webp",
+    "sha256": "06d1b6bfb91069711c053ccabf10b917c6e01001fccf05f7cf5cd6c6697b2a49",
+    "bytes": 51512,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-3-hold.webp",
+    "sha256": "0d988b3c4b86ad0db7b850c583349016806e57f5109a4704bd9852fb4b85e014",
+    "bytes": 51480,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-3-offer.webp",
+    "sha256": "e813050b42ac9b482a93c5913e4af5e08d8126386ba8eec10e983a4be5c833a6",
+    "bytes": 53416,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/player-3-prayer.webp",
+    "sha256": "c8dc6ba1c99c974b76ed07b8c48d6b409e89a098a0f42afb40148cb36bea6b6f",
+    "bytes": 47780,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Incense_Batch_21/qa-preview.jpg",
+    "sha256": "622b9d313796644861ce2c25010e4ab429ac03ffbf71bbae5b7245c05adc3dad",
+    "bytes": 156916,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Ritual_Batch_22/README.txt",
+    "sha256": "20a0b6fdad883a2d7f443df7b22055c0fa071886539fce8f3a594979df9bb601",
+    "bytes": 144,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Ritual_Batch_22/manifest.json",
+    "sha256": "a235f353e02e4fdae4f7227360a06c2c8ab0af1a18071cb22fea97c3577fc0ad",
+    "bytes": 2853,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Ritual_Batch_22/player-0-slip-read.webp",
+    "sha256": "0f1b77307a3a4788277edb6258b19c5798e8973dcd4f9cab57ff751b456df2db",
+    "bytes": 33678,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Ritual_Batch_22/player-0-stick-hold.webp",
+    "sha256": "856598e74c1d9f6ac14bc9b8f135c967237eb51ab410723e8a4d8f6108b50867",
+    "bytes": 33846,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Ritual_Batch_22/player-0-tube-hold.webp",
+    "sha256": "65f695364ae63c2bdc80b073ba717d893a07dab01d33c025e6d72d9ad9f6e9aa",
+    "bytes": 35024,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Ritual_Batch_22/player-1-coin-ready.webp",
+    "sha256": "db319565fe5c80765ec0dc47a1722c2b4a0f077f69141dbf14b671fc84f810e5",
+    "bytes": 27974,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Ritual_Batch_22/player-1-coin-release.webp",
+    "sha256": "6d9fe7c0442e773e3d462c4f123ac98d9d479e191b369545f73fe067b6d0856a",
+    "bytes": 26692,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Ritual_Batch_22/qa-preview.jpg",
+    "sha256": "1743e394d5ce506f0c489b9595fed48348642a10effeefe823dd7e70a824c648",
+    "bytes": 51916,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Wish_Batch_24/README.txt",
+    "sha256": "0383400ab15c4c96f55016dce0f17d4e91e9c3645ffec1015f72108609fca3a4",
+    "bytes": 196,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Wish_Batch_24/manifest.json",
+    "sha256": "991e8bb8d6bb1e7f1b85bb3902421d83ea35442218f36934392c4baaa474d05a",
+    "bytes": 724,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Wish_Batch_24/player-1-wish-reach.webp",
+    "sha256": "23587a6546a7907d7b05d53f20a1f2fbb93168445e2855b3ee508b8e44a1b5ba",
+    "bytes": 25542,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Wish_Batch_24/qa-preview.jpg",
+    "sha256": "264fb4eb60a8c488bd5497cac6d4abea22543dd1f4447c269ae90db3702f32e5",
+    "bytes": 59005,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Moon_Batch_25/manifest.json",
+    "sha256": "7b0ffcbff1dae04e3e9c3cdfe9cb035236a619385b167640b8edd11f2508ee61",
+    "bytes": 2457,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Moon_Batch_25/player-3-moon-lowered-hold.webp",
+    "sha256": "e9d5170775d41891ba9d2cfe06a41034d89e510f1ab57b806216115bbc522ac3",
+    "bytes": 45314,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Moon_Batch_25/player-3-moon-raised-hold.webp",
+    "sha256": "e188728501542604172cbed91f67d418e7704702ac9c641acbd887812d58fe3c",
+    "bytes": 42000,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Moon_Batch_25/player-3-moon-reaction.webp",
+    "sha256": "63ded9871566edbe07385e6464ae3b94b3fd97a75b2726d87d816d22d367fae1",
+    "bytes": 39820,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Moon_Batch_25/player-3-moon-standing-hold.webp",
+    "sha256": "7edefec55b5b44a0a16a2ac52aaf306395e2f56488071449a7c303e301477c93",
+    "bytes": 40670,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/Pawradise_Moon_Batch_25/qa-preview.jpg",
+    "sha256": "e57ff097d1374773dbe0a71a8e99ef8e43d9486bc0d4dae31a332366ad5fc57b",
+    "bytes": 54530,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/ritual-21-25/asset-index.json",
+    "sha256": "93652c269578e771c17dd40a93d4b4dad338b13330af9719a67953a9df5140f5",
+    "bytes": 5169,
+    "classification": "candidate"
+  },
+  {
+    "path": "mapping/contact-26/contact-preview.jpg",
+    "sha256": "b9f0b6ec63d0de8bead7a096e3340418d8921165b4f56df95bc6d2749e78bade",
+    "bytes": 97800,
+    "classification": "mapping"
+  },
+  {
+    "path": "mapping/contact-26/README.txt",
+    "sha256": "7c6d5db5a0a49aec1dd87abd2405a3fe33d76714b2cebd4be99823d7a79c3234",
+    "bytes": 293,
+    "classification": "mapping"
+  },
+  {
+    "path": "mapping/contact-26/contact-reuse.json",
+    "sha256": "9c25189a1997f2f363f312ca6586a99be3d4997b188e90dbca766af8adaa0297",
+    "bytes": 8014,
+    "classification": "mapping"
+  },
+  {
+    "path": "candidate/purification/README.txt",
+    "sha256": "ed2a9d781befd41abfbf784b36549d069d93151c0f3ee9ea13ab8c04c923e358",
+    "bytes": 210,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/purification/hands-together.webp",
+    "sha256": "b8c3c1364e851b8ac243a3a1df4e58a4b5547699965ac7dfeb9faa1e47e9aabc",
+    "bytes": 9640,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/purification/manifest.json",
+    "sha256": "be7a7edcfc8c46b6a0ff65b525eb8791dbc2388a2bf71fcf1690c2706971e854",
+    "bytes": 2086,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/purification/qa-preview.jpg",
+    "sha256": "8bafdc86e61739e9c291f8a7856a7c3308426b0aced265f353e67fe9b2c716c5",
+    "bytes": 23633,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/purification/rinse-contact.webp",
+    "sha256": "54aa5e10a6c25aaeca67377343fac0ccbb4964825c321bb58471a295d7896c26",
+    "bytes": 19094,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/purification/scoop-contact.webp",
+    "sha256": "69923a737f8537fb1cfbac7ca32228b5217a3d00a32db436a36d33f6d131dc7e",
+    "bytes": 22520,
+    "classification": "candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/down-0.webp",
+    "sha256": "fdba85212fd9df51ed443b9416b67c3f5e23f8d0eaf3b563586d7f89738d6400",
+    "bytes": 37060,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/down-1.webp",
+    "sha256": "a47ad23be14d818258b53a10579599fc5b004cabf5455fedddc4afbce3e50ff1",
+    "bytes": 36014,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/down-2.webp",
+    "sha256": "3cfe0ad0c54ebce0b944c899cba43fbfbd09a5bae75c34c40612dc85a04f35a3",
+    "bytes": 35580,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/down-3.webp",
+    "sha256": "43f08e43f468ece4477ef2a9376eb3eb43949c91968fb17ac9874ac126daaedd",
+    "bytes": 36744,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/idle.webp",
+    "sha256": "61741e8bbdfa7a74a075cb9aaac42caedc5780ff177ba76b1d57fc77d3d3008d",
+    "bytes": 40050,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/manifest.json",
+    "sha256": "094a694739d8c5665ba01d87024b77189a9ef85286906e30e1b2a3d5e63dfb73",
+    "bytes": 7607,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/qa-preview.jpg",
+    "sha256": "eaff3f98bbe97448ae47d7bcf9559c72f0be350ed91f4f4c5d3637f6e325e483",
+    "bytes": 106098,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/reach.webp",
+    "sha256": "d0aab76a509a8422064f51f9bb6a6f125b6ab72084d9dad68fa8d4d56439dd62",
+    "bytes": 44840,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/right-0.webp",
+    "sha256": "f277662a8af7327ad52bf7b54fdf803a191d1b8274ff27f4c29801143451a75a",
+    "bytes": 34248,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/right-1.webp",
+    "sha256": "fb88bcde8bd361dc02a6eb42a4a1fd7a26eace0adcbcba3590df9dcf38b2d728",
+    "bytes": 40796,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/right-2.webp",
+    "sha256": "e0766961cf872504675aa55dc3abc59995e204a767fd1826e0c0564fbfc74cbd",
+    "bytes": 42230,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/right-3.webp",
+    "sha256": "7140b3b424087fc6599fd20ed381b7365e78925ac68eb48c62f2a90c634f164e",
+    "bytes": 37158,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/seated.webp",
+    "sha256": "c481c1636fbde2317fe962ce2e75a8757739fd54d045c464eac00b4fa8894360",
+    "bytes": 40356,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/up-0.webp",
+    "sha256": "e94fe783405e5a47ff33149ef94e98fddb7596113334451faf942e5030294a31",
+    "bytes": 37344,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/up-1.webp",
+    "sha256": "945faf401e3f750306bf62a475a9c122af899a55daf2e46528bd07e35c8bc114",
+    "bytes": 34124,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/up-2.webp",
+    "sha256": "576d449d553b3b7a48f3034fb5cdd3b7553849f6fc8ba0caee085b8718838da9",
+    "bytes": 34146,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/up-3.webp",
+    "sha256": "d71a51b2ef6f7b039befbe3b702967b2db89cf1a904822479f5eb4dedc512126",
+    "bytes": 34848,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "roster-candidate/olive-traveller/olive-traveller/wave.webp",
+    "sha256": "f17dbb100cd4383e057416204cbbe5fdea08fdbbf97ebbe499456e780196c85e",
+    "bytes": 42760,
+    "classification": "roster-candidate"
+  },
+  {
+    "path": "candidate/original-pink-dining/manifest.json",
+    "sha256": "b6ef96524471cc09afd554b06e2bb3a2729cdbc7751b750803f24f07cddcc608",
+    "bytes": 1828,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/original-pink-dining/noodles-eat.webp",
+    "sha256": "df14ff18524ab795bd9e53dd96cb4ba1e81a356ad9773d0baa5c020191ba3d1b",
+    "bytes": 53676,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/original-pink-dining/qa-preview.jpg",
+    "sha256": "9a86966a6d7d72e31fb54b5f0163a7454d41e7a2ea6f9530ee0e811aa223e8ee",
+    "bytes": 63027,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/original-pink-dining/tea-hold.webp",
+    "sha256": "04004d23759a294784ff5787c52bb894201601fa6b7eaa9405f2af7ebfbbb6a1",
+    "bytes": 50410,
+    "classification": "candidate"
+  },
+  {
+    "path": "candidate/original-pink-dining/tea-sip.webp",
+    "sha256": "4124b945814c418b608be8c6736533622dfff40bee6ceb8916acc2ae7627b5b2",
+    "bytes": 49838,
+    "classification": "candidate"
+  },
+  {
+    "path": "outfit-variant/glasses-tea/manifest.json",
+    "sha256": "8d0f2ffa174d3777ca802cadaf26cd0f5572576b95bac125e0e2c9a7995ef684",
+    "bytes": 1238,
+    "classification": "outfit-variant"
+  },
+  {
+    "path": "outfit-variant/glasses-tea/qa-preview.jpg",
+    "sha256": "bc70d087878eab154e14cf1f78d4d14c7bdc6f0ffc88dfd96c63be8fe2e65c4b",
+    "bytes": 18352,
+    "classification": "outfit-variant"
+  },
+  {
+    "path": "outfit-variant/glasses-tea/player-1-tea-sip.webp",
+    "sha256": "e2875953c72623652b06c267f8d2506a109445f0f106b85e75fbda7b68ddbd82",
+    "bytes": 45518,
+    "classification": "outfit-variant"
+  },
+  {
+    "path": "outfit-variant/glasses-tea/source/a_detailed_watercolor_style_chibi_illustration_on.png",
+    "sha256": "b290c196f9c98fe8324998f1b66a3e5e63e1b88366a7eef1e05e6efe990dd078",
+    "bytes": 2434237,
+    "classification": "outfit-variant"
+  },
+  {
+    "path": "outfit-variant/glasses-noodle/player-1-noodle-eat-variant.webp",
+    "sha256": "d3efc5f497e7a8001936d2577a7d2fcd7077361fb090e9d113be0e6806581b18",
+    "bytes": 46988,
+    "classification": "outfit-variant"
+  },
+  {
+    "path": "outfit-variant/glasses-noodle/manifest.json",
+    "sha256": "b8c16b3a5fa8b625e49ab60f45fc4ac86c7dbdac05cc0d9c1a4c9f4662d56d58",
+    "bytes": 1022,
+    "classification": "outfit-variant"
+  },
+  {
+    "path": "outfit-variant/glasses-noodle/qa-preview.jpg",
+    "sha256": "19a54dfa7dc2ef148101c0e0afb2246825868d8c5ac4604e059a15c3c90acfa5",
+    "bytes": 45116,
+    "classification": "outfit-variant"
+  },
+  {
+    "path": "outfit-variant/alternate-dining/alternate-candidate/brunette-noodle-alternate.webp",
+    "sha256": "6317ab1f6d83ccf7e1255f4972ce3c35c6c0a84046dc2225bb3b59b6504f2bf9",
+    "bytes": 55126,
+    "classification": "outfit-variant"
+  },
+  {
+    "path": "outfit-variant/alternate-dining/alternate-candidate/manifest.json",
+    "sha256": "7138c6e5f84cc1a12d9008846272f5f01244343634bdc103f86bd6e975cca376",
+    "bytes": 870,
+    "classification": "outfit-variant"
+  },
+  {
+    "path": "outfit-variant/alternate-dining/alternate-candidate/qa-preview.jpg",
+    "sha256": "a22651bfb0488c57e46145b5c317b75968f28664d517ffbbe0e05108fac93eaf",
+    "bytes": 22082,
+    "classification": "outfit-variant"
+  },
+  {
+    "path": "outfit-variant/alternate-dining/source-archive/a_detailed_high_quality_anime_cute_watercolor_sty.png",
+    "sha256": "1222dd39c4bdf09ce431eccaeb5326b857363f6a6348d7b98e7a5576bee72040",
+    "bytes": 1349316,
+    "classification": "outfit-variant"
+  },
+  {
+    "path": "outfit-variant/alternate-dining/source-archive/a_clean_detailed_pixel_art_chibi_illustration_tr.png",
+    "sha256": "efe17d0fec9411564ae0485422e95c714861023f4397db06f5156f5204cb58c0",
+    "bytes": 1311401,
+    "classification": "outfit-variant"
+  },
+  {
+    "path": "archive-only/latest-generation/a_clean_high_quality_anime_chibi_style_illustrati.png",
+    "sha256": "52a16767bfee2d30dafde27de52819684560fd707f11f96e1238a883ad93b9a9",
+    "bytes": 1433671,
+    "classification": "archive-only",
+    "reason": "Blond tea alternate outfit; not temple artwork."
+  },
+  {
+    "path": "archive-only/latest-generation/a_detailed_clean_png_style_illustration_with_tran.png",
+    "sha256": "1633f61315fedcbb0c4ba6d53f4b5bd856e36ea0340b8e5b493a6e79d92102fe",
+    "bytes": 1769041,
+    "classification": "archive-only",
+    "reason": "Blond female noodle outfit; not original identity."
+  },
+  {
+    "path": "archive-only/latest-generation/a_detailed_clean_high_quality_anime_chibi_style.png",
+    "sha256": "41299dd3eb14562e7bf3d4f37a18306ce6dbec0e2aa0a455a4f267a9cd9c853a",
+    "bytes": 1631048,
+    "classification": "archive-only",
+    "reason": "Pink tea alternate outfit; duplicate action, not original identity."
+  }
+]

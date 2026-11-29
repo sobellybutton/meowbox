@@ -1,0 +1,43 @@
+{
+  "status": "staging candidate; not integrated or visually verified in actual gameplay",
+  "source": "a_detailed_watercolor_style_chibi_illustration_on.png",
+  "source_sha256": "b290c196f9c98fe8324998f1b66a3e5e63e1b88366a7eef1e05e6efe990dd078",
+  "assets": [
+    {
+      "file": "player-1-tea-sip.webp",
+      "player": 1,
+      "action": "seated tea sipping",
+      "canvas": [
+        256,
+        300
+      ],
+      "alpha_bbox": [
+        56,
+        20,
+        200,
+        286
+      ],
+      "foot": [
+        167,
+        283
+      ],
+      "seat": [
+        110,
+        228
+      ],
+      "cup_center": [
+        155,
+        115
+      ],
+      "anchor_status": "estimated from visible painted contact, requires calibration in actual room",
+      "held_prop_baked": "tea cup",
+      "sha256": "e2875953c72623652b06c267f8d2506a109445f0f106b85e75fbda7b68ddbd82"
+    }
+  ],
+  "limitations": [
+    "Olive scarf differs from existing avatar; only use if consistent identity is approved or scarf removed.",
+    "Single pose, not a complete drinking animation.",
+    "No chair or table is painted; place at existing chair, do not duplicate cup.",
+    "Second generation returned an unrelated composite; excluded from runtime."
+  ]
+}

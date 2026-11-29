@@ -1,0 +1,28 @@
+{
+  "status": "alternate outfit candidate only; not approved for runtime",
+  "asset": "brunette-noodle-alternate.webp",
+  "canvas": [
+    256,
+    300
+  ],
+  "alpha_extrema": [
+    0,
+    255
+  ],
+  "sha256": "6317ab1f6d83ccf7e1255f4972ce3c35c6c0a84046dc2225bb3b59b6504f2bf9",
+  "source": "a_detailed_high_quality_anime_cute_watercolor_sty.png",
+  "limitations": [
+    "Different cap, scarf, vest and trousers from original player 2; not an identity-matched replacement",
+    "Bowl and chopsticks baked in; no second overlay",
+    "Seat and grip must be calibrated before runtime use"
+  ],
+  "rejected_source": {
+    "file": "a_clean_detailed_pixel_art_chibi_illustration_tr.png",
+    "reason": "pixel art and different outfit; archive only"
+  },
+  "remaining": [
+    "original player 2 and 3 dining poses",
+    "serving gestures",
+    "specialised temple contact"
+  ]
+}

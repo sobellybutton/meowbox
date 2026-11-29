@@ -1,0 +1,124 @@
+{
+  "batch": 22,
+  "status": "map-scale staging candidates; not integrated",
+  "source": "Fortune Valley Watercolor Sprite Sheet.png",
+  "source_sha256": "d12d69a3a7b55f203ddfa5163a0ff5b1f6b3ba893ad800f1dbdb05b51e91de72",
+  "assets": [
+    {
+      "file": "player-0-tube-hold.webp",
+      "source_crop": [
+        800,
+        0,
+        960,
+        193
+      ],
+      "canvas": [
+        192,
+        224
+      ],
+      "foot": [
+        96,
+        208
+      ],
+      "native_crop_size": [
+        134,
+        183
+      ],
+      "sha256": "65f695364ae63c2bdc80b073ba717d893a07dab01d33c025e6d72d9ad9f6e9aa",
+      "notes": "Baked tube; use only during hold, do not draw second tube."
+    },
+    {
+      "file": "player-0-stick-hold.webp",
+      "source_crop": [
+        960,
+        0,
+        1120,
+        193
+      ],
+      "canvas": [
+        192,
+        224
+      ],
+      "foot": [
+        96,
+        208
+      ],
+      "native_crop_size": [
+        134,
+        183
+      ],
+      "sha256": "856598e74c1d9f6ac14bc9b8f135c967237eb51ab410723e8a4d8f6108b50867",
+      "notes": "Baked stick; separate sparkle discarded, preserve numbered stick state."
+    },
+    {
+      "file": "player-0-slip-read.webp",
+      "source_crop": [
+        1120,
+        0,
+        1300,
+        193
+      ],
+      "canvas": [
+        192,
+        224
+      ],
+      "foot": [
+        96,
+        208
+      ],
+      "native_crop_size": [
+        134,
+        185
+      ],
+      "sha256": "0f1b77307a3a4788277edb6258b19c5798e8973dcd4f9cab57ff751b456df2db",
+      "notes": "Baked blank paper; actual result remains dynamic in existing game."
+    },
+    {
+      "file": "player-1-coin-ready.webp",
+      "source_crop": [
+        1240,
+        197,
+        1400,
+        370
+      ],
+      "canvas": [
+        192,
+        224
+      ],
+      "foot": [
+        96,
+        208
+      ],
+      "native_crop_size": [
+        117,
+        171
+      ],
+      "sha256": "db319565fe5c80765ec0dc47a1722c2b4a0f077f69141dbf14b671fc84f810e5",
+      "notes": "Separate coin excluded; use existing dynamic coin at hand."
+    },
+    {
+      "file": "player-1-coin-release.webp",
+      "source_crop": [
+        1600,
+        197,
+        1760,
+        370
+      ],
+      "canvas": [
+        192,
+        224
+      ],
+      "foot": [
+        96,
+        208
+      ],
+      "native_crop_size": [
+        130,
+        165
+      ],
+      "sha256": "6d9fe7c0442e773e3d462c4f123ac98d9d479e191b369545f73fe067b6d0856a",
+      "notes": "Separate coin and neighboring pond excluded; verify release contact."
+    }
+  ],
+  "limitations": "Original costumes and proportions require comparison with current registered sprites. No full shaking cycle, moon-block release or two-hand tying sequence claimed. Do not duplicate baked props; validate source alpha, scale and contact in actual gameplay."
+}

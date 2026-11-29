@@ -1,0 +1,26 @@
+{
+  "batch": 24,
+  "status": "partial, staged candidate only",
+  "asset": "player-1-wish-reach.webp",
+  "source": "Fortune Valley Watercolor Sprite Sheet.png",
+  "source_crop": [
+    781,
+    191,
+    1096,
+    376
+  ],
+  "canvas": [
+    192,
+    200
+  ],
+  "nominal_foot": [
+    96,
+    190
+  ],
+  "approximate_hand_contact": [
+    170,
+    70
+  ],
+  "sha256": "23587a6546a7907d7b05d53f20a1f2fbb93168445e2855b3ee508b8e44a1b5ba",
+  "limitations": "One raised-hand pose, not a two-handed tying sequence; rack manually masked around fingers, inspect contact and scale at runtime. Keep existing rack and plaque separate. Original traveller clothing/identity and actual hand contact require comparison. Not uploaded or live."
+}

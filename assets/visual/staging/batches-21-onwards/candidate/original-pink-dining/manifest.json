@@ -1,0 +1,64 @@
+{
+  "source": "Pink-Haired Traveller Animation Sprite Sheet.png",
+  "source_sha256": "fa5ddc27feb673d43114cbbd372c5d8ae46b408d1f793fc7e107d9673f4b8962",
+  "assets": [
+    {
+      "file": "tea-hold.webp",
+      "player": 0,
+      "size": [
+        256,
+        300
+      ],
+      "foot": [
+        138,
+        286
+      ],
+      "seat": [
+        78,
+        226
+      ],
+      "held_prop_baked": "cup",
+      "status": "candidate; table must cover original overlap cut; verify source identity and seat alignment; do not draw duplicate held food",
+      "sha256": "04004d23759a294784ff5787c52bb894201601fa6b7eaa9405f2af7ebfbbb6a1"
+    },
+    {
+      "file": "tea-sip.webp",
+      "player": 0,
+      "size": [
+        256,
+        300
+      ],
+      "foot": [
+        138,
+        286
+      ],
+      "seat": [
+        80,
+        228
+      ],
+      "held_prop_baked": "cup",
+      "status": "candidate; table must cover original overlap cut; verify source identity and seat alignment; do not draw duplicate held food",
+      "sha256": "4124b945814c418b608be8c6736533622dfff40bee6ceb8916acc2ae7627b5b2"
+    },
+    {
+      "file": "noodles-eat.webp",
+      "player": 0,
+      "size": [
+        256,
+        300
+      ],
+      "foot": [
+        138,
+        286
+      ],
+      "seat": [
+        86,
+        230
+      ],
+      "held_prop_baked": "bowl and chopsticks",
+      "status": "candidate; table must cover original overlap cut; verify source identity and seat alignment; do not draw duplicate held food",
+      "sha256": "df14ff18524ab795bd9e53dd96cb4ba1e81a356ad9773d0baa5c020191ba3d1b"
+    }
+  ],
+  "limitations": "Only player 0. No standalone furniture or table generated. These are fixed held-prop poses, not a full animation cycle. Original table occluded part of body. Do not show without matching table front layer."
+}

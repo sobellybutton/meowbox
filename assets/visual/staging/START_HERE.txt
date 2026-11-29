@@ -1,0 +1,6 @@
+PAWRADISE RECOVERY 13 ONWARDS
+Upload as a staging package only. Do not replace existing runtime artwork.
+Contains batches 13–19 and 21 onwards; Batch 20 is a repository reuse manifest and does not need separate binary upload. Batch 01–12 already confirmed on main; not repeated here.
+Candidate artwork requires identity, contact and visual checks. Roster candidates are not complete playable avatars. Optional costume illustrations may be used as journal stickers or art references, not swapped into original character animations. Reference-only boards must not load in gameplay.
+Original rejected raw outputs are intentionally excluded from this upload, retained locally; some useful choreography boards are included as compressed references. Earlier nested manifests may reference excluded raw sources; UPLOAD_INDEX.json is the authoritative included WebP inventory.
+No live deployment or complete animation is claimed.
