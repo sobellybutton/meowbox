@@ -16503,6 +16503,18 @@ function pawWishPhysicalWalk(path,age,reduced=false,reverse=false){
  const f=reduced?1:Math.max(0,Math.min(1,age/2.8)),n=p.length-1,k=Math.min(n-1,Math.floor(f*n)),a=p[Math.max(0,k)],b=p[Math.min(n,Math.max(0,k)+1)],u=f>=1?1:f*n-Math.floor(f*n);
  return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,scale:a.scale+(b.scale-a.scale)*u,done:f>=1,facing:b.x<a.x?'left':b.x>a.x?'right':'up'}
 }
+// Match the actual gardenLantern string origin (0,-47), including its sway.
+// Use the traveller's projected scale, rather than a screen-fixed lantern.
+function pawWishLanternGrip(hand,actorScale,index,now,reduced=false){
+ if(!hand||![hand.x,hand.y,actorScale,now].every(Number.isFinite)||actorScale<=0||!Number.isInteger(index))return null;
+ const scale=.32*actorScale,angle=reduced?0:Math.sin(now*1.35+index)*.045;
+ return {x:hand.x-47*scale*Math.sin(angle),y:hand.y+47*scale*Math.cos(angle),scale}
+}
+function pawWishLanternTransfer(origin,target,f){
+ if(!origin||!target||![origin.x,origin.y,origin.scale,target.x,target.y,target.scale,f].every(Number.isFinite)||origin.scale<=0||target.scale<=0)return null;
+ const u=Math.max(0,Math.min(1,f)),e=u*u*(3-2*u);
+ return {x:origin.x+(target.x-origin.x)*e,y:origin.y+(target.y-origin.y)*e,scale:origin.scale+(target.scale-origin.scale)*e}
+}
 function pawWishPhysicalAssigned(records,carrying){
  const used=new Set();
  return records.slice(carrying?-11:-12).map(w=>{const slot=Number.isInteger(w.slot)&&w.slot>=0&&w.slot<12&&!used.has(w.slot)?w.slot:Array.from({length:12},(_,i)=>i).find(i=>!used.has(i));used.add(slot);return {w,slot}})
@@ -16536,7 +16548,7 @@ drawActivity=function(...args){
  if(carrying&&!Number.isFinite(run.pawWishWalkAt)){run.pawWishWalkAt=t;pawWishPhysicalClock(run,t,document.hidden||pawArcadeInputBlocked())}
  const pose=carrying?pawWishPhysicalWalk(g.path,t-run.pawWishWalkAt,reduced):rising?{...g.path.at(-1),facing:'right'}:returning?pawWishPhysicalWalk(g.path,t-run.pawWishReturnAt,reduced,true):g.path[0];
  const atRack=carrying&&pose.done,canTap=!pawArcadeInputBlocked(),display=pawWishPhysicalAssigned(gardenWishes,carrying),used=new Set(display.map(v=>v.slot));
- const hand={x:pose.x+(pose.facing==='left'?-1:1)*16*pose.scale,y:pose.y-37*pose.scale},held={x:hand.x,y:hand.y+47*.32};
+ const hand={x:pose.x+(pose.facing==='left'?-1:1)*16*pose.scale,y:pose.y-37*pose.scale},held=pawWishLanternGrip(hand,pose.scale,0,t,reduced);
  const hang=slot=>{
   if(!atRack||!pawWishHookCurrent(run,state,'wishes',room,activity,pawArcadeInputBlocked())||used.has(slot))return;
   gardenWishes.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),text:run.pendingGardenWish,date:new Date().toLocaleDateString(),slot});save('gardenWishesV1',gardenWishes);
@@ -16552,7 +16564,7 @@ drawActivity=function(...args){
   backHuman(pose.x,pose.y,avatar??0,!!((carrying||returning)&&!pose.done&&!reduced),pose.facing||'left',pose.scale);
   if(carrying){
    pawIncenseArm({x:pose.x+(pose.facing==='left'?-1:1)*8*pose.scale,y:pose.y-48*pose.scale},hand,pose.scale*.8,false);
-   gardenLantern(held.x,held.y,0,.32);
+   if(held)gardenLantern(held.x,held.y,0,held.scale);
    if(atRack){
     for(let i=0;i<g.slots.length;i++){
      if(used.has(i))continue;const q=g.slots[i],r=Math.max(4,plate.w*.009);
@@ -16563,8 +16575,8 @@ drawActivity=function(...args){
     if(canTap&&free>=0)label(tr('Hang your lantern','挂上心愿灯'),g.rack.x,g.rack.y,()=>hang(free));
    }
   }else if(rising){
-   const q=g.slots[run.gardenSlot],origin=run.pawWishRiseFrom||held,f=pawWishRiseProgress(t-run.gardenRise,reduced),e=f*f*(3-2*f);
-   if(q)gardenLantern(origin.x+(q.x-origin.x)*e,origin.y+(q.y-origin.y)*e,run.gardenSlot,.32+(q.scale-.32)*e);
+   const q=g.slots[run.gardenSlot],origin=run.pawWishRiseFrom||held,f=pawWishRiseProgress(t-run.gardenRise,reduced),lantern=pawWishLanternTransfer(origin,q,f);
+   if(lantern)gardenLantern(lantern.x,lantern.y,run.gardenSlot,lantern.scale);
    if(f>=1&&canTap&&!document.hidden){run.gardenStage='write';run.pawWishReturnAt=t;pawWishPhysicalClock(run,t,false);delete run.pawWishRiseFrom;hint('Your wish has found its place.','心愿找到自己的位置了。')}
   }else if(!returning||pose.done){
    if(returning&&canTap&&!document.hidden)delete run.pawWishReturnAt;
