@@ -166,7 +166,9 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
      if(process.env.PAW_FULL_BOOK==='1'){
       const book=page.locator('#page[data-paw-full-book]');await book.waitFor({state:'visible'});
       const bounds=await book.boundingBox();assert(bounds.x<=1&&bounds.y<=1&&bounds.width>=width-2&&bounds.height>=height-2,'Book does not fill viewport');
-      assert.equal(await page.locator('#game').getAttribute('data-paw-book-last-motion'),'open','Physical cover opening did not run');
+      if(id==='dockOwnHome'&&await page.locator('.hideoutScene').count()){
+       assert.equal(await page.locator('.pawPassportMotion').count(),0,'Direct room entry must not be covered by a book animation');
+      }else assert.equal(await page.locator('#game').getAttribute('data-paw-book-last-motion'),'open','Physical cover opening did not run: '+id);
       assert(await book.evaluate(n=>{const s=getComputedStyle(n);return s.backgroundImage.includes('journal-page-portrait.webp')||parseFloat(s.borderLeftWidth)>=6&&parseFloat(s.borderRightWidth)>=4}),'Bound book spine and page edge missing');
       if(process.env.PAW_RECOVERED_BOOK==='1'&&height>width){
        const bg=await book.evaluate(n=>getComputedStyle(n).backgroundImage);assert(bg.includes('journal-page-portrait.webp'),'Recovered portrait journal not active');
@@ -190,11 +192,11 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
       if(id==='dockTravel'){
        const previousMotion=Number(await page.locator('#game').getAttribute('data-paw-book-motion-serial'));
        const tabs=page.locator('.pawSketchTabs button');
-       await tabs.nth(1).tap();
+       await (width<900?tabs.nth(1).tap():tabs.nth(1).click());
        await page.waitForFunction(n=>Number($('game').dataset.pawBookMotionSerial)>n,previousMotion);
        assert.equal(await page.locator('#game').getAttribute('data-paw-book-last-motion'),'turn','Same chapter should visibly turn a page');
        assert(await page.evaluate(()=>{const leaf=document.querySelector('.pawPassportMotion[data-motion="turn"] .pawPassportMovingLeaf');return !leaf||parseFloat(leaf.style.width)<=30}),'Turning paper must not cover the destination chapter');
-       await tabs.nth(0).tap();
+       await (width<900?tabs.nth(0).tap():tabs.nth(0).click());
        await page.locator('.pawPassportMotion').waitFor({state:'detached',timeout:2500});
        const fold=page.locator('.pawBookFold').filter({has:page.locator('.pawSketchPlaces')});const foldSerial=await page.locator('#game').getAttribute('data-paw-book-motion-serial');await fold.locator('summary').click();assert(await fold.evaluate(n=>n.open),'Places fold did not open');await fold.locator('summary').click();assert.equal(await page.locator('#game').getAttribute('data-paw-book-motion-serial'),foldSerial,'Folding content should not replay a page turn');
       }
@@ -346,12 +348,12 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
     }
    }
    if(process.env.PAW_CHINESE_BRAND==='1'){
-    const gear=page.locator('#townSettingsToggle');await gear.tap();
+    const gear=page.locator('#townSettingsToggle');await (width<900?gear.tap():gear.click());
     const panel=page.locator('#townSettingsPanel');await panel.waitFor({state:'visible'});
-    await panel.getByRole('button',{name:language==='中文'?'EN':'中文',exact:true}).tap();
+    await (width<900?panel.getByRole('button',{name:language==='中文'?'EN':'中文',exact:true}).tap():panel.getByRole('button',{name:language==='中文'?'EN':'中文',exact:true}).click());
     await page.waitForFunction(expected=>pawBrand()===expected,language==='中文'?'Pawradise':'摸鱼小镇');
     assert((await page.title()).startsWith(language==='中文'?'Pawradise':'摸鱼小镇'));
-    await gear.tap();await panel.getByRole('button',{name:language,exact:true}).tap();
+    await (width<900?gear.tap():gear.click());await (width<900?panel.getByRole('button',{name:language,exact:true}).tap():panel.getByRole('button',{name:language,exact:true}).click());
     await page.waitForFunction(expected=>pawBrand()===expected,language==='中文'?'摸鱼小镇':'Pawradise');
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('meowbox-preview-zh'))),language==='中文');
    }
