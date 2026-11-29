@@ -5664,7 +5664,7 @@ hideoutPage=function(...args){
  const playerClick=player.onclick;player.onclick=function(...a){if(pawHomeStand(stage,player,point)){note.textContent='';return}return playerClick?.apply(this,a)};
  stage.tabIndex=0;stage.setAttribute('aria-label',tr('My room. Tap the floor or use arrow keys to walk.','我的小窝。点击地板或使用方向键行走。'));
  stage.addEventListener('click',e=>{
-  if(e.target.closest('.hideoutPlaced,.hideoutDisplay,.figureCabinetInRoom,.hideoutPlayer,button,[role=button]'))return;
+  if(e.target.closest('.hideoutPlaced,.hideoutDisplay,.figureCabinetInRoom,.hideoutPlayer[data-paw-home-seat],button,[role=button]'))return;
   const r=stage.getBoundingClientRect(),goal=pawHomeInputPoint(stage,(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);
   if(!goal||goal.y<pawHomeBounds.u||goal.y>pawHomeBounds.d+3||(stage.dataset.pawHomeIllustrated==='true'&&(goal.x<8||goal.x>92)))return;
   if(!pawHomeMoveTo(stage,player,point,key,goal,note))note.textContent=tr('A piece of furniture is in the way.','这边被家具挡住啦。')
@@ -16616,3 +16616,7 @@ const pawRoomCompositionCSS=document.createElement('style');pawRoomCompositionCS
 #game #content.hideoutRoomView .pawRoomBelongings .pawPersonalShelf,#game #content.hideoutRoomView .pawRoomBelongings .pawRoomExpansionFold{margin:4px 0!important}
 #game #content.hideoutRoomView:has(.pawRoomBelongings) .hideoutPrimary{margin-top:5px!important;margin-bottom:0!important}
 `;document.head.append(pawRoomCompositionCSS);
+
+// Standing character art is not a control: its transparent sprite area must
+// not consume a tap intended for the floor. Seated travellers retain stand.
+const pawHomeFloorTargetStyle=document.createElement('style');pawHomeFloorTargetStyle.textContent='#game #content .hideoutScene[data-paw-walkable=true] .hideoutPlayer:not([data-paw-home-seat]){pointer-events:none!important}#game #content .hideoutScene[data-paw-walkable=true] .hideoutPlayer[data-paw-home-seat]{pointer-events:auto!important}';document.head.append(pawHomeFloorTargetStyle);
