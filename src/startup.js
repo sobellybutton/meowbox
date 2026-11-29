@@ -16459,6 +16459,7 @@ drawActivity=function(...args){
    const x=centerX+(q.x-centerX)*f,y=centerY+(q.y-centerY)*f;
    card(x-q.w/2,y-q.h/2,q.w,q.h,false);
    if(settled&&chosen.length<count&&!pawArcadeInputBlocked())target(q.x-q.hitW/2,q.y-q.hitH/2,q.hitW,q.hitH,()=>pawSelectTarotCard(i,frame),'paw-pick-card-'+i);
+   if(settled&&pawTarotKeyboard.get(state)===i){ctx.save();try{ctx.strokeStyle='#fff3bf';ctx.lineWidth=2;ctx.strokeRect(x-q.w/2-2,y-q.h/2-2,q.w+4,q.h+4)}finally{ctx.restore()}}
   }
   for(const [rank,i] of chosen.entries()){
    const q=slots[i],f=reduced?1:Math.max(0,Math.min(1,(t-(state.pawPickedAt?.[i]??t))/.24)),x=centerX+(rank-(count-1)/2)*q.w*.7,y=plate.y+plate.h*.502;
@@ -16830,3 +16831,20 @@ html #game #page[data-paw-yue-desk=true] .yueReadingEmblem .yueAlmanacSeal{width
 html #game #page[data-paw-yue-desk=true] .yueReadingEmblem .yueSealSmall{min-width:0!important;font-size:14px!important}
 @media(orientation:portrait){html #game #page[data-paw-yue-desk=true]{width:calc(100% - 12px)!important;max-height:calc(100dvh - 12px)!important}}
 `;document.head.append(pawRoomContinuationStyle);
+
+/* PAW_TAROT_CONTEXT_HINT_BEGIN */
+function pawTarotContextHint(q,kind){
+ if(!q||!['tarot','love'].includes(kind)||!q.readStage)return null;
+ const count=kind==='tarot'?1:q.readSpreadSize===5?5:3;
+ if(q.readStage==='choose')return ['Choose '+count+' '+(count===1?'card':'cards')+'.','选 '+count+' 张牌。'];
+ if(q.readStage==='cards')return q.readFlip?.length&&q.readFlip.every(v=>v>=0)?['You can revisit any card.','可以再看看任何一张牌。']:['Turn the cards over, one at a time.','一张一张翻开。'];
+ if(q.readStage==='shuffle'||q.readStage==='deal')return ['The cards are being prepared.','正在备牌。'];
+ return null
+}
+/* PAW_TAROT_CONTEXT_HINT_END */
+const pawTarotContextHintBefore=activityHint;
+activityHint=function(...args){
+ const result=pawTarotContextHintBefore(...args),copy=room==='tarot'?pawTarotContextHint(state,activity):null;
+ if(copy)hint(...copy);
+ return result
+};
