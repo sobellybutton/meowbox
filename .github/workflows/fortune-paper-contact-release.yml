@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   fortune-paper-mobile:
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/fortune-paper-traveller-contact-20261128'
+    if: github.event_name == 'workflow_dispatch' || (github.head_ref == 'fix/fortune-paper-traveller-contact-20261128' || github.head_ref == 'fix/wish-lantern-grip-perspective-20261129')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -19,6 +19,7 @@ jobs:
       - run: node scripts/build.cjs
       - run: node scripts/fortune-paper-reveal-test.cjs
       - run: node scripts/fortune-paper-contact-test.cjs
+      - run: if test -f scripts/wish-lantern-grip-test.cjs; then node scripts/wish-lantern-grip-test.cjs; fi
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps chromium
       - run: |
