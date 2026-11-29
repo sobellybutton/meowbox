@@ -305,6 +305,23 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
        }
        await shot('room-lamp-arrival');
       }
+      if(process.env.PAW_HOME_REST==='1'){
+       const prior=await page.evaluate(()=>hideoutFurniture.map(v=>({...v})));
+       try{
+        for(const id of ['futon','bed','zabuton']){
+         await page.evaluate(id=>{hideoutFurniture=[{id,x:50,y:78,r:0,zone:komorebiZone}];pawHomePositions.set(String(komorebiZone),{x:15,y:92});hideoutPage()},id);
+         await page.waitForFunction(id=>{const el=document.querySelector('.hideoutPlaced[data-furniture-id="'+id+'"]');return el?.naturalWidth>0&&pawHomeSeatArtMatches(pawHomeSeatKind(id),el.getAttribute('src'))&&pawRoomImageReady(pawTarotChairImage(avatar??0))},id,{timeout:15000});
+         const seat=page.locator('.hideoutPlaced[data-furniture-id="'+id+'"]');await (width<900?seat.tap():seat.click());
+         await page.waitForFunction(id=>document.querySelector('.hideoutPlayer')?.dataset.pawHomeSeat===id,id,{timeout:15000});
+         assert.equal(await page.locator('.hideoutPlayer').count(),1);
+         assert(await page.evaluate(()=>document.querySelector('.pawHomeContactShadow').hidden&&document.querySelector('.hideoutPlayer').src.includes('/seated.webp')));
+         await shot('room-rest-'+id);
+         await (width<900?seat.tap():seat.click());
+         await page.waitForFunction(()=>!document.querySelector('.hideoutPlayer')?.dataset.pawHomeSeat&&!pawHomeWalk,null,{timeout:12000});
+         assert(await page.evaluate(()=>!document.querySelector('.pawHomeContactShadow').hidden),'Foot shadow restored after resting');
+        }
+       }finally{await page.evaluate(prior=>{hideoutFurniture=prior;hideoutPage()},prior)}
+      }
       if(process.env.PAW_HOME_SEATING==='1'){
        const original=await page.evaluate(()=>{
         const prior=hideoutFurniture.map(v=>({...v}));hideoutFurniture=[{id:'chineseBench',x:50,y:78,r:0,zone:komorebiZone}];
