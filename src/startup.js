@@ -16502,7 +16502,20 @@ function pawWishPhysicalAssigned(records,carrying){
  const used=new Set();
  return records.slice(carrying?-11:-12).map(w=>{const slot=Number.isInteger(w.slot)&&w.slot>=0&&w.slot<12&&!used.has(w.slot)?w.slot:Array.from({length:12},(_,i)=>i).find(i=>!used.has(i));used.add(slot);return {w,slot}})
 }
+// Preserve the physical lantern journey while a tab or another input surface interrupts it.
+function pawWishPhysicalClock(q,now,blocked){
+ if(!q||!Number.isFinite(now))return false;
+ const key=q.gardenStage==='carry'?'pawWishWalkAt':q.gardenStage==='rise'?'gardenRise':q.gardenStage==='write'?'pawWishReturnAt':'';
+ if(!key||!Number.isFinite(q[key])){delete q.pawWishClock;return false}
+ const prev=q.pawWishClock;
+ if(prev&&prev.key===key&&prev.start===q[key]&&now>=prev.now&&(prev.blocked||blocked))q[key]+=now-prev.now;
+ q.pawWishClock={key,start:q[key],now,blocked:!!blocked};return true
+}
 /* PAW_WISH_PHYSICAL_ROUTE_END */
+function pawWishPhysicalTick(now){if(room==='wishes'&&activity==='wishes')pawWishPhysicalClock(state,now,document.hidden||pawArcadeInputBlocked())}
+document.addEventListener('visibilitychange',()=>pawWishPhysicalTick(performance.now()/1000));
+const pawWishPhysicalLoopBefore=loop;
+loop=function(ms,...args){pawWishPhysicalTick(ms/1000);return pawWishPhysicalLoopBefore(ms,...args)};
 const pawWishPhysicalCameraBefore=mobileRoomCamera;
 mobileRoomCamera=function(...args){
  if(room==='wishes'&&activity==='wishes'&&pawRoomImageReady(pawWishLobbyArt()))return pawWishLobbyCamera(W,H)||pawWishPhysicalCameraBefore(...args);
@@ -16515,14 +16528,14 @@ drawActivity=function(...args){
  const run=state,plate=pawWishLobbyPlate,g=pawWishPhysicalGeometry(plate),im=pawWishLobbyArt(),view=livingBounds(),reduced=residentReducedMotion.matches;
  if(!g)return pawWishPhysicalDrawBefore(...args);
  const stage=run.gardenStage||'write',carrying=stage==='carry',rising=stage==='rise',returning=stage==='write'&&Number.isFinite(run.pawWishReturnAt);
- if(carrying&&!Number.isFinite(run.pawWishWalkAt))run.pawWishWalkAt=t;
+ if(carrying&&!Number.isFinite(run.pawWishWalkAt)){run.pawWishWalkAt=t;pawWishPhysicalClock(run,t,document.hidden||pawArcadeInputBlocked())}
  const pose=carrying?pawWishPhysicalWalk(g.path,t-run.pawWishWalkAt,reduced):rising?{...g.path.at(-1),facing:'right'}:returning?pawWishPhysicalWalk(g.path,t-run.pawWishReturnAt,reduced,true):g.path[0];
  const atRack=carrying&&pose.done,canTap=!pawArcadeInputBlocked(),display=pawWishPhysicalAssigned(gardenWishes,carrying),used=new Set(display.map(v=>v.slot));
  const hand={x:pose.x+(pose.facing==='left'?-1:1)*16*pose.scale,y:pose.y-37*pose.scale},held={x:hand.x,y:hand.y+47*.32};
  const hang=slot=>{
   if(!atRack||!pawWishHookCurrent(run,state,'wishes',room,activity,pawArcadeInputBlocked())||used.has(slot))return;
   gardenWishes.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),text:run.pendingGardenWish,date:new Date().toLocaleDateString(),slot});save('gardenWishesV1',gardenWishes);
-  run.pendingGardenWish='';run.gardenStage='rise';run.gardenRise=t;run.gardenSlot=slot;run.pawWishRiseFrom={...held};delete run.pawWishWalkAt;
+  run.pendingGardenWish='';run.gardenStage='rise';run.gardenRise=t;run.gardenSlot=slot;run.pawWishRiseFrom={...held};delete run.pawWishWalkAt;pawWishPhysicalClock(run,t,false);
   addItem('Wishing lantern','许愿灯');sound(660)
  };
  ctx.save();try{
@@ -16547,9 +16560,9 @@ drawActivity=function(...args){
   }else if(rising){
    const q=g.slots[run.gardenSlot],origin=run.pawWishRiseFrom||held,f=pawWishRiseProgress(t-run.gardenRise,reduced),e=f*f*(3-2*f);
    if(q)gardenLantern(origin.x+(q.x-origin.x)*e,origin.y+(q.y-origin.y)*e,run.gardenSlot,.32+(q.scale-.32)*e);
-   if(f>=1){run.gardenStage='write';run.pawWishReturnAt=t;delete run.pawWishRiseFrom;hint('Your wish has found its place.','心愿找到自己的位置了。')}
+   if(f>=1&&canTap&&!document.hidden){run.gardenStage='write';run.pawWishReturnAt=t;pawWishPhysicalClock(run,t,false);delete run.pawWishRiseFrom;hint('Your wish has found its place.','心愿找到自己的位置了。')}
   }else if(!returning||pose.done){
-   if(returning)delete run.pawWishReturnAt;
+   if(returning&&canTap&&!document.hidden)delete run.pawWishReturnAt;
    const q=g.paper;
    ctx.save();ctx.translate(q.x,q.y);ctx.scale(q.scale,q.scale);ctx.rotate(-.08);
    round(-52,-62,104,124,3,'#f6e6c2','#b99a67');for(let i=0;i<5;i++)line(-35,-30+i*14,34,-30+i*14,'#cfb98f',.8);txt('願',0,-39,22,'#9d5e44');ctx.restore();

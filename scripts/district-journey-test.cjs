@@ -46,10 +46,9 @@ async function travelLoop(page,name,touch){
   }
   await press(sign);
   if(id==='temple'){
-   await page.waitForFunction(()=>activity==='templeForecourt'&&!transitioning,null,{timeout:21000});
-   await shot('temple-forecourt');
-   const hall=page.locator('[data-paw-forecourt-control="hall"]');
-   await press(hall);
+   await page.waitForFunction(()=>activity==='templeForecourt'||room==='temple'&&!activity&&!transitioning,null,{timeout:21000});
+   if(await page.evaluate(()=>activity==='templeForecourt')){assert(await page.evaluate(()=>state.pawForecourt?.destination==='hall'),'Temple should walk automatically to hall');await shot('temple-forecourt')}
+   await page.waitForFunction(()=>room==='temple'&&!activity&&!transitioning,null,{timeout:21000});
   }
   await page.waitForFunction(id=>room===id&&!transitioning&&continuityRoom===id&&Math.hypot(indoor.x-indoor.tx,indoor.y-indoor.ty)<4,id,{timeout:21000});
   assert(await page.evaluate(()=>indoorSafe(indoor.x,indoor.y)),'Arrival is outside walkable floor');
@@ -104,13 +103,16 @@ async function travelLoop(page,name,touch){
  await press(page.locator('#proposal .shrine-enter'));
  await page.waitForFunction(()=>proposal.hidden&&valleyRevealAt<0);
  await press(page.locator('#dockTravel'));
- const local=page.locator('.pawSketchPlaces');await local.waitFor();
+ const local=page.locator('.pawSketchPlaces');await local.waitFor({state:'attached'});
+ const placesFold=page.locator('.pawBookFold').filter({has:local});
+ if(await placesFold.count()&&!await local.isVisible())await press(placesFold.locator('summary'));
+ await local.waitFor({state:'visible'});
  assert.equal(await local.locator('.pawSketchGo').count(),await page.evaluate(()=>maps[scene].st.filter(v=>v[0]!=='station').length));
  await shot('local-map-guide');
  await press(local.locator('.pawSketchPlace').filter({has:page.getByText('Moonlight Tarot',{exact:true})}).getByRole('button',{name:'Visit ›',exact:true}));
  await page.waitForFunction(()=>room==='tarot'&&!transitioning&&continuityRoom==='tarot'&&Math.hypot(indoor.x-indoor.tx,indoor.y-indoor.ty)<4,null,{timeout:21000});
  await shot('tarot');
- await station('tarot');
+ await page.waitForFunction(()=>talkOpen&&c.dataset.pawTarotSeat==='seated',null,{timeout:15000});
  await page.locator('#choices').getByRole('button',{name:/Daily guidance/}).waitFor();
  assert.equal(await page.evaluate(()=>playerName),'June','Selected name persists');
  assert((await page.locator('#line').innerText()).trim().length>0,'Reading has a contextual opening');
