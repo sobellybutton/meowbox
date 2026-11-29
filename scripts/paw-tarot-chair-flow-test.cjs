@@ -30,7 +30,12 @@ fs.mkdirSync('test-results/tarot-chair',{recursive:true});
  const slot=await page.evaluate(()=>{const im=pawReadingImage(pawReadingAPI(),'tarot'),p=pawReadingCoverPlate(livingBounds(),im.naturalWidth,im.naturalHeight),q=pawTarotTableSlots(p)[5];return {x:q.x*cam.scale+cam.ox,y:q.y*cam.scale+cam.oy}});
  await page.touchscreen.tap(slot.x,slot.y);await wait(()=>state.readStage==='cards'&&state.readCards?.length===1&&t-pawTarotRevealLastDraw<.3);await shot('chosen');
  const reveal=await page.evaluate(()=>{const im=pawReadingImage(pawReadingAPI(),'tarot'),p=pawReadingCoverPlate(livingBounds(),im.naturalWidth,im.naturalHeight),q=pawTarotRevealSlots(p,1)[0];return {x:q.x*cam.scale+cam.ox,y:q.y*cam.scale+cam.oy}});
- await page.touchscreen.tap(reveal.x,reveal.y);await wait(()=>state.readFlip[0]>=0&&t-state.readFlip[0]>.75);await shot('flipped');
+ // Exercise the actual settled face and immediate second tap in reduced motion.
+ if(cn){await page.emulateMedia({reducedMotion:'reduce'});await wait(()=>residentReducedMotion.matches)}
+ await page.touchscreen.tap(reveal.x,reveal.y);
+ if(cn){await wait(()=>state.readFlip[0]>=0);assert(await page.evaluate(()=>t-state.readFlip[0]>=.72),'reduced-motion face must be settled');}
+ else await wait(()=>state.readFlip[0]>=0&&t-state.readFlip[0]>.75);
+ await shot('flipped');
  await page.touchscreen.tap(reveal.x,reveal.y);await wait(()=>state.readStage==='focus'&&talkOpen);await shot('meaning');
  await tap(page.locator('#choices').getByRole('button',{name:cn?'回到牌桌':'Back to the table',exact:true}));await wait(()=>state.readStage==='cards'&&!talkOpen);
  await tap(page.locator('#back'));await wait(()=>room==='tarot'&&!activity);
