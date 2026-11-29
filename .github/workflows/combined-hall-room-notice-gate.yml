@@ -22,7 +22,7 @@ jobs:
       PAW_VIEWPORT: '390x844'
       PAW_LANGUAGE: ${{ matrix.language }}
       PAW_HOME_SEATING: ${{ (github.head_ref == 'fix/my-room-seating-20261129' || github.head_ref == 'fix/my-room-furniture-perimeter-20261129' || github.head_ref == 'fix/my-room-illustrated-starter-20261129' || github.head_ref == 'fix/my-room-direct-entry-20261129') && '1' || '0' }}
-      PAW_HOME_ILLUSTRATED: ${{ github.head_ref == 'fix/my-room-illustrated-starter-20261129' || github.head_ref == 'fix/my-room-direct-entry-20261129' && '1' || '0' }}
+      PAW_HOME_ILLUSTRATED: ${{ (github.head_ref == 'fix/my-room-illustrated-starter-20261129' || github.head_ref == 'fix/my-room-direct-entry-20261129') && '1' || '0' }}
       PAW_HOME_DIRECT: ${{ github.head_ref == 'fix/my-room-direct-entry-20261129' && '1' || '0' }}
       PAW_MOTION: no-preference
       PAW_FOUNDATION: '1'
