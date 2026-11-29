@@ -505,7 +505,7 @@ function pawTarotStartTopic(size){
 const curatedDiscoveryActionBefore=action;
 action=function(id){
  if(room==='tarot'&&id==='tarot'){
-  closeTalk();return say(tr('Fortune Teller','占卜师'),tr('Something on your mind? Let’s see what the cards say.','心里有事？来，看看牌怎么说。'),[
+  closeTalk();return say(tr('Fortune Teller','占卜师'),tr('How many cards shall we draw?','今天想抽几张牌？'),[
    [tr('1 card · Guidance','一张牌 · 指引'),()=>{closeTalk();start('tarot')}],
    [tr('3 cards · Clarity','三张牌 · 解惑'),()=>pawTarotStartTopic(3)],
    [tr('5 cards · Reflection','五张牌 · 深思'),()=>pawTarotStartTopic(5)]
@@ -1500,7 +1500,7 @@ say=function(name,line,...rest){
   const pending=residentPendingWelcome;residentPendingWelcome=null;residentWelcomeSpoken.add(profile.id);
   // Preserve the actual intentional conversation; avoid prepending a second scripted greeting.
    const welcome=pawValleyWelcomePick(profile.id,shrineClock().day,residentHospitality.welcomes[profile.id]);
-   if(welcome){residentHospitality.welcomes[profile.id]=welcome.row;residentHospitalitySave();line=tr(...welcome.pair)+'\n\n'+line}
+   if(welcome){residentHospitality.welcomes[profile.id]=welcome.row;residentHospitalitySave();line=profile.id==='tarot'&&line===tr('How many cards shall we draw?','今天想抽几张牌？')?tr('The cards are ready. How many shall we draw?','牌备好了，今天想抽几张？'):tr(...welcome.pair)+'\n\n'+line}
    else if(pending.visits>1&&pending.visits%4===0&&['grandma','boba'].includes(profile.id))line=residentHospitalityWelcome(profile,pending.visits)+'\n\n'+line;
  }
  if(profile&&chosen&&typeof line==='string'&&!line.startsWith('Hi '+chosen+'!')&&!line.startsWith(chosen+'，')){
@@ -14016,6 +14016,7 @@ label=function(name,x,y,fn){
  const station=pawStationPlaque,q=pawReadingActive()&&pawReadingAPI().rooms[room].stations[station?.id];
  if(!q||station.room!==room||station.at!==t)return pawReadingLabelBefore(name,x,y,fn);
  pawStationPlaque=null;
+ if(room==='tarot'&&station.id==='tarot'&&talkOpen)return;
  const [cx,cy]=pawReadingWorld(q.label),sc=Math.max(.08,cam.scale),font=Math.min(21,Math.max(10,13/sc));
  ctx.save();try{
   ctx.font='600 '+font+'px Georgia,"Songti SC",serif';
@@ -15799,13 +15800,20 @@ html #game #dialogue.pawWishWriting,html #game #dialogue.pawWishWriting[data-paw
 `;document.head.append(pawInWorldRitualCss);
 
 /* Keep the enlarged face to the right of the seated teller when speaking. */
+let pawTarotConversationTableLastDraw=-Infinity;
 const pawTarotConversationDraw=drawActivity;
 drawActivity=function(...args){
  if(room==='tarot'&&['tarot','love'].includes(activity)&&state.readStage==='focus'&&talkOpen&&$('dialogue').hasAttribute('data-paw-tarot-conversation')){
   const v=state.readCards?.[state.readFocus],im=pawReadingImage(pawReadingAPI(),'tarot');
   if(v&&pawRoomImageReady(im)){
-   const b=livingBounds(),w=Math.min(b.w*.34,b.h*.22),h=w*218/128,x=b.x+b.w*.5-w/2,y=b.y+b.h*.30-h/2;
-   ctx.save();try{paintLivingBackdrop(im);ctx.save();ctx.shadowColor='#29282280';ctx.shadowBlur=8;round(x-2,y-2,w+4,h+4,2,'#e5d1a6','#a78c64');ctx.restore();paintReadingArtwork(x,y,w,h,v.i,v.rev)}finally{ctx.restore()}
+   const b=livingBounds(),plate=pawReadingCoverPlate(b,im.naturalWidth,im.naturalHeight),slots=pawTarotRevealSlots(plate,state.readCards.length);
+   ctx.save();try{paintLivingBackdrop(im);for(const [i,q] of slots.entries()){
+    const cardData=state.readCards[i];if(!cardData)continue;
+    // The reader's actual held-card pose presents the active face; keep every other card on the table.
+    if(i===state.readFocus&&t-pawTarotHostLastDraw<.1&&pawHostVisit?.ready)continue;
+    if(state.readFlip[i]>=0&&t-state.readFlip[i]>=.72)drawReadingCard(q.x-q.w/2,q.y-q.h/2,q.w,q.h,cardData.i,cardData.rev);else card(q.x-q.w/2,q.y-q.h/2,q.w,q.h,false)
+   }}finally{ctx.restore()}
+   pawTarotConversationTableLastDraw=t;
    return
   }
  }
@@ -16429,8 +16437,8 @@ drawActivity=function(...args){
 /* PAW_TAROT_TABLE_SELECTION_BEGIN */
 function pawTarotTableSlots(plate){
  if(!plate||![plate.x,plate.y,plate.w,plate.h].every(Number.isFinite)||plate.w<=0||plate.h<=0)return [];
- const dx=plate.w*.103,dy=plate.h*.051,w=Math.min(dx*.78,dy*.62),h=w*1.5;
- return Array.from({length:12},(_,i)=>({x:plate.x+plate.w*.5+(i%4-1.5)*dx,y:plate.y+plate.h*.476+(Math.floor(i/4)-1)*dy,w,h,hitW:dx,hitH:dy}));
+ const dx=plate.w*.103,dy=plate.h*.019,w=dx*.69,h=dy*.84;
+ return Array.from({length:12},(_,i)=>({x:plate.x+plate.w*.5+(i%4-1.5)*dx,y:plate.y+plate.h*.473+(Math.floor(i/4)-1)*dy,w,h,hitW:dx,hitH:dy}));
 }
 /* PAW_TAROT_TABLE_SELECTION_END */
 let pawTarotTableLastDraw=-Infinity;
@@ -16453,12 +16461,12 @@ drawActivity=function(...args){
    if(settled&&chosen.length<count&&!pawArcadeInputBlocked())target(q.x-q.hitW/2,q.y-q.hitH/2,q.hitW,q.hitH,()=>pawSelectTarotCard(i,frame),'paw-pick-card-'+i);
   }
   for(const [rank,i] of chosen.entries()){
-   const q=slots[i],f=reduced?1:Math.max(0,Math.min(1,(t-(state.pawPickedAt?.[i]??t))/.24)),x=centerX+(rank-(count-1)/2)*q.w*.7,y=plate.y+plate.h*.553;
+   const q=slots[i],f=reduced?1:Math.max(0,Math.min(1,(t-(state.pawPickedAt?.[i]??t))/.24)),x=centerX+(rank-(count-1)/2)*q.w*.7,y=plate.y+plate.h*.502;
    card(q.x+(x-q.x)*f-q.w/2,q.y+(y-q.y)*f-q.h/2,q.w,q.h,false)
   }
   const size=Math.min(17/Math.max(.08,cam.scale),plate.w*.045);
   activityFitText(settled?tr('Choose '+count+' · '+chosen.length+'/'+count,'选 '+count+' 张 · '+chosen.length+'/'+count):tr('Laying out the cards…','正在铺牌……'),centerX,plate.y+plate.h*.395,size,plate.w*.48,'#fff0d2');
-  if(settled&&!chosen.length)label(tr('Shuffle again','重新洗牌'),centerX,plate.y+plate.h*.60,()=>{if(!pawTarotFrameMatches(state,frame,W<H)||pawArcadeInputBlocked())return;pawOpenCardChoice(true);physicalFx('paper',.6)});
+  if(settled&&!chosen.length)label(tr('Shuffle again','重新洗牌'),centerX,plate.y+plate.h*.55,()=>{if(!pawTarotFrameMatches(state,frame,W<H)||pawArcadeInputBlocked())return;pawOpenCardChoice(true);physicalFx('paper',.6)});
   pawTarotTableLastDraw=t;
  }finally{ctx.restore()}
  if(settled&&!pawArcadeInputBlocked()&&pawTarotFinishSelection(state,count,t,reduced))hint("Let's turn them over, one at a time.","我们一张一张翻开吧。");
@@ -16468,8 +16476,8 @@ drawActivity=function(...args){
 /* PAW_TAROT_TABLE_REVEAL_BEGIN */
 function pawTarotRevealSlots(plate,n){
  if(!plate||![1,3,5].includes(n))return [];
- const w=Math.min(plate.w*(n===1?.185:n===3?.123:.081),plate.h*.115/1.5),h=w*1.5,dx=plate.w*(n===5?.091:.145);
- return Array.from({length:n},(_,i)=>({x:plate.x+plate.w*.5+(i-(n-1)/2)*dx,y:plate.y+plate.h*.475,w,h,hitW:Math.max(w,dx*.94)}))
+ const w=Math.min(plate.w*(n===1?.15:n===3?.105:.076),plate.h*.045/.75),h=w*.75,dx=plate.w*(n===5?.091:.145);
+ return Array.from({length:n},(_,i)=>({x:plate.x+plate.w*.5+(i-(n-1)/2)*dx,y:plate.y+plate.h*.473,w,h,hitW:Math.max(w,dx*.94)}))
 }
 /* PAW_TAROT_TABLE_REVEAL_END */
 let pawTarotRevealLastDraw=-Infinity;
