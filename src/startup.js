@@ -5427,6 +5427,13 @@ function pawHomeShellEligible(theme,zone,finishes,objects,display){
 }
 function pawHomeScenePoint(stage,p){return stage?.dataset.pawHomeIllustrated==='true'?pawHomePlateProject(p,Number(stage.dataset.pawHomePlate)||0):p}
 function pawHomeInputPoint(stage,x,y){return stage?.dataset.pawHomeIllustrated==='true'?pawHomePlateInverse({x,y},Number(stage.dataset.pawHomePlate)||0):{x,y}}
+// Touch events round screen coordinates to device pixels. Near a projected
+// floor edge, accept that small rounding error without permitting wall taps.
+function pawHomeFloorGoal(p,bounds=pawHomeBounds,epsilon={x:0,y:0}){
+ if(!p||![p.x,p.y].every(Number.isFinite))return null;
+ if(p.x<bounds.l-epsilon.x||p.x>bounds.r+epsilon.x||p.y<bounds.u-epsilon.y||p.y>bounds.d+epsilon.y)return null;
+ return {x:Math.max(bounds.l,Math.min(bounds.r,p.x)),y:Math.max(bounds.u,Math.min(bounds.d,p.y))}
+}
 function pawHomeProjectedCSS(node,stage,p){
  const q=pawHomeScenePoint(stage,p);
  if(stage?.dataset.pawHomeIllustrated==='true'){node.style.setProperty('--paw-home-x',q.x+'%');node.style.setProperty('--paw-home-y',q.y+'%')}
@@ -5665,8 +5672,12 @@ hideoutPage=function(...args){
  stage.tabIndex=0;stage.setAttribute('aria-label',tr('My room. Tap the floor or use arrow keys to walk.','我的小窝。点击地板或使用方向键行走。'));
  stage.addEventListener('click',e=>{
   if(e.target.closest('.hideoutPlaced,.hideoutDisplay,.figureCabinetInRoom,.hideoutPlayer[data-paw-home-seat],button,[role=button]'))return;
-  const r=stage.getBoundingClientRect(),goal=pawHomeInputPoint(stage,(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);
-  if(!goal||goal.y<pawHomeBounds.u||goal.y>pawHomeBounds.d+3||(stage.dataset.pawHomeIllustrated==='true'&&(goal.x<8||goal.x>92)))return;
+  const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;
+  const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100,raw=pawHomeInputPoint(stage,x,y);
+  // Derive tolerance from the actual inverse projection at this touch.
+  const samples=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>pawHomeInputPoint(stage,x+dx*100/r.width,y+dy*100/r.height)).filter(Boolean);
+  const epsilon=raw?{x:Math.min(3,Math.max(.01,...samples.map(p=>Math.abs(p.x-raw.x)))*1.5),y:Math.min(3,Math.max(.01,...samples.map(p=>Math.abs(p.y-raw.y)))*1.5)}:{x:0,y:0};
+  const goal=pawHomeFloorGoal(raw,pawHomeBounds,epsilon);if(!goal)return;
   if(!pawHomeMoveTo(stage,player,point,key,goal,note))note.textContent=tr('A piece of furniture is in the way.','这边被家具挡住啦。')
  });
  for(const item of stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')){
