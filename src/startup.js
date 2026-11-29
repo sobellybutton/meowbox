@@ -17179,7 +17179,7 @@ function pawYueYearIdentify(context=pawYueYearContext()){
  const data=pawYueZodiacData(context.profile.date,lunar,today);if(!data)return pawYueYearInput(context);
  const a=data.animal,el=data.element;
  const name=tr(el[0]+' '+a[0],el[1]+a[1]);
- const who=yueSubject==='self'?tr('Ah, you are a '+name+'.','原来你属'+a[1]+'，是'+name+'。'):tr('Ah, a '+name+'.','原来是'+name+'。');
+ const who=yueSubject==='self'?tr('Ah, your sign is '+name+'.','原来你属'+a[1]+'，是'+name+'。'):tr('Ah, '+name+'.','原来是'+name+'。');
  say(tr('Master Yue','月师傅'),who+'\n\n'+tr(a[2],a[3])+'\n\n'+tr('Which year would you like to explore?','想看看哪一年的流年？'),[
   ...[...new Set([lunar,Number(today.slice(0,4)),Number(today.slice(0,4))+1])].map(year=>[year+' · '+tr(yueZodiacAnimals[yueZodiacIndex(year)][0],yueZodiacAnimals[yueZodiacIndex(year)][1]+'年'),()=>{if(context.valid())pawYueYearSpeak(context,year)}]),
   [tr('Other readings','看看其他解读'),()=>{if(context.valid())yueReadingHub()}]
