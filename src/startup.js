@@ -14145,8 +14145,8 @@ page=function(...args){pawYueChartObserver?.disconnect();pawYueChartObserver=nul
 /* PAW_YUE_DESK_HUMOUR_BEGIN */
 function pawYueDeskQuestions(kind){
  const date=['When were you born?','你是哪天出生的？'];
- if(kind==='year')return [date,["Which year shall we look at? The calendar is not your boss.","想看看哪一年的流年？日历又不是你的老板。"]];
- if(kind==='chart')return [date,["What time were you born?","你几点出生的？"],["Where were you born?","你在哪里出生的？"]];
+ if(kind==='year')return [date,["Which year shall we look at?","想看看哪一年的流年？"]];
+ if(kind==='chart')return [date,["What was your local birth time?","你出生时，当地是几点？"],["Where were you born? I need the local time zone.","你在哪里出生的？老夫得确认当地时区。"]];
  return [];
 }
 /* PAW_YUE_DESK_HUMOUR_END */
@@ -16238,14 +16238,23 @@ function pawYueVisitorSeat(plate,position,approach,kind,consulting,walking){
  const [x,y]=pawReadingWorld([.685,.535],plate);
  return {hip:{x,y},scale:.78}
 }
+// A consultation chair remains occupied while the traveller rests. Movement
+// or a changed visit releases the seat rather than closing a dialogue.
+function pawYueSeatIntent(visit,atChair,walking,consulting){
+ if(!visit||visit.id!=='destiny')return !!consulting;
+ if(walking||!atChair){delete visit.visitorSeated;return false}
+ return !!(consulting||visit.visitorSeated)
+}
 let pawYueVisitorLastDraw=-Infinity;
 const pawYueVisitorBackHuman=backHuman;
 backHuman=function(x,y,kind,walking,facing,scale=1){
  if(room==='destiny'&&pawReadingActive()&&!activity&&!transitioning&&!pawRenderedWalker&&kind===avatar&&Math.hypot(x-indoor.x,y-indoor.y)<4){
   const q=pawReadingAPI()?.rooms.destiny?.stations.destiny;
-  const consulting=talkOpen||($('page').dataset.pawYueDesk==='true'&&$('page').style.display==='block');
+  const approach=q&&pawReadingWorld(q.approach),atChair=approach&&Math.hypot(x-approach[0],y-approach[1])<=5;
+  const moving=walking||!!indoor.goal||Math.hypot(indoor.tx-indoor.x,indoor.ty-indoor.y)>3;
+  const consulting=pawYueSeatIntent(pawHostVisit,atChair,moving,talkOpen||($('page').dataset.pawYueDesk==='true'&&$('page').style.display==='block'));
   const seat=q&&pawYueVisitorSeat(pawReadingPlate,[x,y],pawReadingWorld(q.approach),kind,consulting,walking);
-  if(seat&&pawDrawRearSeated(pawWarmRearSeated(kind),kind,seat.hip,seat.scale)){pawYueVisitorLastDraw=t;pawSyncIdleGait(x,y,kind);return}
+  if(seat&&pawDrawRearSeated(pawWarmRearSeated(kind),kind,seat.hip,seat.scale)){if(pawHostVisit?.id==='destiny')pawHostVisit.visitorSeated=true;pawYueVisitorLastDraw=t;pawSyncIdleGait(x,y,kind);return}
  }
  return pawYueVisitorBackHuman(x,y,kind,walking,facing,scale)
 };
