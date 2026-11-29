@@ -17131,3 +17131,96 @@ html #game #dialogue[data-paw-yue-weekly-face] #line{animation:pawWeeklyReveal .
 @keyframes pawWeeklyReveal{from{opacity:0;transform:perspective(360px) rotateY(90deg)}to{opacity:1;transform:perspective(360px) rotateY(0deg)}}
 @media(prefers-reduced-motion:reduce){html #game #dialogue[data-paw-yue-weekly-face] #line{animation:none}}
 `;document.head.append(pawReadingContrast);
+
+
+/* PAW_YUE_ZODIAC_DIALOGUE_BEGIN */
+const pawYueElements=[['Wood','木'],['Fire','火'],['Earth','土'],['Metal','金'],['Water','水']];
+const pawYueYearTopics=[
+ [['Choose one thing worth finishing.','先选一件值得做完的事。'],['Protect some time to learn something new.','给学新东西留点时间。'],['Agree on the deadline before saying yes.','答应之前，先把期限说清楚。']],
+ [['Leave room in your budget for something you enjoy.','给真正喜欢的东西留点预算。'],['Check recurring expenses before adding another.','增加开销前，先看看固定支出。'],['Take time to compare before a big purchase.','大额消费前，多花点时间比较。']],
+ [['Make time for people you can be yourself with.','多陪陪能让你自在做自己的人。'],['Ask instead of trying to read someone’s mind.','与其猜心思，不如开口问问。'],['A kind boundary is still a boundary.','温柔地拒绝，也是一种界限。']],
+ [['Leave a little space for an unplanned afternoon.','给午后留一点没有安排的时间。'],['Enjoy a quiet walk without a destination.','散散步，不一定要有目的地。'],['A proper meal and some rest are worthwhile.','好好吃饭、好好休息，都值得。']]
+];
+function pawYueZodiacData(date,year,today,calendar=yueZodiacYear){
+ if(!yueValidDate(date,today)||!Number.isInteger(year))return null;
+ try{
+  const birthYear=calendar(date),lunar=calendar(today),now=Number(today.slice(0,4));
+  if(![lunar,now,now+1].includes(year)||!Number.isInteger(birthYear))return null;
+  const i=yueZodiacIndex(birthYear),j=yueZodiacIndex(year),stem=((birthYear-4)%10+10)%10;
+  return {i,j,birthYear,year,animal:yueZodiacAnimals[i],yearAnimal:yueZodiacAnimals[j],element:pawYueElements[Math.floor(stem/2)],flags:yueZodiacRelations(i,j),topics:pawYueYearTopics.map((group,k)=>group[(i+j+k)%group.length])}
+ }catch{return null}
+}
+/* PAW_YUE_ZODIAC_DIALOGUE_END */
+const pawYueYearPagePrior=yueZodiacAlmanac;
+function pawYueYearContext(){
+ const visit=pawHostVisit,subject=yueSubject,profile=yueProfile();
+ return {profile,valid:()=>room==='destiny'&&pawHostVisit===visit&&yueSubject===subject&&yueProfile()===profile}
+}
+function pawYueYearInput(context=pawYueYearContext()){
+ if(!context.valid())return;
+ const today=shrineClock().day;
+ say(tr('Master Yue','月师傅'),tr('What is the birth date? I only need the date for this reading.','出生日期是哪一天？看生肖，只需要出生日期。'),[[tr('Other readings','看看其他解读'),()=>{if(context.valid())yueReadingHub()}]]);
+ const form=document.createElement('form');form.className='pawYueYearQuestion';
+ const label=document.createElement('label');label.textContent=tr('Date of birth','公历出生日期');
+ const input=document.createElement('input');input.type='date';input.required=true;input.min='1900-01-02';input.max=today;input.value=context.profile.date||'';label.append(input);form.append(label);
+ const error=document.createElement('p');error.setAttribute('role','status');error.className='pawYueYearError';form.append(error);
+ const submit=document.createElement('button');submit.type='submit';submit.textContent=tr('Tell Master Yue','告诉月师傅');form.append(submit);
+ const panel=$('dialogue');panel.insertBefore(form,$('choices'));panel.setAttribute('data-paw-yue-year-question','true');
+ form.onsubmit=event=>{
+  event.preventDefault();if(!context.valid()||!form.isConnected||!talkOpen)return;
+  const date=input.value;let lunar;try{lunar=yueZodiacYear(today)}catch{}
+  if(!pawYueZodiacData(date,lunar,today)||!yueAcceptDate(context.profile,date,today)){error.textContent=tr('Please enter a valid birth date.','请输入有效的出生日期。');return}
+  pawYueYearIdentify(context)
+ }
+}
+function pawYueYearIdentify(context=pawYueYearContext()){
+ if(!context.valid())return;
+ const today=shrineClock().day;let lunar;try{lunar=yueZodiacYear(today)}catch{}
+ const data=pawYueZodiacData(context.profile.date,lunar,today);if(!data)return pawYueYearInput(context);
+ const a=data.animal,el=data.element;
+ const name=tr(el[0]+' '+a[0],el[1]+a[1]);
+ const who=yueSubject==='self'?tr('Ah, you are a '+name+'.','原来你属'+a[1]+'，是'+name+'。'):tr('Ah, a '+name+'.','原来是'+name+'。');
+ say(tr('Master Yue','月师傅'),who+'\n\n'+tr(a[2],a[3])+'\n\n'+tr('Which year would you like to explore?','想看看哪一年的流年？'),[
+  ...[...new Set([lunar,Number(today.slice(0,4)),Number(today.slice(0,4))+1])].map(year=>[year+' · '+tr(yueZodiacAnimals[yueZodiacIndex(year)][0],yueZodiacAnimals[yueZodiacIndex(year)][1]+'年'),()=>{if(context.valid())pawYueYearSpeak(context,year)}]),
+  [tr('Other readings','看看其他解读'),()=>{if(context.valid())yueReadingHub()}]
+ ]);
+ $('dialogue').setAttribute('data-paw-yue-year-animal','true');
+ const seal=document.createElement('div');seal.className='pawYueYearAnimal';seal.setAttribute('aria-hidden','true');seal.textContent=a[1];$('dialogue').insertBefore(seal,$('choices'))
+}
+function pawYueYearSpeak(context,year,topic=-1){
+ if(!context.valid())return;
+ const data=pawYueZodiacData(context.profile.date,year,shrineClock().day);if(!data)return pawYueYearIdentify(context);
+ context.profile.year=year;context.profile.almanacReady=true;
+ const topics=[['Work','事业'],['Money','财运'],['Relationships','感情与人际'],['Everyday life','日常生活'],['Tai Sui','太岁']];
+ const choices=topics.map((v,k)=>[tr(...v),()=>pawYueYearSpeak(context,year,k)]).filter((_,k)=>k!==topic);
+ if(topic>=0)choices.unshift([tr('Year overview','流年总览'),()=>pawYueYearSpeak(context,year)]);
+ choices.push([tr('Another year','看看其他年份'),()=>pawYueYearIdentify(context)],[tr('Other readings','看看其他解读'),()=>{if(context.valid())yueReadingHub()}]);
+ const flagText=data.flags.length?data.flags.map(v=>tr(...v)).join(' · '):tr('No direct Tai Sui relation in this tradition.','按此民俗算法，无直接犯太岁关系。');
+ const title=year+' · '+tr(data.yearAnimal[0]+' year',data.yearAnimal[1]+'年');
+ let words;
+ if(topic===4)words=flagText+'\n\n'+tr('These are traditional symbolic relationships, not a forecast of bad luck. No need to buy a remedy.','这些是民俗上的象征关系，不代表一定会倒霉，也不用特地买化解用品。');
+ else if(topic>=0)words=tr(...data.topics[topic]);
+ else words=title+'\n\n'+flagText+'\n\n'+tr(...data.topics[3])+'\n\n'+tr('Come back when life gives you another question. Lottery numbers, however, are not my department.','以后有心事再来找我。至于彩票号码，那不归我管。');
+ say(tr('Master Yue','月师傅'),words,choices)
+}
+yueZodiacAlmanac=function(birth='',selection=null,...rest){
+ if(room!=='destiny')return pawYueYearPagePrior(birth,selection,...rest);
+ pawCloseYueDesk();$('page').style.display='none';closeTalk();
+ const context=pawYueYearContext(),today=shrineClock().day;
+ if(birth&&yueValidDate(birth,today))yueAcceptDate(context.profile,birth,today);
+ if(!yueValidDate(context.profile.date,today))return pawYueYearInput(context);
+ if(Number.isInteger(selection)&&pawYueZodiacData(context.profile.date,selection,today))return pawYueYearSpeak(context,selection);
+ if(context.profile.almanacReady&&pawYueZodiacData(context.profile.date,context.profile.year,today))return pawYueYearSpeak(context,context.profile.year);
+ return pawYueYearIdentify(context)
+};
+function pawYueYearClean(){const panel=$('dialogue');panel.querySelectorAll('.pawYueYearQuestion,.pawYueYearAnimal').forEach(e=>e.remove());panel.removeAttribute('data-paw-yue-year-question');panel.removeAttribute('data-paw-yue-year-animal')}
+const pawYueYearSayPrior=say,pawYueYearClosePrior=closeTalk;
+say=function(...args){pawYueYearClean();return pawYueYearSayPrior(...args)};
+closeTalk=function(...args){pawYueYearClean();return pawYueYearClosePrior(...args)};
+const pawYueYearDialogueStyle=document.createElement('style');pawYueYearDialogueStyle.textContent=
+'#game #dialogue .pawYueYearQuestion{display:grid;gap:6px;padding:5px 0;color:#453b30}'+
+'#game #dialogue .pawYueYearQuestion label{display:grid;gap:4px}'+
+'#game #dialogue .pawYueYearQuestion input,#game #dialogue .pawYueYearQuestion button{min-height:44px;width:100%;box-sizing:border-box;font-size:16px;background:#f8ecd3;color:#453b30;border:1px solid #a88d6d;border-radius:4px}'+
+'#game #dialogue .pawYueYearError:empty{display:none}'+
+'#game #dialogue .pawYueYearAnimal{margin:5px auto;padding:6px;width:58px;text-align:center;border:3px double #995d43;color:#995d43;background:#f3e5c9;font:600 29px/1.2 Georgia,"Songti SC",serif;border-radius:4px}';
+document.head.append(pawYueYearDialogueStyle);
