@@ -11,8 +11,20 @@ const assert=(v,m)=>{if(!v)throw Error(m)};
   try{
    await p.goto('http://127.0.0.1:8770/index.html',{waitUntil:'domcontentloaded'});
    await p.waitForFunction(()=>typeof yueReadingHub==='function'&&typeof entryStory==='function',null,{timeout:45000});
-   // Isolate the consultation; do not claim this verifies the journey to the house.
-   await p.evaluate(()=>{proposal.hidden=true;scene='fortune';room='destiny';activity=null;pawHostVisit={id:'destiny',ready:true};zh=false;document.documentElement.lang='en';destinyConsultMenu()});
+   // Start through real entrance, then isolate outdoor admission only. The
+   // room loader, route, host and visitor seat must all render before the test.
+   const proposal=p.locator('#proposal'),nextEntry=proposal.locator('footer button.next');
+   await nextEntry.waitFor({timeout:45000});await click(proposal.locator('.languageChoice').getByRole('button',{name:'EN',exact:true}));await click(nextEntry);
+   await proposal.locator('.rail-ticket input').fill('Traveller');await click(proposal.locator('.ticket-confirm'));await click(nextEntry);
+   await click(proposal.locator('footer .actions button').first());
+   const skip=proposal.locator('.rail-arrive'),gate=proposal.locator('.shrine-enter');
+   await skip.or(gate).first().waitFor({timeout:30000});if(await skip.isVisible())await click(skip);
+   await click(gate);await proposal.waitFor({state:'hidden',timeout:30000});
+   await p.waitForFunction(()=>!transitioning&&!room&&!activity&&scene==='fortune'&&valleyRevealAt<0);
+   await p.evaluate(()=>enter('destiny'));
+   await p.waitForFunction(()=>room==='destiny'&&!transitioning&&pawReadingActive()&&indoorReady()&&pawHostVisit?.ready,null,{timeout:30000});
+   await p.evaluate(()=>{const q=pawReadingAPI().rooms.destiny.stations.destiny;const goal=pawReadingWorld(q.approach);if(!indoorDestination(...goal,()=>yueReadingHub(),'up'))throw Error('Cannot reach consultation chair')});
+   await p.waitForFunction(()=>talkOpen&&t-pawYueVisitorLastDraw<.3&&pawHostVisit.visitorSeated===true,null,{timeout:20000});
    await click(p.getByRole('button',{name:'Mine',exact:true}));
    await p.getByRole('button',{name:'Birth chart',exact:true}).waitFor();
    await p.screenshot({path:'test-results/'+name+'-yue-welcome.png'});
