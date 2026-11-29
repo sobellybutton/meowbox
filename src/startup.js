@@ -12786,7 +12786,7 @@ drawActivity=function(...args){
   const seated=run.gardenSitting&&!moving,seatAge=Math.max(0,t-run.gardenSeatAt),seatAmount=seated?(residentReducedMotion.matches?1:poseEase(Math.min(1,seatAge/.45))):0;
   if(seated){const a=pawRearBenchPose(p,scale),sx=x+(a.x-x)*seatAmount,sy=y+(a.y-y)*seatAmount;
    const id=avatar??0,im=pawRearSeatedImage(id),record=pawRearSeatedRecords[id];
-   if(seatAmount>=.98&&run.pawRearSeatArt===undefined)run.pawRearSeatArt=!!(record&&pawPictureDecoded(im)&&im.naturalWidth===record.w&&im.naturalHeight===record.h);
+   if(seatAmount>=.98&&!run.pawRearSeatArt&&record&&pawPictureDecoded(im)&&im.naturalWidth===record.w&&im.naturalHeight===record.h)run.pawRearSeatArt=true;
    const painted=seatAmount>=.98&&run.pawRearSeatArt&&pawDrawRearSeated(im,id,a.hip,scale);
    if(!painted){ctx.save();try{ctx.translate(sx,sy);ctx.scale(-1,1);drawRitualPose(0,0,scale,{seat:seatAmount,bench:true})}finally{ctx.restore()}}
   }else{delete run.pawRearSeatArt;backHuman(x,y,avatar??0,moving&&!residentReducedMotion.matches,q.dir||'up',scale)}
@@ -16274,5 +16274,83 @@ drawActivity=function(...args){
    label(tr('Share card','分享牌卡'),cx,plate.y+plate.h*.60,()=>shareReadingResult(tarotShareSnapshot(run)));
   }
   pawTarotRevealLastDraw=t;
+ }finally{ctx.restore()}
+};
+
+/* PAW_WISH_PHYSICAL_ROUTE_BEGIN */
+// Coordinates calibrated against the existing 928 x 1648 garden painting.
+// Walk only along the visible foreground path, stepping stones and bridge.
+const pawWishPhysicalPath=[[.265,.700,1.12],[.345,.588,1.00],[.278,.397,.76],[.318,.343,.68],[.500,.316,.57],[.696,.294,.48],[.754,.300,.46]];
+function pawWishPhysicalGeometry(p){
+ if(!p||![p.x,p.y,p.w,p.h].every(Number.isFinite)||p.w<=0||p.h<=0)return null;
+ const point=(u,v)=>({x:p.x+p.w*u,y:p.y+p.h*v});
+ const paper={...point(.183,.626),scale:p.w/600*.43},path=pawWishPhysicalPath.map(([u,v,k])=>({...point(u,v),scale:p.w/600*k}));
+ const slots=Array.from({length:12},(_,i)=>({...point(.744+(i%6)*.031,.207+Math.floor(i/6)*.030),scale:p.w/600*.22}));
+ return {paper,path,slots,rack:point(.822,.29)}
+}
+function pawWishPhysicalWalk(path,age,reduced=false,reverse=false){
+ if(!path?.length)return null;
+ const p=reverse?path.slice().reverse():path;
+ const f=reduced?1:Math.max(0,Math.min(1,age/2.8)),n=p.length-1,k=Math.min(n-1,Math.floor(f*n)),a=p[Math.max(0,k)],b=p[Math.min(n,Math.max(0,k)+1)],u=f>=1?1:f*n-Math.floor(f*n);
+ return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,scale:a.scale+(b.scale-a.scale)*u,done:f>=1,facing:b.x<a.x?'left':b.x>a.x?'right':'up'}
+}
+function pawWishPhysicalAssigned(records,carrying){
+ const used=new Set();
+ return records.slice(carrying?-11:-12).map(w=>{const slot=Number.isInteger(w.slot)&&w.slot>=0&&w.slot<12&&!used.has(w.slot)?w.slot:Array.from({length:12},(_,i)=>i).find(i=>!used.has(i));used.add(slot);return {w,slot}})
+}
+/* PAW_WISH_PHYSICAL_ROUTE_END */
+const pawWishPhysicalCameraBefore=mobileRoomCamera;
+mobileRoomCamera=function(...args){
+ if(room==='wishes'&&activity==='wishes'&&pawRoomImageReady(pawWishLobbyArt()))return pawWishLobbyCamera(W,H)||pawWishPhysicalCameraBefore(...args);
+ return pawWishPhysicalCameraBefore(...args)
+};
+let pawWishPhysicalLastDraw=-Infinity;
+const pawWishPhysicalDrawBefore=drawActivity;
+drawActivity=function(...args){
+ if(room!=='wishes'||activity!=='wishes'||!pawRoomImageReady(pawWishLobbyArt()))return pawWishPhysicalDrawBefore(...args);
+ const run=state,plate=pawWishLobbyPlate,g=pawWishPhysicalGeometry(plate),im=pawWishLobbyArt(),view=livingBounds(),reduced=residentReducedMotion.matches;
+ if(!g)return pawWishPhysicalDrawBefore(...args);
+ const stage=run.gardenStage||'write',carrying=stage==='carry',rising=stage==='rise',returning=stage==='write'&&Number.isFinite(run.pawWishReturnAt);
+ if(carrying&&!Number.isFinite(run.pawWishWalkAt))run.pawWishWalkAt=t;
+ const pose=carrying?pawWishPhysicalWalk(g.path,t-run.pawWishWalkAt,reduced):rising?g.path.at(-1):returning?pawWishPhysicalWalk(g.path,t-run.pawWishReturnAt,reduced,true):g.path[0];
+ const atRack=carrying&&pose.done,canTap=!pawArcadeInputBlocked(),display=pawWishPhysicalAssigned(gardenWishes,carrying),used=new Set(display.map(v=>v.slot));
+ const hand={x:pose.x+(pose.facing==='left'?-1:1)*16*pose.scale,y:pose.y-37*pose.scale},held={x:hand.x,y:hand.y+47*.32};
+ const hang=slot=>{
+  if(!atRack||!pawWishHookCurrent(run,state,'wishes',room,activity,pawArcadeInputBlocked())||used.has(slot))return;
+  gardenWishes.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),text:run.pendingGardenWish,date:new Date().toLocaleDateString(),slot});save('gardenWishesV1',gardenWishes);
+  run.pendingGardenWish='';run.gardenStage='rise';run.gardenRise=t;run.gardenSlot=slot;run.pawWishRiseFrom={...held};delete run.pawWishWalkAt;
+  addItem('Wishing lantern','许愿灯');sound(660)
+ };
+ ctx.save();try{
+  ctx.fillStyle='#526b57';ctx.fillRect(view.x,view.y,view.w,view.h);ctx.drawImage(im,plate.x,plate.y,plate.w,plate.h);
+  for(const {w,slot} of display){
+   if(rising&&w===gardenWishes.at(-1))continue;
+   const q=g.slots[slot];if(q)gardenLantern(q.x,q.y,slot,q.scale)
+  }
+  backHuman(pose.x,pose.y,avatar??0,!!((carrying||returning)&&!pose.done&&!reduced),pose.facing||'left',pose.scale);
+  if(carrying){
+   pawIncenseArm({x:pose.x+(pose.facing==='left'?-1:1)*8*pose.scale,y:pose.y-48*pose.scale},hand,pose.scale*.8,false);
+   gardenLantern(held.x,held.y,0,.32);
+   if(atRack){
+    for(let i=0;i<g.slots.length;i++){
+     if(used.has(i))continue;const q=g.slots[i],r=Math.max(4,plate.w*.009);
+     ctx.save();ctx.strokeStyle='#fff0b7';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(q.x,q.y-10,r+(reduced?0:Math.sin(t*3+i)),0,TAU);ctx.stroke();ctx.restore();
+     if(canTap)target(q.x-9,q.y-13,18,28,()=>hang(i),'paw-wish-painted-hook-'+i)
+    }
+    const free=g.slots.findIndex((_,i)=>!used.has(i));
+    if(canTap&&free>=0)label(tr('Hang your lantern','挂上心愿灯'),g.rack.x,g.rack.y+20,()=>hang(free));
+   }
+  }else if(rising){
+   const q=g.slots[run.gardenSlot],origin=run.pawWishRiseFrom||held,f=pawWishRiseProgress(t-run.gardenRise,reduced),e=f*f*(3-2*f);
+   if(q)gardenLantern(origin.x+(q.x-origin.x)*e,origin.y+(q.y-origin.y)*e,run.gardenSlot,.32+(q.scale-.32)*e);
+   if(f>=1){run.gardenStage='write';run.pawWishReturnAt=t;delete run.pawWishRiseFrom;hint('Your wish has found its place.','心愿找到自己的位置了。')}
+  }else if(!returning||pose.done){
+   if(returning)delete run.pawWishReturnAt;
+   const q=g.paper;
+   ctx.save();ctx.translate(q.x,q.y);ctx.scale(q.scale,q.scale);ctx.rotate(-.08);
+   round(-52,-62,104,124,3,'#f6e6c2','#b99a67');for(let i=0;i<5;i++)line(-35,-30+i*14,34,-30+i*14,'#cfb98f',.8);txt('願',0,-39,22,'#9d5e44');ctx.restore();
+   if(canTap){target(q.x-60*q.scale,q.y-68*q.scale,120*q.scale,142*q.scale,gardenWrite,'paw-wish-painted-paper');label(tr('Write a wish','写下心愿'),q.x+32,q.y+48,gardenWrite);label(tr('My lanterns','我的心愿灯')+' · '+gardenWishes.length,plate.x+plate.w*.55,plate.y+plate.h*.79,gardenWishBook)}
+  }
+  pawWishPhysicalLastDraw=t
  }finally{ctx.restore()}
 };
