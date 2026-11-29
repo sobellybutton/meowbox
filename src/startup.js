@@ -11442,6 +11442,25 @@ function pawTemplePaperAllowed(q,current,kind,now,blocked,id){
  return !blocked&&kind==='templePaper'&&q===current&&pawTemplePaperActions(q,now).includes(id)
 }
 /* PAW_TEMPLE_PAPER_ACCESS_END */
+/* PAW_SLIP_REFLECTION_BEGIN */
+const pawSlipReflections=[["If a decision can wait, give yourself a little time before answering.","能晚一点决定的事，就先给自己一点时间。"],["Leave one nonessential task for another day. Rest is allowed.","不急的事留到改天吧。休息也是正事。"],["Look for a small possibility you can actually try, rather than waiting for luck.","找一件自己能尝试的小事，不必只等好运。"],["Tell someone you trust what has been weighing on you. You needn't solve it alone.","找个信任的人说说心事，不必什么都自己扛。"],["Choose one thing you can finish today. The rest can take a number.","今天先做完一件事。其他的，排队吧。"],["You don't have to make every day remarkable. Enjoy an ordinary moment.","不用每天都过得精彩。平常的日子也值得珍惜。"],["Help where you can, and leave yourself enough time and energy.","能帮就帮，也给自己留点时间和力气。"],["If you don't have enough information yet, ask or observe before deciding.","还没看清楚，就先问问、看看，再作决定。"],["Pick one tiny habit you can repeat, even on a busy day.","选一个再忙也能坚持的小习惯。"],["An honest, kind conversation may help more than rehearsing an argument.","好好说一句真心话，也许比在心里吵十遍有用。"],["Leave a little room in your plans for something you enjoy.","别把日程填满，给喜欢的事留点空。"],["Choose the next useful step. Being busy isn't a destination.","选一个真正有用的下一步。忙碌不是目的地。"]];
+function pawSlipReflection(number,lines){
+ if(!Number.isInteger(number)||number<1||number>pawSlipReflections.length||!Array.isArray(lines?.[number-1]))return null;
+ return {verse:lines[number-1],reflection:pawSlipReflections[number-1]}
+}
+/* PAW_SLIP_REFLECTION_END */
+function pawExplainTempleSlip(run){
+ if(room!=='temple'||activity!=='templePaper'||state!==run||run.paperStage!=='open'||pawArcadeInputBlocked())return;
+ const r=pawSlipReflection(run.paperNumber,shrinePaperLines);if(!r)return;
+ const valid=()=>room==='temple'&&activity==='templePaper'&&state===run&&run.paperStage==='open';
+ const name=tr('Temple keeper','庙祝');
+ const settle=tie=>{if(!valid())return;closeTalk();if(valid()&&!pawArcadeInputBlocked())templePaperKeep(tie)};
+ say(name,tr(...r.verse)+'\n\n'+tr(...r.reflection)+'\n\n'+tr('Take it as a reminder, not a promise.','把它当作一个提醒，不是预言。'),[
+  [tr('Keep my slip','收好签纸'),()=>settle(false)],
+  [tr('Tie it here','把签留下'),()=>settle(true)],
+  [tr('Look at my slip','再看看签文'),()=>{if(valid())closeTalk()}]
+ ])
+}
 let pawPaperControlRun=null,pawPaperControlKey='';
 function pawPaperControlsClear(){
  const el=$('gameControls');
@@ -11455,13 +11474,14 @@ function pawPaperControlsSync(){
  if(!el)return;
  if(activity!=='templePaper'||room!=='temple'){pawPaperControlsClear();return}
  if(pawArcadeInputBlocked()){if(el.classList.contains('pawTemplePaperControls'))el.hidden=true;return}
- const actions=pawTemplePaperActions(run,t),key=actions.join('|')+'|'+zh;
+ const actions=pawTemplePaperActions(run,t);if(run.paperStage==='open'&&pawSlipReflection(run.paperNumber,shrinePaperLines))actions.unshift('meaning');const key=actions.join('|')+'|'+zh;
  if(pawPaperControlRun===run&&pawPaperControlKey===key&&el.querySelectorAll('[data-paw-paper-action]').length===actions.length){el.hidden=!actions.length;return}
  el.replaceChildren();el.classList.remove('mb5ActivityAssist');el.classList.add('pawTemplePaperControls');
  pawPaperControlRun=run;pawPaperControlKey=key;el.hidden=!actions.length;
- const words={open:['Unfold fortune slip','展开签纸'],keep:['Keep in bag','收入背包'],tie:['Tie on rack','系上签纸'],rack:['Read other fortunes','看看其他签文'],return:['Back to hall','返回大殿']};
- const action={open:templePaperTap,keep:()=>templePaperKeep(false),tie:()=>templePaperKeep(true),rack:pawFortuneRackPage,return:()=>$('back').click()};
+ const words={open:['Unfold fortune slip','展开签纸'],meaning:['What does it mean?','这支签是什么意思？'],keep:['Keep in bag','收入背包'],tie:['Tie on rack','系上签纸'],rack:['Read other fortunes','看看其他签文'],return:['Back to hall','返回大殿']};
+ const action={open:templePaperTap,meaning:()=>pawExplainTempleSlip(run),keep:()=>templePaperKeep(false),tie:()=>templePaperKeep(true),rack:pawFortuneRackPage,return:()=>$('back').click()};
  for(const id of actions){const button=b(el,tr(...words[id]),()=>{
+  if(id==='meaning'){pawExplainTempleSlip(run);return}
   if(pawTemplePaperAllowed(run,state,activity,t,pawArcadeInputBlocked(),id))action[id]()
  });button.dataset.pawPaperAction=id;button.type='button'}
 }
@@ -16730,7 +16750,12 @@ drawActivity=function(...args){
    if(q)gardenLantern(origin.x+(q.x-origin.x)*e,origin.y+(q.y-origin.y)*e,run.gardenSlot,.32+(q.scale-.32)*e);
    if(f>=1&&canTap&&!document.hidden){run.gardenStage='write';run.pawWishReturnAt=t;pawWishPhysicalClock(run,t,false);delete run.pawWishRiseFrom;hint('Your wish has found its place.','心愿找到自己的位置了。')}
   }else if(!returning||pose.done){
-   if(returning&&canTap&&!document.hidden)delete run.pawWishReturnAt;
+   if(returning&&canTap&&!document.hidden){
+    delete run.pawWishReturnAt;
+    const valid=()=>room==='wishes'&&activity==='wishes'&&state===run&&run.gardenStage==='write';
+    const next=fn=>()=>{if(!valid())return;closeTalk();if(valid()&&!pawArcadeInputBlocked())fn()};
+    say(tr('Garden keeper','花园管理员'),tr('There. Your lantern is home. No need to check on it every five minutes.','好啦，心愿灯挂好了。不用每隔五分钟就来看看。'),[[tr('Write another wish','再写一个心愿'),next(gardenWrite)],[tr('Look at my lanterns','看看我的心愿灯'),next(gardenWishBook)],[tr('Enjoy the garden','在花园待一会儿'),()=>{if(valid())closeTalk()}]])
+   }
    const q=g.paper;
    ctx.save();ctx.translate(q.x,q.y);ctx.scale(q.scale,q.scale);ctx.rotate(-.08);
    round(-52,-62,104,124,3,'#f6e6c2','#b99a67');for(let i=0;i<5;i++)line(-35,-30+i*14,34,-30+i*14,'#cfb98f',.8);txt('願',0,-39,22,'#9d5e44');ctx.restore();
