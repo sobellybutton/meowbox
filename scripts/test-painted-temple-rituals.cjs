@@ -164,3 +164,26 @@ console.log('Resting ladle retry and exclusive held-tool ownership checks passed
  assert.deepEqual(a.pawAlcoveStickContact(g,{picked:false,shake:true}).hand,g.tubeGrip);
  console.log('PASS '+(n+2)+' physical stick approach and contact checks');
 }
+
+// The complete visible rinse, rather than elapsed time in a hidden tab,
+// determines when the existing purification reward may be granted.
+{
+ const a=new Function(get('PURIFICATION_PAINT')+';return {pawWaterClock,pawWaterProgress}')();
+ let n=0;
+ for(const stage of [1,2,3]){
+  const q={waterStage:stage,waterAt:10};
+  a.pawWaterClock(q,10,false);a.pawWaterClock(q,10.25,false);
+  a.pawWaterClock(q,10.5,true);a.pawWaterClock(q,40,true);
+  assert.equal(a.pawWaterProgress(q,40,true),false);n++;
+  a.pawWaterClock(q,41,false);
+  assert.ok(Math.abs(41-q.waterAt-.25)<1e-7);n++;
+  assert.equal(a.pawWaterProgress(q,41,false),false);n++;
+  a.pawWaterClock(q,42.76,false);
+  assert.equal(a.pawWaterProgress(q,42.76,false),stage===2);n++;
+  q.waterStage=3;q.waterAt=42.76;a.pawWaterClock(q,42.76,false);
+  assert.equal(q.waterAt,42.76);n++;
+ }
+ assert.equal(a.pawWaterClock({waterStage:0,waterAt:1},2,true),false);
+ assert.equal(a.pawWaterClock({waterStage:2,waterAt:NaN},2,true),false);
+ console.log('PASS '+(n+2)+' purification rinse and tool return interruption checks');
+}
