@@ -55,3 +55,16 @@ for(let count=0;count<3;count++){
 const blocked=settle(2,1,true);ck(blocked.state.moonPending);ck(blocked.state.pawFortuneFailures===2);ck(blocked.rewards===0);
 ck((s.match(/state\.pawFortuneFailures=failures;/g)||[]).length===2);
 console.log('PASS '+checks+' combined dialogue and moon confirmation checks');
+
+
+const stars=new Function(`let room='destiny',pawHostVisit={},yueSubject='self',choices=[],words='',profile={sign:null},calls=0;
+const tr=(a,b)=>a,signNotebook=Array.from({length:12},(_,i)=>({symbol:'♍',name:['Sign '+i,'星座'],theme:['Theme '+i,'主题']})),signReading=i=>({sign:signNotebook[i],line:['Weekly line '+i,'本周提醒']}),yueProfile=()=>profile;
+const button={setAttribute(){},replaceChildren(...children){this.children=children}},panel={attrs:new Set(),setAttribute(k){this.attrs.add(k)}},$=id=>id==='dialogue'?panel:id==='choices'?{querySelector:()=>button}:{style:{}};
+const document={createElement:()=>({setAttribute(){}})},pawCloseYueDesk=()=>{},closeTalk=()=>{},say=(n,w,o)=>{words=w;choices=o},yueReadingHub=()=>calls++;
+let starSignPage=()=>{};
+${pick('/* PAW_YUE_WEEKLY_BEGIN */','/* PAW_YUE_WEEKLY_END */')}
+${pick('const pawYueWeeklyPageBefore=starSignPage;','const pawYueWeeklySayBefore=say')}
+pawYueWeeklyPicker();const pickerCount=choices.length;choices[5][1]();const preFlip={words,profile:profile.sign,label:choices[0][0],card:panel.attrs.has('data-paw-yue-weekly-card')};choices[0][1]();const flipped={words,sign:profile.sign,face:panel.attrs.has('data-paw-yue-weekly-face')};starSignPage();const reused=words;choices.find(v=>v[0]==='Another sign')[1]();choices[7][1]();const stale=choices[0][1];pawHostVisit={};stale();return {pickerCount,preFlip,flipped,reused,afterStale:profile.sign};`)();
+ck(stars.pickerCount===12);ck(stars.preFlip.words.includes('Sign 5'));ck(stars.preFlip.profile===null);ck(stars.preFlip.label==='Flip your star card');ck(stars.preFlip.card);ck(stars.flipped.sign===5&&stars.flipped.face);ck(stars.flipped.words.includes('Weekly line 5'));ck(stars.reused.includes('Weekly line 5'));ck(stars.afterStale===5);
+ck(s.includes('#line *{color:#352e29!important;text-shadow:none!important}'));
+console.log('PASS '+checks+' combined dialogue, ritual and horoscope checks');
