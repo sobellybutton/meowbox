@@ -974,7 +974,7 @@ drawPaintedResident=function(n,scale,moving,facing){
 function drawGatheringPainted(name,x,y,scale=1,facing='right'){
  const record=residentArtworkRecord(name),im=residentArtworkImage(record),rect=residentArtworkRect(record,im,x,y,scale);
  if(!im?.complete||!rect)return false;
- return drawResidentRaster(im,x,y,rect.h,facing)
+ return drawResidentRaster(im,x,y,rect.h,facing,residentReducedMotion.matches?0:Math.sin(t*1.55+x*.013)*.009)
 }
 const gatheringPaintedBefore=gatheringResident;
 gatheringResident=function(name,x,y,scale,facing,kind){
@@ -1974,7 +1974,7 @@ function paperRitualAdvance(){
   move.landed=true;
   // Existing reward, sound, joke and paper-debris handlers run at contact.
   paperRitualImpactBefore();stressSwingAt=move.at;
-  const words=pawAhMaRoundWords(state,'hit');if(words)hint(...words);
+  const words=pawAhMaRoundWords(state,'hit');if(state.pawAhMaChant){const chant=[["Whack the little villain’s head. Bad luck, off you go!",'打你个小人头，霉运统统走！'],['Whack those busy hands. No more weekend messages!','打你个小人手，周末别来找我！'],['One last whack. Good luck, come on in!','最后打一下，好运快进门！']][Math.max(0,Math.min(2,3-pawAuntieRoundRemaining(state)))];hint('Ah Ma: '+chant[0],'阿嬷：'+chant[1])}else if(words)hint(...words);
  }
  if(age>=.46+tail){
   state.paperAction=null;
@@ -6838,6 +6838,21 @@ function pawDistrictAdvance(points,from,to,dt,speed,velocity=0,queued=false){
  const point=pawDistrictFoot(points,start.x+dx/d*amount,start.y+dy/d*amount);
  return {...point,tx:end.x,ty:end.y,velocity:v,walking:Math.hypot(end.x-point.x,end.y-point.y)>1.25||amount>.035}
 }
+// Recover modest foreground frame delays in bounded 50ms walking
+// increments. Never catch up after a long pause.
+function pawDistrictFrameBudget(dt,elapsed,continuous){
+ const safe=Number.isFinite(dt)?Math.max(0,Math.min(.05,dt)):0;
+ return continuous&&safe>0&&Number.isFinite(elapsed)&&elapsed<=.25?Math.max(safe,Math.min(.15,elapsed)):safe
+}
+function pawDistrictFrameAdvance(points,from,to,dt,speed,velocity=0,queued=false){
+ let left=Math.max(0,Math.min(.15,dt)),q={...from,tx:to.x,ty:to.y,velocity,walking:false};
+ if(left<=.05)return pawDistrictAdvance(points,from,to,left,speed,velocity,queued);
+ while(left>1e-8){
+  const slice=Math.min(.05,left);q=pawDistrictAdvance(points,q,to,slice,speed,q.velocity,queued);left-=slice;
+  if(!q.walking)break
+ }
+ return q
+}
 /* PAW_DISTRICT_GROUND_END */
 const pawDistrictSpines={fortune:pawPlayerStairs,home:paintedResidentPaths.home,island:paintedResidentPaths.island,wonder:paintedResidentPaths.wonder};
 const pawGroundLimitBefore=minY,pawGroundMaxBefore=maxY;
@@ -6875,6 +6890,8 @@ function pawPedestrianLane(points,from,to){
 const pawPedestrianFaces=new WeakMap();
 function pawResidentFacing(n){return pawPedestrianFaces.get(n)?.facing||n.facing||n.paintedFacing||'up'}
 const pawGroundStepBefore=step,pawResidentFootMotion=new WeakMap();
+let pawDistrictPlayerClock=null;
+document.addEventListener('visibilitychange',()=>{pawDistrictPlayerClock=null});
 const pawResidentMovingBefore=residentMoving;
 residentMoving=function(n){return pawResidentMovingBefore(n)&&(!pawResidentFootMotion.has(n)||pawResidentFootMotion.get(n))};
 step=function(n,dt,speed){
@@ -6901,7 +6918,11 @@ step=function(n,dt,speed){
   return result
  }
  const start=pawDistrictFoot(points,n.x,n.y),goal=pawDistrictFoot(points,n.tx,n.ty);
- const next=pawDistrictAdvance(points,start,goal,dt,speed,n.motionSpeed,!!pending);
+ const prior=pawDistrictPlayerClock,active=proposal.hidden&&!transitioning&&!document.hidden&&!talkOpen&&$('page').style.display!=='block';
+ const continuous=active&&prior?.active&&prior.scene===scene;
+ const budget=pawDistrictFrameBudget(dt,t-(prior?.now??t),continuous);
+ pawDistrictPlayerClock={now:t,scene,active};
+ const next=pawDistrictFrameAdvance(points,start,goal,budget,speed,n.motionSpeed,!!pending);
  n.x=next.x;n.y=next.y;n.tx=next.tx;n.ty=next.ty;n.motionSpeed=next.walking?next.velocity:0;
  const dx=n.x-start.x,dy=n.y-start.y,travel=Math.hypot(dx,dy);
  if(travel>.035){n.pawFacing=pawDistrictFacing(n.pawFacing||n.facing,dx,dy);n.facing=n.pawFacing;pawWalkDistance+=travel;pawGaitTravel.set(n,(pawGaitTravel.get(n)||0)+travel)}
@@ -10971,16 +10992,17 @@ function pawFortuneTransferClock(q,now,blocked){
  q.pawTransferClock={kind:q.pawFortuneTransfer,start:q.pawFortuneTransferAt,now,blocked:!!blocked};
  return true
 }
+function pawFortuneFailureCount(q){return Number.isInteger(q?.pawFortuneFailures)?Math.max(0,Math.min(3,q.pawFortuneFailures)):0}
 function pawFortuneNext(q,kind,now,blocked){
  if(blocked||!q||q.pawFortuneTransfer||!pawFortuneSlipNumber(q.pawFortuneNumber))return null;
  if(kind==='sticks'&&q.stickDelivered)return 'confirm';
- if(kind==='moon'&&!q.moonPending&&!(q.tossUntil>now)&&!pawFortuneResultHolding(q,now))return q.count===1?(q.result===0?'receive':'retry'):q.count===0?'toss':null;
+ if(kind==='moon'&&!q.moonPending&&!(q.tossUntil>now)&&!pawFortuneResultHolding(q,now))return q.count===1?(q.result===0?'receive':pawFortuneFailureCount(q)>=3?'finish':'retry'):q.count===0?'toss':null;
  return null
 }
 function pawFortuneAction(q,current,kind,now,blocked,action){
  if(q!==current)return false;
  const next=pawFortuneNext(q,kind,now,blocked);
- return ['receive','confirm','retry'].includes(action)&&action===next
+ return ['receive','confirm','retry','finish'].includes(action)&&action===next
 }
 function pawTempleCatVisit(q){
  if(!q||q.catVisited)return false;
@@ -11050,7 +11072,7 @@ function pawFortuneWalkTick(){
 }
 function pawFortuneMove(action,run=state){
  if(!['confirm','retry'].includes(action)||!pawFortuneAction(run,state,activity,t,pawArcadeInputBlocked(),action))return false;
- const n=run.pawFortuneNumber,from=activity,to=action==='retry'?'sticks':'moon';
+ const n=run.pawFortuneNumber,failures=pawFortuneFailureCount(run),from=activity,to=action==='retry'?'sticks':'moon';
  releaseWalkKeys();joystickReset();
  if(pawAlcoveActive()){
   run.pawFortuneTransfer=action;run.pawFortuneTransferAt=t;pawFortuneTransferClock(run,t,false);
@@ -11061,6 +11083,7 @@ function pawFortuneMove(action,run=state){
  q.arrive=()=>{
   if(pawFortuneWalk!==q||room!=='temple'||activity||state!==q.hallState||pawArcadeInputBlocked())return;
   pawFortuneWalk=null;start(to);
+  state.pawFortuneFailures=failures;
   if(to==='moon'){
    state.pawFortuneNumber=n;
    hint("Cast the moon blocks. One flat side and one rounded side (Sheng Bei) confirm your stick. Otherwise, draw a new one.","请掷筊。一平一凸才是圣杯，方可领取签文；若不是圣杯，就要重新摇签。");
@@ -11074,12 +11097,22 @@ function pawFortuneMove(action,run=state){
 }
 function pawFortuneConfirm(run=state){return pawFortuneMove('confirm',run)}
 function pawFortuneRetry(run=state){return pawFortuneMove('retry',run)}
+function pawFortuneFinish(run=state){
+ if(room!=='temple'||!pawFortuneAction(run,state,activity,t,pawArcadeInputBlocked(),'finish'))return false;
+ $('back').click();return true
+}
+function pawFortuneEndConversation(run=state){
+ if(room!=='temple'||run.pawFortuneEndSpoken||!pawFortuneAction(run,state,activity,t,pawArcadeInputBlocked(),'finish'))return;
+ run.pawFortuneEndSpoken=true;
+ const valid=()=>room==='temple'&&state===run&&activity==='moon';
+ say(tr('Temple keeper','庙祝'),tr('Three tries is enough for now. Come back another time. You can still enjoy a quiet moment here.','已经试了三次，今天就先到这里吧。改天再来，也可以在这里清静一会儿。'),[[tr('Back to the hall','返回大殿'),()=>{if(valid()){closeTalk();pawFortuneFinish(run)}}],[tr('Stay a little longer','再待一会儿'),()=>{if(valid())closeTalk()}]])
+}
 const pawFortuneWalkLoopBefore=loop;
 function pawFortuneTransferTick(now){
  if(room==='temple'&&['sticks','moon'].includes(activity))pawFortuneTransferClock(state,now,document.hidden||pawArcadeInputBlocked())
 }
 document.addEventListener('visibilitychange',()=>pawFortuneTransferTick(performance.now()/1000));
-loop=function(ms,...args){pawFortuneTransferTick(ms/1000);const result=pawFortuneWalkLoopBefore(ms,...args);pawFortuneWalkTick();return result};
+loop=function(ms,...args){pawFortuneTransferTick(ms/1000);const result=pawFortuneWalkLoopBefore(ms,...args);pawFortuneWalkTick();if(room==='temple'&&activity==='moon')pawFortuneEndConversation();return result};
 const pawFortuneAssistSpecBefore=mb5AssistSpec;
 mb5AssistSpec=function(kind,q,now){
  const next=pawFortuneNext(q,kind,now,false);
@@ -11088,6 +11121,7 @@ mb5AssistSpec=function(kind,q,now){
  if(next==='confirm')return {key:'fortune-confirm',label:['Confirm with moon blocks','掷筊确认'],action:'fortune-confirm'};
  if(next==='receive')return {key:'fortune-receive',label:['Receive your confirmed fortune slip','领取签文'],action:'fortune-receive'};
  if(next==='retry')return {key:'fortune-retry',label:['Draw another fortune stick','重新求签'],action:'fortune-retry'};
+ if(next==='finish')return {key:'fortune-finish',label:['Return to the hall','返回大殿'],action:'fortune-finish'};
  return pawFortuneAssistSpecBefore(kind,q,now)
 };
 const pawFortuneAssistPerformBefore=mb5AssistPerform;
@@ -11095,6 +11129,7 @@ mb5AssistPerform=function(action){
  if(action==='fortune-confirm')return pawFortuneConfirm();
  if(action==='fortune-receive')return pawFortuneReceive();
  if(action==='fortune-retry')return pawFortuneRetry();
+ if(action==='fortune-finish')return pawFortuneFinish();
  return pawFortuneAssistPerformBefore(action)
 };
 const pawFortuneMoonTossBefore=pawMoonToss;
@@ -11405,6 +11440,7 @@ function pawTempleDrawBell(){
   backHuman(ax,ay,avatar??0,false,'right',sc);
   if(drag?.id==='templeStriker'||m.age>=0&&m.age<.6)pawIncenseArm({x:ax+9*sc,y:ay-48*sc},{x:sx+length*.15,y:sy},sc,false);
   if(m.age>=2.5)target(sx-24,sy-29,80,58,()=>{if(run===state)templeReleaseBell(55)},'templeStriker');
+  if(run.bellRung&&m.age>=2.5&&!pawArcadeInputBlocked()&&run.pawBellGuidedAt!==run.bellAt){run.pawBellGuidedAt=run.bellAt;const valid=()=>state===run&&room==='temple'&&activity==='templeBell';say(tr('Temple','寺庙'),tr('Let the last note fade. The hall is just a short walk away.','让最后一声钟鸣慢慢散去。大殿就在前面。'),[[tr('Return to temple hall','返回大殿'),()=>{if(valid()){closeTalk();$('back').click()}}],[tr('Ring once more','再敲一次'),()=>{if(valid()){closeTalk();templeReleaseBell(55)}}]]);}
  }finally{ctx.restore()}
 }
 const pawPhysicalTempleCameraBefore=mobileRoomCamera;
@@ -11442,6 +11478,25 @@ function pawTemplePaperAllowed(q,current,kind,now,blocked,id){
  return !blocked&&kind==='templePaper'&&q===current&&pawTemplePaperActions(q,now).includes(id)
 }
 /* PAW_TEMPLE_PAPER_ACCESS_END */
+/* PAW_SLIP_REFLECTION_BEGIN */
+const pawSlipReflections=[["If a decision can wait, give yourself a little time before answering.","能晚一点决定的事，就先给自己一点时间。"],["Leave one nonessential task for another day. Rest is allowed.","不急的事留到改天吧。休息也是正事。"],["Look for a small possibility you can actually try, rather than waiting for luck.","找一件自己能尝试的小事，不必只等好运。"],["Tell someone you trust what has been weighing on you. You needn't solve it alone.","找个信任的人说说心事，不必什么都自己扛。"],["Choose one thing you can finish today. The rest can take a number.","今天先做完一件事。其他的，排队吧。"],["You don't have to make every day remarkable. Enjoy an ordinary moment.","不用每天都过得精彩。平常的日子也值得珍惜。"],["Help where you can, and leave yourself enough time and energy.","能帮就帮，也给自己留点时间和力气。"],["If you don't have enough information yet, ask or observe before deciding.","还没看清楚，就先问问、看看，再作决定。"],["Pick one tiny habit you can repeat, even on a busy day.","选一个再忙也能坚持的小习惯。"],["An honest, kind conversation may help more than rehearsing an argument.","好好说一句真心话，也许比在心里吵十遍有用。"],["Leave a little room in your plans for something you enjoy.","别把日程填满，给喜欢的事留点空。"],["Choose the next useful step. Being busy isn't a destination.","选一个真正有用的下一步。忙碌不是目的地。"]];
+function pawSlipReflection(number,lines){
+ if(!Number.isInteger(number)||number<1||number>pawSlipReflections.length||!Array.isArray(lines?.[number-1]))return null;
+ return {verse:lines[number-1],reflection:pawSlipReflections[number-1]}
+}
+/* PAW_SLIP_REFLECTION_END */
+function pawExplainTempleSlip(run){
+ if(room!=='temple'||activity!=='templePaper'||state!==run||run.paperStage!=='open'||pawArcadeInputBlocked())return;
+ const r=pawSlipReflection(run.paperNumber,shrinePaperLines);if(!r)return;
+ const valid=()=>room==='temple'&&activity==='templePaper'&&state===run&&run.paperStage==='open';
+ const name=tr('Temple keeper','庙祝');
+ const settle=tie=>{if(!valid())return;closeTalk();if(valid()&&!pawArcadeInputBlocked())templePaperKeep(tie)};
+ say(name,tr(...r.verse)+'\n\n'+tr(...r.reflection)+'\n\n'+tr('Take it as a reminder, not a promise.','把它当作一个提醒，不是预言。'),[
+  [tr('Keep my slip','收好签纸'),()=>settle(false)],
+  [tr('Tie it here','把签留下'),()=>settle(true)],
+  [tr('Look at my slip','再看看签文'),()=>{if(valid())closeTalk()}]
+ ])
+}
 let pawPaperControlRun=null,pawPaperControlKey='';
 function pawPaperControlsClear(){
  const el=$('gameControls');
@@ -11455,13 +11510,14 @@ function pawPaperControlsSync(){
  if(!el)return;
  if(activity!=='templePaper'||room!=='temple'){pawPaperControlsClear();return}
  if(pawArcadeInputBlocked()){if(el.classList.contains('pawTemplePaperControls'))el.hidden=true;return}
- const actions=pawTemplePaperActions(run,t),key=actions.join('|')+'|'+zh;
+ const actions=pawTemplePaperActions(run,t);if(run.paperStage==='open'&&pawSlipReflection(run.paperNumber,shrinePaperLines))actions.unshift('meaning');const key=actions.join('|')+'|'+zh;
  if(pawPaperControlRun===run&&pawPaperControlKey===key&&el.querySelectorAll('[data-paw-paper-action]').length===actions.length){el.hidden=!actions.length;return}
  el.replaceChildren();el.classList.remove('mb5ActivityAssist');el.classList.add('pawTemplePaperControls');
  pawPaperControlRun=run;pawPaperControlKey=key;el.hidden=!actions.length;
- const words={open:['Unfold fortune slip','展开签纸'],keep:['Keep in bag','收入背包'],tie:['Tie on rack','系上签纸'],rack:['Read other fortunes','看看其他签文'],return:['Back to hall','返回大殿']};
- const action={open:templePaperTap,keep:()=>templePaperKeep(false),tie:()=>templePaperKeep(true),rack:pawFortuneRackPage,return:()=>$('back').click()};
+ const words={open:['Unfold fortune slip','展开签纸'],meaning:['What does it mean?','这支签是什么意思？'],keep:['Keep in bag','收入背包'],tie:['Tie on rack','系上签纸'],rack:['Read other fortunes','看看其他签文'],return:['Back to hall','返回大殿']};
+ const action={open:templePaperTap,meaning:()=>pawExplainTempleSlip(run),keep:()=>templePaperKeep(false),tie:()=>templePaperKeep(true),rack:pawFortuneRackPage,return:()=>$('back').click()};
  for(const id of actions){const button=b(el,tr(...words[id]),()=>{
+  if(id==='meaning'){pawExplainTempleSlip(run);return}
   if(pawTemplePaperAllowed(run,state,activity,t,pawArcadeInputBlocked(),id))action[id]()
  });button.dataset.pawPaperAction=id;button.type='button'}
 }
@@ -12391,7 +12447,8 @@ function pawDrawAlcoveMoon(){
 function pawDrawAlcoveFortuneTransfer(){
  const run=state,g=pawAlcoveGeometry(),pose=pawFortuneTransferFrame(run,t,g);if(!pose)return false;
  if(pose.done&&!pawArcadeInputBlocked()){
-  const n=run.pawFortuneNumber;start(pose.retry?'sticks':'moon');
+  const n=run.pawFortuneNumber,failures=pawFortuneFailureCount(run);start(pose.retry?'sticks':'moon');
+  state.pawFortuneFailures=failures;
   if(!pose.retry)state.pawFortuneNumber=n;
   hint(...(pose.retry?['Shake the holder for a fresh stick.','重新摇签筒吧。']:['Toss the moon blocks to confirm your stick.','掷筊确认手中的签吧。']));mb5AssistSync(true);return false
  }
@@ -12419,26 +12476,36 @@ function pawSlipGeometry(p=pawWaterPlate){
  return {counter:pt(.235,.50),reading:pt(.50,.55),tie:pt(.605,.482),bag:{x:counterFoot.x+18,y:counterFoot.y-54},counterFoot,rackFoot,rackCenter:pt(.585,.455),
   rows:[.419,.453,.486].map(v=>Array.from({length:7},(_,i)=>pt(.505+i*.030,v)))}
 }
+// Fold the reading close-up before walking; carry the compact paper with
+// the traveller, then move it the last few pixels to the rack or bag.
+function pawSlipTransfer(stage,age,g){
+ const ease=f=>{f=Math.max(0,Math.min(1,f));return f*f*(3-2*f)};
+ const mix=(a,b,f)=>({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f});
+ const fold=ease(age/.18),walk=stage==='tied'?ease((age-.18)/.40):0,place=ease((age-.58)/.12);
+ const foot=mix(g.counterFoot,g.rackFoot,walk),held={x:foot.x+18,y:foot.y-84};
+ const pos=age<.18?mix(g.reading,held,fold):mix(held,stage==='tied'?g.tie:g.bag,place);
+ return {foot,pose:{...pos,w:460-355*fold,h:380-298*fold,open:1-fold,alpha:1-place},walking:stage==='tied'&&age>.18&&age<.58}
+}
 function pawSlipPose(stage,age,g=pawSlipGeometry()){
  const ease=f=>{f=Math.max(0,Math.min(1,f));return f*f*(3-2*f)};
  const mix=(a,b,f)=>({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f});
  const f=stage==='folded'?0:stage==='opening'?ease(age/.75):1;
  let pos=mix(g.counter,g.reading,f),w=105+f*355,h=82+f*298,alpha=1,open=f;
  if(stage==='tied'||stage==='kept'){
-  const u=ease(age/.7);pos=mix(g.reading,stage==='tied'?g.tie:g.bag,u);w=105+355*(1-u);h=82+298*(1-u);open=1-u;alpha=1-ease((u-.78)/.22);
+  return pawSlipTransfer(stage,age,g).pose;
  }
  return {...pos,w,h,alpha,open}
 }
 // The original counter portrait has paving in front of the left cabinet
 // and an unobstructed aisle toward the lower fortune rack.
 function pawSlipTravellerContact(stage,age,pose,g){
- const scale=1.92,u=stage==='tied'?Math.max(0,Math.min(1,age/.7)):0,e=u*u*(3-2*u);
- const foot={x:g.counterFoot.x+(g.rackFoot.x-g.counterFoot.x)*e,y:g.counterFoot.y+(g.rackFoot.y-g.counterFoot.y)*e};
+ const scale=1.92,transfer=['tied','kept'].includes(stage)?pawSlipTransfer(stage,age,g):null;
+ const foot=transfer?.foot||{...g.counterFoot};
  const shoulder={x:foot.x+(stage==='tied'||stage==='kept'?5:-5)*scale,y:foot.y-63*scale};
  const foldedW=Math.min(pose.w,145,Math.min(pose.h,105)*336/194);
  const grip={x:pose.x+(stage==='kept'?-1:1)*foldedW*.42,y:pose.y};
  const compact=pose.open<=.25&&pose.alpha>.01,reach=Math.hypot(grip.x-shoulder.x,grip.y-shoulder.y)<=48*scale;
- return {foot,shoulder,hand:compact&&reach?grip:null,scale,walking:stage==='tied'&&u>0&&u<1};
+ return {foot,shoulder,hand:compact&&reach?grip:null,scale,walking:!!transfer?.walking};
 }
 function pawSlipRackCamera(w,h,p=pawWaterPlate){
  if(![w,h,p.x,p.y,p.w,p.h].every(Number.isFinite)||Math.min(w,h,p.w,p.h)<=0)return null;
@@ -12564,7 +12631,7 @@ function pawDrawCounterFortune(){
  if(run.paperStage==='opening'&&age>=.75&&!pawArcadeInputBlocked())run.paperStage='open';
  const pose=pawSlipPose(run.paperStage,age,g),words=shrinePaperLines[run.paperNumber-1],contact=pawSlipTravellerContact(run.paperStage,age,pose,g);
  if(contact.hand)pawIncenseArm(contact.shoulder,contact.hand,.72*contact.scale,false);
- backHuman(contact.foot.x,contact.foot.y,avatar??0,contact.walking,'up',contact.scale);
+ backHuman(contact.foot.x,contact.foot.y,avatar??0,contact.walking,contact.walking?'right':'up',contact.scale);
  if(Array.isArray(words))pawSlipDrawPaper(pose,run.paperNumber,tr(...words));
  if(run.paperStage==='folded')target(pose.x-pose.w/2-15,pose.y-pose.h/2-15,pose.w+30,pose.h+30,()=>{if(run===state&&!pawArcadeInputBlocked())templePaperTap()});
  // The controls below are the existing accessible open/keep/tie/rack/return
@@ -12884,7 +12951,7 @@ start=function(id,...args){
   if(state.pawRearGarden){pawWarmRearSeated(avatar??0);pawRearFeedWarm()}
   if(state.pawRearGarden){
    state.pawGardenWalk={painted:true,pos:pawRearGardenNodes.entry.slice(),route:[pawRearGardenNodes.bend.slice(),pawRearGardenNodes.fork.slice()],action:null,last:t,dir:'up'};
-   hint('Tap the food jar or the bench. The garden is yours to explore.','点点鱼食罐，或在长椅上歇一会儿。这里不赶时间。')
+   hint('Welcome to the rear garden. Feed the koi or rest on the bench.','欢迎来到后院。喂喂锦鲤，或者在长椅上歇歇脚。')
   }
  }
  return result
@@ -12901,7 +12968,8 @@ const pawRearGardenChooseBefore=pawGardenChoose;
 pawGardenChoose=function(run,kind){
  if(!run?.pawRearGarden)return pawRearGardenChooseBefore(run,kind);
  if(run!==state||!pawRearGardenActive()||pawArcadeInputBlocked()||run.pawGardenLeaving||!['feed','seat'].includes(kind))return;
- const q=run.pawGardenWalk;if(!q||q.route.length||t-run.gardenFeedAt<1.2)return;
+ const q=run.pawGardenWalk;if(!q||q.route.length||run.pawRearFeedPrepare||t-run.gardenFeedAt<1.2)return;
+ if(run.gardenSitting&&t-run.gardenSeatAt<.45&&!residentReducedMotion.matches)return;
  if(kind==='seat'&&run.gardenSitting){gardenSeat();run.pawRearStandAt=t;return}
  if(run.gardenSitting){gardenSeat();if(run.gardenSitting)return;run.pawRearStandAt=t;run.pawRearPendingKind=kind;return}
  if(Number.isFinite(run.pawRearStandAt)&&t-run.pawRearStandAt<.45)return;
@@ -12922,6 +12990,26 @@ function pawRearGardenWarp(im,p,box,amount){
   }
  }finally{ctx.restore()}
 }
+/* PAW_REAR_PAINTED_KOI_BEGIN */
+// Three non-overlapping interior-water regions traced from the actual
+// recovered garden painting at 360x640. No extra fish are drawn over it.
+// The edge-anchored water deformation keeps the surrounding rock and lilies.
+const pawRearKoiRegions=[
+ {box:[.218,.572,.348,.604],drift:5,phase:0},
+ {box:[.236,.605,.348,.628],drift:-4,phase:2.1},
+ {box:[.140,.629,.273,.670],drift:9,phase:4.2}
+];
+function pawRearKoiResponse(now,feedAge,reduced=false){
+ const ease=f=>{f=Math.max(0,Math.min(1,f));return f*f*(3-2*f)};
+ const gather=Number.isFinite(feedAge)?ease((feedAge-.48)/.8)*(1-ease((feedAge-1.65)/1.15)):0;
+ return pawRearKoiRegions.map((v,i)=>({
+  box:v.box.slice(),
+  shift:reduced?0:Math.sin((Number.isFinite(now)?now:0)*1.12+v.phase)*2.4+v.drift*gather,
+  gather:reduced?0:gather
+ }))
+}
+/* PAW_REAR_PAINTED_KOI_END */
+
 // Anchor the scoop to the original mirrored idle traveller frame.
 const pawRearFeedHands=[[80,163],[121,182],[85,155],[81,166]];
 const pawRearFeedImages={};
@@ -12938,6 +13026,26 @@ function pawRearFeedHand(id,x,y,scale){
  return [x-(point[0]-rec.foot[0])*k,y+(point[1]-rec.foot[1])*k]
 }
 
+/* PAW_REAR_FEED_PREP_BEGIN */
+function pawRearFeedTick(q,now,blocked,reduced=false){
+ if(!q||!Number.isFinite(now))return false;
+ const dt=Math.max(0,Math.min(.05,now-q.last));q.last=now;
+ if(blocked)return false;
+ q.age=reduced?.85:Math.min(.85,q.age+dt);return q.age>=.85
+}
+function pawRearFeedLean(age){
+ const ease=f=>{f=Math.max(0,Math.min(1,f));return f*f*(3-2*f)};
+ return -.19*ease(age/.28)*(1-ease((age-.43)/.42))
+}
+function pawRearFeedPrepAngle(age){
+ const f=Math.max(0,Math.min(1,age/.42));return -.27*Math.sin(Math.PI*f)
+}
+function pawRearFeedRotate(hand,foot,angle){
+ const dx=hand[0]-foot[0],dy=hand[1]-foot[1];return [foot[0]+dx*Math.cos(angle)-dy*Math.sin(angle),foot[1]+dx*Math.sin(angle)+dy*Math.cos(angle)]
+}
+/* PAW_REAR_FEED_PREP_END */
+function pawRearFeedReady(){return Object.entries(pawKoiFeedArt.assets).every(([key,a])=>{const im=pawRearFeedImages[key];return im?.complete&&im.naturalWidth===a.w&&im.naturalHeight===a.h})}
+
 /* PAW_REAR_OBJECT_CONTACT_BEGIN */
 // Keep one illustrated actor in perspective. Deeper positions are smaller.
 function pawRearContactScale(v){return Math.max(1.25,Math.min(1.72,1.5+(v-.65)*1.4))}
@@ -12951,7 +13059,7 @@ function pawRearObjectRect(p,v,camera,screen,min=44){
 let pawRearControlRun=null,pawRearControlKey='';
 function pawRearObjectControls(run){
  const el=$('gameControls');if(!el||state!==run||!pawRearGardenActive())return;
- const busy=pawArcadeInputBlocked()||document.hidden||run.pawGardenLeaving||run.pawGardenWalk.route.length||run.pawRearPendingKind||t-run.gardenFeedAt<1.2||t-(run.pawRearStandAt??-Infinity)<.45;
+ const busy=pawArcadeInputBlocked()||document.hidden||run.pawGardenLeaving||run.pawGardenWalk.route.length||run.pawRearPendingKind||run.pawRearFeedPrepare||run.gardenSitting&&t-run.gardenSeatAt<.45&&!residentReducedMotion.matches||t-run.gardenFeedAt<1.2||t-(run.pawRearStandAt??-Infinity)<.45;
  const key=String(zh)+'|'+run.gardenSitting;
  if(pawRearControlRun!==run||pawRearControlKey!==key||!el.classList.contains('pawRearObjects')){
   el.replaceChildren();el.classList.remove('mb5ActivityAssist');el.classList.add('pawGardenControls','pawRearObjects');pawRearControlRun=run;pawRearControlKey=key;
@@ -12975,28 +13083,54 @@ pawGardenClearControls=function(...args){
 const pawRearObjectStyle=document.createElement('style');
 pawRearObjectStyle.textContent=`
 html #game #gameControls.pawRearObjects:not([hidden]){position:absolute!important;inset:0!important;left:0!important;top:0!important;bottom:0!important;right:0!important;transform:none!important;width:100%!important;height:100%!important;max-width:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;pointer-events:none!important;display:block!important}
-html #game #gameControls.pawRearObjects button{position:absolute!important;pointer-events:auto!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:0!important;background:transparent!important;border:1px solid transparent!important;border-radius:8px!important;box-shadow:none!important;color:transparent!important;text-shadow:none!important;font-size:12px!important}
+html #game #gameControls.pawRearObjects button{position:absolute!important;pointer-events:auto!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:0!important;background:#334b37d9!important;border:1px solid #d7c8a8!important;border-radius:8px!important;box-shadow:none!important;color:#fff5df!important;text-shadow:none!important;font-size:12px!important;white-space:normal!important}
 html #game #gameControls.pawRearObjects button:focus-visible,html #game #gameControls.pawRearObjects button:hover{background:#23392b99!important;border-color:#d7c8a8!important;color:#fff5df!important}
-@media(hover:none){html #game #gameControls.pawRearObjects button:hover:not(:focus-visible){background:transparent!important;border-color:transparent!important;color:transparent!important}}
+@media(hover:none){html #game #gameControls.pawRearObjects button:hover:not(:focus-visible){background:#334b37d9!important;border-color:#d7c8a8!important;color:#fff5df!important}}
 html #game #back.pawRearExit:not([hidden]){width:auto!important;min-height:44px!important;padding:5px 10px!important;font-size:12px!important;border-radius:4px!important;box-shadow:none!important}
 `;document.head.append(pawRearObjectStyle);
+
+/* PAW_REAR_CONTACT_CLOCK_BEGIN */
+function pawRearContactClock(q,now,blocked){
+ if(!q||!Number.isFinite(now))return;
+ const last=q.pawRearClock;
+ q.pawRearClock={now,blocked:!!blocked};
+ if(!last||now<last.now||!(last.blocked||blocked))return;
+ const dt=now-last.now;
+ for(const k of ['gardenFeedAt','gardenSeatAt','pawRearStandAt']){
+  if(Number.isFinite(q[k])&&q[k]<=last.now){
+   const age=last.now-q[k],limit=k==='gardenFeedAt'?2.8:.45;
+   if(age>=0&&age<limit){
+    if(k==='gardenFeedAt'&&q.pawRearFeedOrigin?.at===q[k])q.pawRearFeedOrigin.at+=dt;
+    q[k]+=dt;
+   }
+  }
+ }
+ const e=q.pawGardenLeaving;
+ if(Number.isFinite(e?.stoodAt)&&e.stoodAt<=last.now&&last.now-e.stoodAt<.45)e.stoodAt+=dt;
+}
+/* PAW_REAR_CONTACT_CLOCK_END */
 
 const pawRearGardenDrawBefore=drawActivity;
 drawActivity=function(...args){
  if(!pawRearGardenActive())return pawRearGardenDrawBefore(...args);
  const run=state,q=run.pawGardenWalk,p=pawRearGardenPlate,b=livingBounds(),xy=(u,v)=>[p.x+p.w*u,p.y+p.h*v];
  const blocked=pawArcadeInputBlocked()||document.hidden;
+ pawRearContactClock(run,t,blocked);
+ if(run.pawRearExitQueued&&!blocked&&!run.pawRearFeedPrepare&&t-run.gardenFeedAt>=1.2&&(!run.gardenSitting||t-run.gardenSeatAt>=.45||residentReducedMotion.matches)){run.pawGardenLeaving={args:run.pawRearExitQueued};delete run.pawRearExitQueued;pawGardenClearControls()}
  if(run.pawRearPendingKind&&!blocked&&!run.pawGardenLeaving&&t-run.pawRearStandAt>=.45){const kind=run.pawRearPendingKind;delete run.pawRearPendingKind;pawGardenRoute(q,kind)}
  const prior=q.pos.slice(),arrive=pawGardenWalkTick(q,t,blocked,residentReducedMotion.matches);
  if(run.pawGardenLeaving){
   if(arrive==='entry'){pawGardenClearControls();return pawRearGardenExitBefore.apply($('back'),run.pawGardenLeaving.args)}
-  if(!q.route.length&&!pawArcadeInputBlocked()){
+  if(!q.route.length&&!blocked){
    if(run.gardenSitting){gardenSeat();if(!run.gardenSitting)run.pawGardenLeaving.stoodAt=t}
    else if(!Number.isFinite(run.pawGardenLeaving.stoodAt)||t-run.pawGardenLeaving.stoodAt>=.45){
     if(pawGardenRoute(q,'entry'))hint('Walking back to the temple…','沿石径返回大殿……')
    }
   }
- }else if(arrive==='feed')gardenFeed();else if(arrive==='seat')gardenSeat();
+ }else if(arrive==='feed'){
+  if(pawRearFeedReady()&&pawRearFeedHand(avatar??0,...xy(...q.pos),pawRearContactScale(q.pos[1])))run.pawRearFeedPrepare={age:0,last:t};else gardenFeed();
+ }else if(arrive==='seat')gardenSeat();
+ if(run.pawRearFeedPrepare&&pawRearFeedTick(run.pawRearFeedPrepare,t,blocked,residentReducedMotion.matches)){delete run.pawRearFeedPrepare;gardenFeed()}
  const dx=(q.pos[0]-prior[0])*p.w,dy=(q.pos[1]-prior[1])*p.h,moving=q.route.length>0;
  q.dir=pawDistrictFacing(q.dir,dx,dy);
  if(arrive==='feed')q.dir='left';
@@ -13005,6 +13139,9 @@ drawActivity=function(...args){
  ctx.save();try{
   ctx.fillStyle='#344238';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.drawImage(pawRearGardenArt(),p.x,p.y,p.w,p.h);
   const still=residentReducedMotion.matches;
+  // Replace the original local water pixels, never composite duplicate koi.
+  run.pawRearKoiMotion=pawRearKoiResponse(t,t-run.gardenFeedAt,still);
+  for(const k of run.pawRearKoiMotion)pawRearGardenWarp(pawRearGardenArt(),p,k.box,k.shift);
   ctx.save();try{
    ctx.lineCap='round';
    for(let j=0;j<7;j++){const f=pawRearWaterFlow(j,t,still),[fx,fy]=xy(f.u,f.v);
@@ -13024,8 +13161,13 @@ drawActivity=function(...args){
   const age=t-run.gardenFeedAt;
   const [x,y]=xy(...q.pos),scale=pawRearContactScale(q.pos[1]);
   const feeding=age>=0&&age<1.2&&!moving&&!run.gardenSitting&&!run.pawGardenLeaving&&Math.hypot(q.pos[0]-pawRearGardenNodes.feed[0],q.pos[1]-pawRearGardenNodes.feed[1])<.001;
-  const hand=feeding?pawRearFeedHand(avatar??0,x,y,scale):null,food=hand?pawKoiFeedArt.frame(age,hand,32*scale,Array.from({length:5},(_,i)=>xy(.24+i*.024,.605+(i%2)*.016)),25,still):null;
-  pawKoiFeedArt.draw(ctx,pawRearFeedImages,food?.jar||'closed',xy(.503,.667),49);
+  const prep=run.pawRearFeedPrepare,baseHand=prep||feeding?pawRearFeedHand(avatar??0,x,y,scale):null,lean=prep?pawRearFeedLean(prep.age):0;
+  const hand=baseHand&&prep?pawRearFeedRotate(baseHand,[x,y],lean):baseHand;
+  if(run.pawRearFeedOrigin?.at!==run.gardenFeedAt){
+   run.pawRearFeedOrigin={at:run.gardenFeedAt,hand:feeding&&hand&&pawRearFeedReady()?hand.slice():null,width:32*scale,reduced:still}
+  }
+  const origin=run.pawRearFeedOrigin,food=age>=0&&age<2.8&&origin?.hand?pawKoiFeedArt.frame(age,origin.hand,origin.width,Array.from({length:5},(_,i)=>xy(.24+i*.024,.605+(i%2)*.016)),25,origin.reduced):null;
+  pawKoiFeedArt.draw(ctx,pawRearFeedImages,prep?'open':food?.jar||'closed',xy(.503,.667),49);
   if(age>=0&&age<2.8){
    for(let j=0;j<5;j++){
     const particle=food?.particles.find(v=>v.index===j),pt=food?null:pawRearGardenPellet(j,age);if(particle&&!particle.landed)pawKoiFeedArt.draw(ctx,pawRearFeedImages,'pellet',particle.point,7);else if(pt){const point=xy(...pt);if(!pawKoiFeedArt.draw(ctx,pawRearFeedImages,'pellet',point,7))ellipse(...point,1.6,1.6,'#dfc28a')}
@@ -13039,9 +13181,17 @@ drawActivity=function(...args){
    const id=avatar??0,im=pawRearSeatedImage(id),record=pawRearSeatedRecords[id];
    if(seatAmount>=.98&&!run.pawRearSeatArt&&record&&pawPictureDecoded(im)&&im.naturalWidth===record.w&&im.naturalHeight===record.h)run.pawRearSeatArt=true;
    const painted=seatAmount>=.98&&run.pawRearSeatArt&&pawDrawRearSeated(im,id,a.hip,scale);
+   run.pawRearSeatRendered=!!painted;
    if(!painted){ctx.save();try{ctx.translate(sx,sy);ctx.scale(-1,1);drawRitualPose(0,0,scale,{seat:seatAmount,bench:true})}finally{ctx.restore()}}
-  }else{delete run.pawRearSeatArt;backHuman(x,y,avatar??0,moving&&!residentReducedMotion.matches,q.dir||'up',scale)}
-  if(food?.scoop&&pawKoiFeedArt.draw(ctx,pawRearFeedImages,food.scoop,hand,32*scale))run.pawRearFeedVisual=food.scoop;
+  }else{
+   delete run.pawRearSeatArt;delete run.pawRearSeatRendered;
+   if(prep&&hand&&lean){ctx.save();try{ctx.translate(x,y);ctx.rotate(lean);ctx.translate(-x,-y);backHuman(x,y,avatar??0,false,'left',scale)}finally{ctx.restore()}}
+   else backHuman(x,y,avatar??0,moving&&!residentReducedMotion.matches,q.dir||'up',scale);
+  }
+  if(prep&&hand){
+   const key=prep.age<.42?'empty':'full';
+   if(pawKoiFeedArt.draw(ctx,pawRearFeedImages,key,hand,32*scale,pawRearFeedPrepAngle(prep.age)))run.pawRearFeedVisual=key==='empty'?'retrieve':'lift';
+  }else if(feeding&&hand&&food?.scoop&&pawKoiFeedArt.draw(ctx,pawRearFeedImages,food.scoop,origin.hand,origin.width,food.angle))run.pawRearFeedVisual=food.scoop;
   const chimeAge=t-run.gardenChimeAt,catAge=t-run.pawCatAt,reduced=residentReducedMotion.matches;
   // Only the hanging paper tail moves. The beam, chain, bell and ceramic figures stay rigid.
   const breeze=reduced?0:Math.sin(t*1.45)*.42+Math.sin(t*.83)*.18;
@@ -13055,7 +13205,12 @@ drawActivity=function(...args){
    target(tx-ww*p.w/2,ty-hh*p.h/2,ww*p.w,hh*p.h,()=>pawGardenChoose(run,kind),'paw-rear-garden-'+kind)
   }
  }finally{ctx.restore()}
- pawRearObjectControls(run)
+ pawRearObjectControls(run);
+ if(!blocked&&!run.pawGardenLeaving&&!run.pawGardenWalk.route.length&&!run.pawRearFeedPrepare&&run.gardenFeedCount>0&&t-run.gardenFeedAt>=2.85&&run.pawRearGuidedFeed!==run.gardenFeedCount&&!run.gardenSitting){
+  run.pawRearGuidedFeed=run.gardenFeedCount;
+  const valid=()=>state===run&&pawRearGardenActive();
+  say(tr('Garden','后院'),tr('The koi have had their lunch. Would you like to sit a while or return to the temple?','锦鲤吃饱啦。要坐一会儿，还是回大殿？'),[[tr('Rest on the bench','长椅小坐'),()=>{if(valid()){closeTalk();pawGardenChoose(run,'seat')}}],[tr('Return to temple hall','返回大殿'),()=>{if(valid()){closeTalk();$('back').click()}}],[tr('Feed the koi again','再喂一次'),()=>{if(valid()){closeTalk();pawGardenChoose(run,'feed')}}]]);
+ }
 };
 
 // The garden is reached through the temple; Back follows the same painted
@@ -13064,6 +13219,7 @@ const pawRearGardenExitBefore=$('back').onclick;
 $('back').onclick=function(...args){
  if(!pawRearGardenActive())return pawRearGardenExitBefore.apply(this,args);
  if(pawArcadeInputBlocked()||state.pawGardenLeaving)return;
+ if(state.pawRearFeedPrepare||t-state.gardenFeedAt<1.2||state.gardenSitting&&t-state.gardenSeatAt<.45&&!residentReducedMotion.matches){state.pawRearExitQueued=args;return}
  state.pawGardenLeaving={args};pawGardenClearControls();
  hint('Time to head back along the stone path.','沿石径慢慢走回去吧。')
 };
@@ -14660,9 +14816,9 @@ gardenWrite=function(){
   run.pendingGardenWish=value;run.gardenStage='carry';closeTalk();
   hint('Choose a glowing hook. Your wish doesn\'t need a follow-up email.','选个发光的挂钩挂灯。心愿不用发邮件催进度。')
  };
- say(tr('Wish paper','心愿纸'),tr('Only you can read this wish.','这份心愿只有你能看见。'),[
+ say(tr('Garden keeper','花园管理员'),tr('Write whatever is on your mind. This lantern is only for you.','想写什么就写吧。这盏灯只属于你。'),[
   [tr('Fold into a lantern','折进心愿灯'),fold],
-  [tr('Leave it blank','暂时不写'),closeTalk]
+  [tr('Not ready to write','还没想好'),closeTalk]
  ]);
  const paper=document.createElement('div');paper.className='pawWishPaper';
  const input=document.createElement('textarea');input.maxLength=300;input.rows=3;input.placeholder=tr('Dear universe…','亲爱的宇宙……');input.setAttribute('aria-label',tr('Your private wish','你的私人心愿'));input.autocomplete='off';
@@ -14846,26 +15002,26 @@ openStressChoices=function(){
  if(activity!=='hit'||room!=='fish')return pawOldStressChooser();
  if(paperRitualBusy()||state.paperFinished||pawArcadeInputBlocked())return;
  const run=state,valid=()=>run===state&&room==='fish'&&activity==='hit'&&!paperRitualBusy()&&!run.paperFinished;
- const choose=index=>{if(valid()){closeTalk();chooseStressTarget(index)}};
+ const choose=index=>{if(!valid())return;say(tr('Ah Ma','阿嬷'),tr('Aiyo, this little villain again? I will give the paper three good whacks.','哎哟，又是这个小人？阿嬷替你打三下，去去霉气。'),[[tr('Prepare the paper','准备纸小人'),()=>{if(valid()){closeTalk();chooseStressTarget(index);run.pawAhMaChant=true}}],[tr('Choose another','换个小人'),()=>groups(0)]]);};
  function tools(){
   if(!valid())return;
-  say(tr('Ah Ma','阿嬷'),tr('Pick a slipper. Same skill, different colour.','选只拖鞋。功力一样，颜色不同。'),[[tr('Rose slipper','玫红拖鞋'),()=>{if(valid()){stressTool=0;groups(0)}}],[tr('Wood brown slipper','木棕拖鞋'),()=>{if(valid()){stressTool=1;groups(0)}}],[tr('Back to worries','返回烦恼纸'),()=>groups(0)]])
+  say(tr('Ah Ma','阿嬷'),tr('Pick a slipper. Same skill, different colour.','选只拖鞋。功力一样，颜色不同。'),[[tr('Rose slipper','玫红拖鞋'),()=>{if(valid()){stressTool=0;hint('Ah Ma: Rose slipper selected.','阿嬷：换上玫红拖鞋。');closeTalk()}}],[tr('Wood brown slipper','木棕拖鞋'),()=>{if(valid()){stressTool=1;hint('Ah Ma: Brown slipper selected.','阿嬷：换上木棕拖鞋。');closeTalk()}}],[tr('Choose a little villain','选个小人'),()=>groups(0)]])
  }
  function targets(group,page){
   if(!valid())return;const row=pawStressGroupPage(stressGroups,group,page);if(!row)return;
   const choices=row.entries.map(v=>[tr(...v.label),()=>choose(v.index)]);
   if(row.next)choices.push([tr('More slips','更多纸条'),()=>targets(group,page+1)]);
   if(row.previous)choices.push([tr('Previous slips','上一组纸条'),()=>targets(group,page-1)]);
-  choices.push([tr('Other worries','其他烦恼'),()=>groups(0)]);
+  choices.push([tr('Other little villains','其他小人'),()=>groups(0)]);
   say(tr('Ah Ma','阿嬷'),tr(...stressGroups[group].label),choices)
  }
  function groups(page){
   if(!valid())return;const size=3,first=Math.max(0,page)*size;
   const choices=stressGroups.slice(first,first+size).map((g,i)=>[tr(...g.label),()=>targets(first+i,0)]);
-  if(first+size<stressGroups.length)choices.push([tr('More worries','更多烦恼'),()=>groups(page+1)]);
-  if(page>0)choices.push([tr('Previous worries','上一组烦恼'),()=>groups(page-1)]);
+  if(first+size<stressGroups.length)choices.push([tr('More little villains','更多小人'),()=>groups(page+1)]);
+  if(page>0)choices.push([tr('Previous little villains','上一组小人'),()=>groups(page-1)]);
   choices.push([tr('Choose a slipper','选只拖鞋'),tools],[tr('Surprise me','随机挑一个'),()=>{const n=stressTargets.length;if(n)choose(n===1?0:(stressTarget+1+Math.floor(Math.random()*(n-1)))%n)}],[tr('Back to the stall','回到摊位'),()=>{if(valid())closeTalk()}]);
-  say(tr('Ah Ma','阿嬷'),tr("Aiyo, carrying so many worries for what? Pick one for the paper. We hit the worry, not a real person.","哎哟，背着那么多烦恼干嘛？挑一个写在纸上，咱们只打烦恼，不打真人。"),choices)
+  say(tr('Ah Ma','阿嬷'),tr('Who is causing trouble today? Pick a little villain for the paper.','今天哪个小人给你添堵？选个纸小人，阿嬷帮你打。'),choices)
  }
  groups(0)
 };
@@ -15570,7 +15726,10 @@ drawActivity=function(...args){
 /* PAW_DISCOVERY_DIALOGUE_CONTINUITY_BEGIN */
 // Preserve the current visit and its exact activity when a resident offers
 // another page of a reading. Do not dispatch a detached choice after leaving.
-const pawVisitDialogueRooms=new Set(['quiz','curiosity','story','match','tarot','destiny']);
+// One conversation surface for retained houses; legacy IDs are included only
+// for saved routes and redirects, not to create extra destinations.
+const pawWorldDialogueRooms=['temple','tarot','destiny','wishes','tea','park','fish','kitchen','boba','arcade','mystery','quiz','story','match','curiosity','office','daily','news','sticks','moon'];
+const pawVisitDialogueRooms=new Set(pawWorldDialogueRooms);
 let pawVisitDialogueSequence=0;
 function pawVisitChoiceMatches(origin,current){
  return !!origin&&!!current&&origin.sequence===current.sequence&&origin.scene===current.scene&&origin.room===current.room&&origin.activity===current.activity&&(!origin.activity||origin.run===current.run)&&current.open&&!current.transitioning;
@@ -15832,7 +15991,15 @@ function pawTarotWholeConversation(run){
  const entry=tarotShareSnapshot(run);if(!entry||!run.readFlip.every(v=>v>=0&&t-v>=.72))return;
  const names=entry.cards.map(v=>tr(...tarotDeck[v.i].slice(0,2))+' · '+orient(v.rev));
  const words=entry.cards.length===3?readingConnection(entry):entry.cards.length===5?tr('Look at '+names[0]+' as the situation, and '+names[1]+' as the challenge. '+names[2]+' offers a possible resource; '+names[3]+' invites a small practical step. Keep '+names[4]+' in mind as another perspective. What feels useful to you?','把'+names[0]+'当作现状，'+names[1]+'当作挑战。'+names[2]+'提醒你可用的助力，'+names[3]+'提示一个实际的小行动。最后的'+names[4]+'提供另一种视角。哪些对你有启发？'):tr('Take one useful thought from '+names[0]+' into your day. The card offers reflection, not a prediction.','从'+names[0]+'带走一点有用的启发。牌意是反思，不是预言。');
- say(tr('Fortune Teller','占卜师'),words,[[tr('Look at the spread','看看牌阵'),()=>{if(state===run)readingReturnSpread()}],[tr('Make a keepsake','制作纪念牌卡'),()=>{if(state===run){closeTalk();shareReadingResult(entry)}}]]);
+ const stillHere=()=>room==='tarot'&&state===run&&['tarot','love'].includes(activity);
+ const choices=[[tr('Look at the spread','看看牌阵'),()=>{if(stillHere())readingReturnSpread()}],[tr('Make a keepsake','制作纪念牌卡'),()=>{if(stillHere()){closeTalk();shareReadingResult(entry)}}]];
+ choices.push([tr('What about the bigger picture?','那更长远的方向呢？'),()=>{
+  if(!stillHere())return;
+  say(tr('Fortune Teller','占卜师'),tr('These cards offer a view of what is on your mind now. Master Yue looks at longer patterns through birth charts. Neither of us gets to decide your future.','塔罗聊的是你眼下的心事。月师傅会从生辰命盘谈更长远的方向。不过，未来还是由你自己决定。'),[[tr('Back to my reading','回到我的解读'),()=>{if(stillHere())pawTarotWholeConversation(run)}],[tr('Look at the spread','看看牌阵'),()=>{if(stillHere())readingReturnSpread()}]]);
+  $('dialogue').setAttribute('data-paw-tarot-conversation','true')
+ }]);
+ const invitation=entry.cards.length===1?tr('Come back tomorrow for a fresh daily card.','明天再来看看新的每日一牌吧。'):tr('Come by again when something is on your mind. No need to bring a whole list.','下次有心事就来坐坐，不用准备一整张清单。');
+ say(tr('Fortune Teller','占卜师'),words+'\n\n'+invitation,choices);
  $('dialogue').setAttribute('data-paw-tarot-conversation','true')
 }
 readingFocusMeaning=function(){return pawTarotCardConversation(state.readFocus)};
@@ -15899,7 +16066,7 @@ function pawChatPhrases(value){
  }
  return out
 }
-const pawChatRooms=new Set(['tarot','destiny','wishes']);
+const pawChatRooms=new Set(pawWorldDialogueRooms);
 const pawChatBarSay=say,pawChatBarClose=closeTalk;
 say=function(name,words,choices=[],...rest){
  const value=pawChatBarSay(name,words,choices,...rest),panel=$('dialogue');
@@ -16590,10 +16757,30 @@ function pawWishPhysicalGeometry(p){
  return {paper,path,slots,rack:point(.58,.205),writeLabel:point(.31,.755)}
 }
 function pawWishPhysicalWalk(path,age,reduced=false,reverse=false){
- if(!path?.length)return null;
+ if(!Array.isArray(path)||path.length<2||!Number.isFinite(age)||!path.every(q=>q&&[q.x,q.y,q.scale].every(Number.isFinite)&&q.scale>0))return null;
  const p=reverse?path.slice().reverse():path;
- const f=reduced?1:Math.max(0,Math.min(1,age/2.8)),n=p.length-1,k=Math.min(n-1,Math.floor(f*n)),a=p[Math.max(0,k)],b=p[Math.min(n,Math.max(0,k)+1)],u=f>=1?1:f*n-Math.floor(f*n);
- return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,scale:a.scale+(b.scale-a.scale)*u,done:f>=1,facing:b.x<a.x?'left':b.x>a.x?'right':'up'}
+ // Distance weighted by local perspective: small distant footsteps cover
+ // less projected distance. Follow the same path without sudden speed jumps.
+ const lengths=p.slice(1).map((b,i)=>Math.hypot(b.x-p[i].x,b.y-p[i].y)/((p[i].scale+b.scale)/2));
+ const total=lengths.reduce((a,b)=>a+b,0),duration=2.8;
+ const f=reduced?1:Math.max(0,Math.min(1,age/duration));
+ let remaining=total*f,k=0;
+ while(k<lengths.length-1&&remaining>=lengths[k]){remaining-=lengths[k];k++}
+ const a=p[k],b=p[k+1],u=f>=1?1:lengths[k]>0?Math.min(1,remaining/lengths[k]):0;
+ const dx=b.x-a.x,dy=b.y-a.y,facing=Math.abs(dy)>=Math.abs(dx)*1.1?(dy<0?'up':'down'):(dx<0?'left':'right');
+ return {x:a.x+dx*u,y:a.y+dy*u,scale:a.scale+(b.scale-a.scale)*u,done:f>=1,facing}
+}
+// Match the actual gardenLantern string origin (0,-47), including its sway.
+// Use the traveller's projected scale, rather than a screen-fixed lantern.
+function pawWishLanternGrip(hand,actorScale,index,now,reduced=false){
+ if(!hand||![hand.x,hand.y,actorScale,now].every(Number.isFinite)||actorScale<=0||!Number.isInteger(index))return null;
+ const scale=.32*actorScale,angle=reduced?0:Math.sin(now*1.35+index)*.045;
+ return {x:hand.x-47*scale*Math.sin(angle),y:hand.y+47*scale*Math.cos(angle),scale}
+}
+function pawWishLanternTransfer(origin,target,f){
+ if(!origin||!target||![origin.x,origin.y,origin.scale,target.x,target.y,target.scale,f].every(Number.isFinite)||origin.scale<=0||target.scale<=0)return null;
+ const u=Math.max(0,Math.min(1,f)),e=u*u*(3-2*u);
+ return {x:origin.x+(target.x-origin.x)*e,y:origin.y+(target.y-origin.y)*e,scale:origin.scale+(target.scale-origin.scale)*e}
 }
 function pawWishPhysicalAssigned(records,carrying){
  const used=new Set();
@@ -16628,7 +16815,7 @@ drawActivity=function(...args){
  if(carrying&&!Number.isFinite(run.pawWishWalkAt)){run.pawWishWalkAt=t;pawWishPhysicalClock(run,t,document.hidden||pawArcadeInputBlocked())}
  const pose=carrying?pawWishPhysicalWalk(g.path,t-run.pawWishWalkAt,reduced):rising?{...g.path.at(-1),facing:'right'}:returning?pawWishPhysicalWalk(g.path,t-run.pawWishReturnAt,reduced,true):g.path[0];
  const atRack=carrying&&pose.done,canTap=!pawArcadeInputBlocked(),display=pawWishPhysicalAssigned(gardenWishes,carrying),used=new Set(display.map(v=>v.slot));
- const hand={x:pose.x+(pose.facing==='left'?-1:1)*16*pose.scale,y:pose.y-37*pose.scale},held={x:hand.x,y:hand.y+47*.32};
+ const hand={x:pose.x+(pose.facing==='left'?-1:1)*16*pose.scale,y:pose.y-37*pose.scale},held=pawWishLanternGrip(hand,pose.scale,0,t,reduced);
  const hang=slot=>{
   if(!atRack||!pawWishHookCurrent(run,state,'wishes',room,activity,pawArcadeInputBlocked())||used.has(slot))return;
   gardenWishes.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),text:run.pendingGardenWish,date:new Date().toLocaleDateString(),slot});save('gardenWishesV1',gardenWishes);
@@ -16644,7 +16831,7 @@ drawActivity=function(...args){
   backHuman(pose.x,pose.y,avatar??0,!!((carrying||returning)&&!pose.done&&!reduced),pose.facing||'left',pose.scale);
   if(carrying){
    pawIncenseArm({x:pose.x+(pose.facing==='left'?-1:1)*8*pose.scale,y:pose.y-48*pose.scale},hand,pose.scale*.8,false);
-   gardenLantern(held.x,held.y,0,.32);
+   if(held)gardenLantern(held.x,held.y,0,held.scale);
    if(atRack){
     for(let i=0;i<g.slots.length;i++){
      if(used.has(i))continue;const q=g.slots[i],r=Math.max(4,plate.w*.009);
@@ -16655,8 +16842,8 @@ drawActivity=function(...args){
     if(canTap&&free>=0)label(tr('Hang your lantern','挂上心愿灯'),g.rack.x,g.rack.y,()=>hang(free));
    }
   }else if(rising){
-   const q=g.slots[run.gardenSlot],origin=run.pawWishRiseFrom||held,f=pawWishRiseProgress(t-run.gardenRise,reduced),e=f*f*(3-2*f);
-   if(q)gardenLantern(origin.x+(q.x-origin.x)*e,origin.y+(q.y-origin.y)*e,run.gardenSlot,.32+(q.scale-.32)*e);
+   const q=g.slots[run.gardenSlot],origin=run.pawWishRiseFrom||held,f=pawWishRiseProgress(t-run.gardenRise,reduced),lantern=pawWishLanternTransfer(origin,q,f);
+   if(lantern)gardenLantern(lantern.x,lantern.y,run.gardenSlot,lantern.scale);
    if(f>=1&&canTap&&!document.hidden){run.gardenStage='write';run.pawWishReturnAt=t;pawWishPhysicalClock(run,t,false);delete run.pawWishRiseFrom;hint('Your wish has found its place.','心愿找到自己的位置了。')}
   }else if(!returning||pose.done){
    if(returning&&canTap&&!document.hidden)delete run.pawWishReturnAt;
@@ -16896,3 +17083,75 @@ html #game #page[data-paw-yue-desk=true] .yueReadingEmblem .yueAlmanacSeal{width
 html #game #page[data-paw-yue-desk=true] .yueReadingEmblem .yueSealSmall{min-width:0!important;font-size:14px!important}
 @media(orientation:portrait){html #game #page[data-paw-yue-desk=true]{width:calc(100% - 12px)!important;max-height:calc(100dvh - 12px)!important}}
 `;document.head.append(pawRoomContinuationStyle);
+
+// Shared choice geometry, independent of the room's mechanics. Keep short
+// menus balanced; never squeeze a third action into an orphaned second row.
+/* PAW_WORLD_DIALOGUE_LAYOUT_BEGIN */
+function pawWorldDialogueLayout(count){
+ if(!Number.isInteger(count)||count<1)return 'none';
+ return count===1?'one':count===2?'two':count===3?'three':count===4?'four':'many'
+}
+/* PAW_WORLD_DIALOGUE_LAYOUT_END */
+const pawWorldChoiceSayBefore=say,pawWorldChoiceCloseBefore=closeTalk;
+say=function(name,words,choices=[],...rest){
+ const result=pawWorldChoiceSayBefore(name,words,choices,...rest),dialogue=$('dialogue');
+ if(pawChatRooms.has(room))dialogue.dataset.pawChoiceLayout=pawWorldDialogueLayout($('choices').querySelectorAll('button').length);
+ else delete dialogue.dataset.pawChoiceLayout;
+ return result
+};
+closeTalk=function(...args){delete $('dialogue').dataset.pawChoiceLayout;return pawWorldChoiceCloseBefore(...args)};
+const pawWorldChoiceStyle=document.createElement('style');pawWorldChoiceStyle.textContent=`
+html #game #dialogue[data-paw-chat-bar]:not(.pawWishWriting):not([data-paw-yue-question]) #choices{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important}
+html #game #dialogue[data-paw-chat-bar][data-paw-choice-layout=one]:not(.pawWishWriting) #choices,
+html #game #dialogue[data-paw-chat-bar][data-paw-choice-layout=three]:not(.pawWishWriting) #choices{grid-template-columns:minmax(0,1fr)}
+html #game #dialogue[data-paw-chat-bar][data-paw-choice-layout=many] #choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+html #game #dialogue[data-paw-chat-bar]:not(.pawWishWriting) #choices button{min-height:44px!important;width:100%!important;max-width:100%!important;white-space:normal!important;text-align:center!important;line-height:1.25!important}
+@media(orientation:landscape) and (min-width:740px){
+ html #game #dialogue[data-paw-chat-bar][data-paw-choice-layout=three]:not(.pawWishWriting) #choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+`;document.head.append(pawWorldChoiceStyle);
+
+
+/* PAW_VISIT_GUIDANCE_BEGIN */
+// Contextual directions use the real path planner and never teleport.
+const pawVisitDirection=element('button','',$('game'),'pawVisitDirection');pawVisitDirection.type='button';pawVisitDirection.hidden=true;
+let pawVisitPriorRoom=null,pawVisitRailReady=false,pawVisitGuideScene=null;
+function pawVisitGuideSpec(world,house,active,blocked,railReady,desktop){
+ if(blocked||active)return null;
+ if(!house&&world==='fortune'&&railReady)return 'station';
+ if(desktop&&['tarot','destiny'].includes(house))return house;
+ return null
+}
+function pawVisitGuideUpdate(){
+ if(pawVisitGuideScene!==scene){pawVisitGuideScene=scene;pawVisitRailReady=false;pawVisitPriorRoom=null}
+ if(!room&&['temple','wishes'].includes(pawVisitPriorRoom))pawVisitRailReady=true;
+ pawVisitPriorRoom=room;
+ const blocked=transitioning||talkOpen||!proposal.hidden||document.hidden||$('page').style.display==='block'||!!pending;
+ const id=pawVisitGuideSpec(scene,room,activity,blocked,pawVisitRailReady,W>=H);
+ let station=null;
+ if(id==='station'){station=maps[scene]?.st.find(v=>v[0]===id);if(!station||pawRailNearStation(p,station))station=null;else pawVisitDirection.textContent=tr('↑ Walk to railway station','↑ 前往火车站')}
+ else if(id&&pawReadingActive()&&indoorReady()&&!indoor.goal){const a=indoorSpec().stations[id];if(a&&Math.hypot(indoor.x-a[2],indoor.y-a[3])>12){station=a;pawVisitDirection.textContent=id==='tarot'?tr('↑ Reading table','↑ 前往牌桌'):tr('↑ Master Yue','↑ 前往月师傅桌旁')}}
+ pawVisitDirection.hidden=!station;pawVisitDirection.dataset.destination=station?id:'';
+}
+pawVisitDirection.onclick=()=>{
+ const id=pawVisitDirection.dataset.destination;if(pawVisitDirection.hidden||pawArcadeInputBlocked())return;
+ if(id==='station'&&!room){walkDoor('station');return}
+ if(id===room&&pawReadingActive()&&indoorReady()){const a=indoorSpec().stations[id];if(a)indoorDestination(a[2],a[3],()=>action(id),'up')}
+};
+const pawVisitGuideLoop=loop;loop=function(...args){const value=pawVisitGuideLoop(...args);pawVisitGuideUpdate();return value};
+const pawVisitIndoorPace=pawIndoorPace;pawIndoorPace=function(actor,dist,dt,obstacles,final){const speed=pawVisitIndoorPace(actor,dist,dt,obstacles,final);return room==='fish'&&pawReadingActive()?Math.min(82,speed):speed};
+const pawVisitGatherScale=drawGatheringPainted;drawGatheringPainted=function(name,x,y,scale=1,facing='right'){
+ if(room&&!activity&&pawReadingActive()){const record=residentArtworkRecord(name);if(record)scale=pawHallActorScale(94*travellerRoomScale(H,cam.scale),record.height,1)}
+ return pawVisitGatherScale(name,x,y,scale,facing)
+};
+const pawVisitTeaAction=action;action=function(id){
+ if(room==='tea'&&!activity&&pawReadingActive()&&['chat','board'].includes(id)){
+  const a=indoorSpec().stations[id];
+  const arrive=()=>{if(room!=='tea'||activity)return;if(id==='board')return pawVisitTeaAction(id);closeTalk();say(tr('Auntie Mei','梅姨'),tr('Come, sit with us. The tea is hot and the gossip is fresh.','来，坐这儿。茶是热的，瓜是新鲜的。'),[[tr('What happened today?','今天有什么新瓜？'),parkSerialTalk],[tr('Read the noticeboard','去看看留言墙'),()=>{closeTalk();action('board')}],[tr('Just enjoy the tea','先喝口茶'),closeTalk]])};
+  if(a&&Math.hypot(indoor.x-a[2],indoor.y-a[3])>8){closeTalk();if(indoorReady())indoorDestination(a[2],a[3],arrive,'up');return}
+  return arrive()
+ }
+ return pawVisitTeaAction(id)
+};
+const pawVisitDirectionStyle=document.createElement('style');pawVisitDirectionStyle.textContent='#game .pawVisitDirection{position:absolute;top:72px;left:50%;transform:translateX(-50%);z-index:12;min-height:44px;max-width:75%;padding:5px 12px;background:#eee1c5ed;color:#493f31;border:1px solid #bfa67c;border-radius:6px;font:600 13px Georgia,serif;white-space:normal}#game .pawVisitDirection[hidden]{display:none!important}';document.head.append(pawVisitDirectionStyle);
+/* PAW_VISIT_GUIDANCE_END */

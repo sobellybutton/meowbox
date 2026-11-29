@@ -232,7 +232,10 @@ console.log('Catalogue return and blind box scene ownership passed.');
   update(1,run,record,()=>true,im);assert.equal(run.pawRearSeatArt,true);checks++;
   update(1,run,record,()=>false,im);assert.equal(run.pawRearSeatArt,true);checks++;
  }
- assert.ok(source.includes('delete run.pawRearSeatArt;backHuman'));
+ const draw=source.slice(source.indexOf('const pawRearGardenDrawBefore=drawActivity;'),source.indexOf('const pawRearGardenExitBefore='));
+ assert.match(draw,/delete run\.pawRearSeatArt;delete run\.pawRearSeatRendered;\s*if\(prep&&hand&&lean\)/);
+ assert.match(draw,/else backHuman\(x,y,avatar\?\?0,moving/);
+ assert.ok(draw.includes('pawDrawRearSeated(im,id,a.hip,scale)'));
  console.log('PASS '+checks+' delayed seated artwork checks across four travellers');
 }
 
@@ -257,4 +260,39 @@ console.log('Catalogue return and blind box scene ownership passed.');
  for(let v=.4;v<=.85;v+=.01){const k=a.pawRearContactScale(v);assert(k>=1.25&&k<=1.72);n++}
  assert(a.pawRearContactScale(.75)>a.pawRearContactScale(.55));
  console.log('PASS '+n+' physical object touch bounds and perspective checks');
+}
+
+{
+ const a=new Function(extract('/* PAW_REAR_FEED_PREP_BEGIN */','/* PAW_REAR_FEED_PREP_END */')+';return {pawRearFeedTick,pawRearFeedLean,pawRearFeedRotate,pawRearFeedPrepAngle}')();
+ const q={age:0,last:0};assert.equal(a.pawRearFeedTick(q,0,false),false);for(let i=1;i<=6;i++)a.pawRearFeedTick(q,i*.05,false);const age=q.age;
+ assert.equal(a.pawRearFeedTick(q,500,true),false);assert.equal(q.age,age);assert.equal(a.pawRearFeedTick(q,500.05,false),false);assert(q.age>age&&q.age<age+.051);
+ for(let i=0;i<=85;i++){const angle=a.pawRearFeedLean(i/100),foot=[300,500],hand=[275,450],v=a.pawRearFeedRotate(hand,foot,angle);assert(angle<=0&&angle>=-.19);assert(Math.abs(Math.hypot(v[0]-foot[0],v[1]-foot[1])-Math.hypot(25,50))<1e-8)}
+ assert.equal(a.pawRearFeedTick(q,501,false,true),true);assert.equal(q.age,.85);
+ console.log('PASS retrieval timing, interruption and planted pivot geometry');
+}
+
+{
+ const clock=new Function(extract('/* PAW_REAR_CONTACT_CLOCK_BEGIN */','/* PAW_REAR_CONTACT_CLOCK_END */')+';return pawRearContactClock')();
+ let n=0;for(const gap of [1,5,30,300])for(const k of ['gardenFeedAt','gardenSeatAt','pawRearStandAt']){
+  const q={[k]:10};if(k==='gardenFeedAt')q.pawRearFeedOrigin={at:10,hand:[20,30]};clock(q,10,false);clock(q,10.1,false);clock(q,10.1+gap,true);clock(q,10.2+gap,false);
+  assert(Math.abs(10.2+gap-q[k]-.1)<1e-8);if(k==='gardenFeedAt')assert.equal(q.pawRearFeedOrigin.at,q[k]);n++;
+ }
+ const q={pawGardenLeaving:{stoodAt:10}};clock(q,10.1,false);clock(q,40.1,true);clock(q,40.2,false);assert(Math.abs(40.2-q.pawGardenLeaving.stoodAt-.1)<1e-8);
+ console.log('PASS '+(n+1)+' rear garden interaction pause and ownership checks');
+}
+
+{
+ const api=new Function(extract('/* PAW_REAR_PAINTED_KOI_BEGIN */','/* PAW_REAR_PAINTED_KOI_END */')+';return {pawRearKoiRegions,pawRearKoiResponse}')();
+ let count=0;
+ for(let age=-1;age<4;age+=.025)for(let now=0;now<5;now+=.1){
+  const motion=api.pawRearKoiResponse(now,age),quiet=api.pawRearKoiResponse(now,age,true);
+  for(let i=0;i<motion.length;i++){
+   const q=motion[i],w=(q.box[2]-q.box[0])*600;
+   assert(Number.isFinite(q.shift)&&Math.abs(q.shift)<w*.28&&q.gather>=0&&q.gather<=1);assert.equal(quiet[i].shift,0);count++;
+  }
+ }
+ const idle=api.pawRearKoiResponse(0,-1),fed=api.pawRearKoiResponse(0,1.4),rest=api.pawRearKoiResponse(0,3);
+ assert.equal(fed[0].gather,1);assert(fed[2].shift>idle[2].shift);assert.deepEqual(rest,idle);
+ for(let i=0;i<idle.length;i++)for(let j=i+1;j<idle.length;j++){const a=idle[i].box,b=idle[j].box;assert(!(a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]))}
+ console.log('PASS '+count+' painted koi displacement and water mesh bounds');
 }
