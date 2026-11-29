@@ -55,3 +55,22 @@ for(let count=0;count<3;count++){
 const blocked=settle(2,1,true);ck(blocked.state.moonPending);ck(blocked.state.pawFortuneFailures===2);ck(blocked.rewards===0);
 ck((s.match(/state\.pawFortuneFailures=failures;/g)||[]).length===2);
 console.log('PASS '+checks+' combined dialogue and moon confirmation checks');
+
+const teaBlock=pick('/* PAW_TEA_TABLE_DIALOGUE_BEGIN */','/* PAW_TEA_TABLE_DIALOGUE_END */');
+const teaFactory=new Function('translate',`let room='tea',activity=null,dialogue=null,calls=[];
+const tr=translate,say=(name,line,choices)=>dialogue={name,line,choices},parkSerialTalk=()=>calls.push('gossip'),gatheringOfficeStory=()=>calls.push('office'),closeTalk=()=>calls.push('quiet');
+${teaBlock}
+return {open:()=>pawTeaTableTalk(),read:()=>dialogue,choose:i=>dialogue.choices[i][1](),calls,setRoom:r=>room=r,setActivity:a=>activity=a}`);
+for(const lang of [0,1]){
+ const tea=teaFactory((...pair)=>pair[lang]);const greetings=[];
+ for(let i=0;i<4;i++){tea.open();greetings.push(tea.read().line);ck(tea.read().choices.length===3);ck(tea.read().choices.every(c=>c[0].trim()&&typeof c[1]==='function'))}
+ ck(new Set(greetings.slice(0,3)).size===3);ck(greetings[0]===greetings[3]);
+ tea.choose(0);ck(tea.calls.pop()==='gossip');
+ tea.open();tea.choose(1);tea.choose(0);const opening=tea.read().line;
+ tea.choose(0);const reply=tea.read().line;ck(reply!==opening);tea.choose(0);tea.choose(0);tea.choose(1);ck(tea.read().line!==reply);
+ tea.choose(0);tea.choose(1);ck(tea.calls.pop()==='office');
+ tea.open();tea.choose(2);tea.choose(0);ck(tea.calls.pop()==='quiet');
+ const previous=tea.read();tea.setRoom('park');tea.open();ck(tea.read()===previous);tea.setRoom('tea');tea.setActivity('x');tea.open();ck(tea.read()===previous);
+}
+ck(s.includes("if(id==='board')return pawVisitTeaAction(id);closeTalk();return pawTeaTableTalk()"));
+console.log('PASS '+checks+' world dialogue checks including Tea House branches');
