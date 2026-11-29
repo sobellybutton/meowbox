@@ -500,7 +500,7 @@ if(indoorStages.tarot?.stations?.tarot)indoorStages.tarot.stations.tarot=[400,44
 function pawTarotStartTopic(size){
  if(room!=='tarot'||activity||![3,5].includes(size))return;
  const visit=pawHostVisit;
- return say(tr('Fortune Teller','占卜师'),tr('What’s been on your mind lately? You can keep the details to yourself.','最近有什么心事？细节可以留在心里。'),readingTopics.map((v,i)=>[tr(...v),()=>{if(room!=='tarot'||activity||pawHostVisit!==visit)return;closeTalk();start('love');if(activity==='love'){state.readSpreadSize=size;readingTopic(i)}}]));
+ return say(tr('Fortune Teller','占卜师'),tr('What’s been on your mind lately? You can keep the details to yourself.','最近有什么心事？细节可以留在心里。'),readingTopics.map((v,i)=>[tr(...v),()=>{if(room!=='tarot'||activity||pawHostVisit!==visit)return;closeTalk();start('love');if(activity==='love'){state.readSpreadSize=size;readingTopic(i);if(state.readStage==='deck')pawOpenCardChoice(true)}}]));
 }
 const curatedDiscoveryActionBefore=action;
 action=function(id){
@@ -16740,7 +16740,14 @@ function pawRoomArtworkInset(view,plate,width){
 /* PAW_ROOM_CONTINUATION_END */
 const pawRoomNavButton=$('back'),pawRoomGame=$('game'),pawRoomReadingPane=$('page');
 const pawRoomPaperClose=document.createElement('button');pawRoomPaperClose.type='button';pawRoomPaperClose.id='pawRoomPaperClose';pawRoomPaperClose.textContent='×';pawRoomPaperClose.hidden=true;pawRoomGame.append(pawRoomPaperClose);
-let pawRoomNavMode='',pawRoomPreviousHouse=null,pawRoomInsetKey='';
+let pawRoomNavMode='',pawRoomPreviousHouse=null,pawRoomInsetKey='',pawRoomNavLabel='';
+function pawRoomPlacePaperClose(){
+ if(pawRoomNavMode!=='paper')return;
+ const pane=pawRoomReadingPane.getBoundingClientRect(),game=pawRoomGame.getBoundingClientRect();
+ pawRoomPaperClose.style.right=Math.max(8,game.right-pane.right+8)+'px';pawRoomPaperClose.style.top=Math.max(8,pane.top-game.top+8)+'px'
+}
+if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(pawRoomPlacePaperClose);observer.observe(pawRoomReadingPane);observer.observe(pawRoomGame)}
+window.addEventListener('resize',pawRoomPlacePaperClose);
 function pawRoomCloseReading(){
  if(room!=='destiny'||pawRoomNavMode!=='paper'||pawRoomReadingPane.dataset.pawYueDesk!=='true')return;
  yueReadingHub()
@@ -16762,14 +16769,13 @@ pawFocusView=function(...args){
  const paper=room==='destiny'&&pageOpen&&pawRoomReadingPane.dataset.pawYueDesk==='true';
  const inline=room==='destiny'&&!!pawYueInline;
  const mode=pageOpen&&!paper?'':pawRoomNavigationMode(room,activity,paper,inline,transitioning,proposal.hidden);
- pawRoomNavMode=mode;pawRoomGame.dataset.pawRoomNav=mode;
- const accessible=mode==='exit'?tr('Leave room','离开房间'):mode==='activity'?tr('Back to room','返回房间'):mode==='question'?tr('Return to Master Yue','返回月师傅对话'):'';
- if(accessible){pawRoomNavButton.setAttribute('aria-label',accessible);pawRoomNavButton.title=accessible}else{pawRoomNavButton.removeAttribute('aria-label');pawRoomNavButton.removeAttribute('title')}
- pawRoomPaperClose.hidden=mode!=='paper';
- if(mode==='paper'){
-  const label=tr('Return to Master Yue','返回月师傅对话');pawRoomPaperClose.setAttribute('aria-label',label);pawRoomPaperClose.title=label;
-  const pane=pawRoomReadingPane.getBoundingClientRect(),game=pawRoomGame.getBoundingClientRect();
-  pawRoomPaperClose.style.right=Math.max(8,game.right-pane.right+8)+'px';pawRoomPaperClose.style.top=Math.max(8,pane.top-game.top+8)+'px'
+ const labelKey=mode+':'+zh;
+ if(labelKey!==pawRoomNavLabel){
+  const changed=mode!==pawRoomNavMode;pawRoomNavLabel=labelKey;pawRoomNavMode=mode;pawRoomGame.dataset.pawRoomNav=mode;
+  const accessible=mode==='exit'?tr('Leave room','离开房间'):mode==='activity'?tr('Back to room','返回房间'):mode==='question'?tr('Return to Master Yue','返回月师傅对话'):'';
+  if(accessible){pawRoomNavButton.setAttribute('aria-label',accessible);pawRoomNavButton.title=accessible}else{pawRoomNavButton.removeAttribute('aria-label');pawRoomNavButton.removeAttribute('title')}
+  pawRoomPaperClose.hidden=mode!=='paper';
+  if(mode==='paper'){const label=tr('Return to Master Yue','返回月师傅对话');pawRoomPaperClose.setAttribute('aria-label',label);pawRoomPaperClose.title=label;if(changed)requestAnimationFrame(pawRoomPlacePaperClose)}
  }
  const bounds=!activity&&['tarot','destiny'].includes(room)&&pawReadingActive()?pawRoomArtworkInset(pawReadingCamera(pawReadingAPI(),W,H),pawReadingPlate,W):{left:0,width:W};
  const insetKey=bounds.left+':'+bounds.width;
