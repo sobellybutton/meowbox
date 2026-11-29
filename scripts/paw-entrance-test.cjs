@@ -35,6 +35,7 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
      assert.equal(intro.brand,language==='中文'?'摸鱼小镇':'Pawradise');
      assert(intro.brandFont.includes(intro.displayFont.split(',')[0].replace(/"/g,'')),'Wordmark must use display font: '+JSON.stringify(intro));
      assert(intro.fit==='cover'&&intro.image&&intro.button>=44&&intro.hit,'Opening not readable or reachable');
+     if(process.env.PAW_RECOVERED_BOOK==='1'&&height>width)assert((await page.locator('.pawFirstRailPainting img').evaluate(im=>im.currentSrc)).includes('entrance-title-portrait.webp'),'Recovered entrance painting not selected');
     }
     if(stage==='ticket'||stage.startsWith('avatar-')||stage==='persona'){
      assert.equal(await page.locator('#proposal .pawOpeningWordmark').innerText(),language==='中文'?'摸鱼小镇':'Pawradise');
@@ -166,7 +167,11 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
       const book=page.locator('#page[data-paw-full-book]');await book.waitFor({state:'visible'});
       const bounds=await book.boundingBox();assert(bounds.x<=1&&bounds.y<=1&&bounds.width>=width-2&&bounds.height>=height-2,'Book does not fill viewport');
       assert.equal(await page.locator('#game').getAttribute('data-paw-book-last-motion'),'open','Physical cover opening did not run');
-      assert(await book.evaluate(n=>{const s=getComputedStyle(n);return parseFloat(s.borderLeftWidth)>=6&&parseFloat(s.borderRightWidth)>=4}),'Bound book spine and page edge missing');
+      assert(await book.evaluate(n=>{const s=getComputedStyle(n);return s.backgroundImage.includes('journal-page-portrait.webp')||parseFloat(s.borderLeftWidth)>=6&&parseFloat(s.borderRightWidth)>=4}),'Bound book spine and page edge missing');
+      if(process.env.PAW_RECOVERED_BOOK==='1'&&height>width){
+       const bg=await book.evaluate(n=>getComputedStyle(n).backgroundImage);assert(bg.includes('journal-page-portrait.webp'),'Recovered portrait journal not active');
+       await book.evaluate(async n=>{const url=getComputedStyle(n).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];if(!url)throw Error('No recovered art URL');const im=new Image();im.src=url;await im.decode();if(im.naturalWidth!==1024||im.naturalHeight!==1536)throw Error('Wrong journal image');});
+      }
       assert.equal(await page.locator('.pawPassportImprint').count(),1,'One physical journal chapter imprint');
       await page.locator('.pawPassportMotion').waitFor({state:'detached',timeout:2500});
       assert(await book.evaluate(n=>n.scrollWidth<=n.clientWidth+1),'Book has horizontal overflow');
