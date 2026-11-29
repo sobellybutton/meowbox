@@ -68,3 +68,20 @@ pawYueWeeklyPicker();const pickerCount=choices.length;choices[5][1]();const preF
 ck(stars.pickerCount===12);ck(stars.preFlip.words.includes('Sign 5'));ck(stars.preFlip.profile===null);ck(stars.preFlip.label==='Flip your star card');ck(stars.preFlip.card);ck(stars.flipped.sign===5&&stars.flipped.face);ck(stars.flipped.words.includes('Weekly line 5'));ck(stars.reused.includes('Weekly line 5'));ck(stars.afterStale===5);
 ck(s.includes('#line *{color:#352e29!important;text-shadow:none!important}'));
 console.log('PASS '+checks+' combined dialogue, ritual and horoscope checks');
+
+
+const town=fs.readFileSync('src/town-access.js','utf8');
+const zodiacEngine=ext.slice(ext.indexOf('const yueZodiacAnimals='),ext.indexOf('function yueZodiacAlmanac('));
+const dateEngine=town.slice(town.indexOf('function yueValidDate('),town.indexOf('function yueAcceptChart('));
+const zodiac=new Function(zodiacEngine+dateEngine+pick('/* PAW_YUE_ZODIAC_DIALOGUE_BEGIN */','/* PAW_YUE_ZODIAC_DIALOGUE_END */')+';return {pawYueZodiacData,yueAcceptDate,yueZodiacYear}')();
+const today='2026-11-29';
+for(const [date,animal,element] of [['1992-02-04','Monkey','Water'],['1992-02-03','Goat','Metal'],['1990-06-15','Horse','Metal'],['2026-02-16','Snake','Wood'],['2026-02-17','Horse','Fire']]){
+ const d=zodiac.pawYueZodiacData(date,2026,today);
+ ck(d&&d.animal[0]===animal&&d.element[0]===element);ck(d.topics.length===4);ck(d.topics.every(v=>v.length===2));
+}
+ck(zodiac.yueZodiacYear('2027-02-05')===2026);ck(zodiac.yueZodiacYear('2027-02-06')===2027);
+for(const date of ['','2026-12-01','2026-02-30','1899-12-01'])ck(zodiac.pawYueZodiacData(date,2026,today)===null);
+for(const year of [2025,2028,NaN,'2026'])ck(zodiac.pawYueZodiacData('1990-06-15',year,today)===null);
+const own=zodiac.pawYueZodiacData('1990-06-15',2026,today);ck(own.flags.some(v=>v[1]==='值太岁'));ck(own.yearAnimal[0]==='Horse');
+const ctx={date:'1990-06-15',chart:{id:1},sign:2,almanacReady:true};ck(zodiac.yueAcceptDate(ctx,ctx.date,today)&&ctx.chart.id===1);ck(zodiac.yueAcceptDate(ctx,'1992-02-04',today)&&ctx.chart===null&&ctx.sign===null&&!ctx.almanacReady);
+console.log('PASS '+checks+' cumulative first-map dialogue and zodiac calculations');
