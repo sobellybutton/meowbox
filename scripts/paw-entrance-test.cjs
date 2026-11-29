@@ -241,7 +241,7 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
       const structure=await page.evaluate(()=>{const q=$('content'),room=q.querySelector('.hideoutScene'),actions=q.querySelector('.hideoutPrimary'),expansion=q.querySelector('.pawRoomExpansionFold');return {first:!!room&&!!actions&&!!(room.compareDocumentPosition(actions)&Node.DOCUMENT_POSITION_FOLLOWING),folded:!!expansion&&!expansion.open,top:room?.getBoundingClientRect().top,visible:room?.getBoundingClientRect().height}});
       assert(structure.first&&structure.folded&&structure.visible>0&&structure.top<height*.5,'Room should appear before administration: '+JSON.stringify(structure));
       const actor=await page.evaluate(()=>{const s=document.querySelector('.hideoutScene'),a=s?.querySelector('.hideoutPlayer'),shadow=s?.querySelector('.pawHomeContactShadow');return {ratio:a?.getBoundingClientRect().height/s?.getBoundingClientRect().height,foot:a?.style.top,shadow:shadow?.style.top,illustrated:s?.dataset.pawHomeIllustrated==='true'}});
-      assert(actor.ratio>=(actor.illustrated?.16:.22)&&actor.ratio<=(actor.illustrated?.24:.31)&&actor.foot===actor.shadow,'Room traveller scale and contact shadow: '+JSON.stringify(actor));
+      assert(actor.ratio>=(actor.illustrated?.19:.22)&&actor.ratio<=(actor.illustrated?.26:.31)&&actor.foot===actor.shadow,'Room traveller scale and contact shadow: '+JSON.stringify(actor));
       if(process.env.PAW_HOME_ILLUSTRATED==='1'){
        await page.waitForFunction(()=>document.querySelector('.pawHomeShell')?.naturalWidth>0);
        assert(actor.illustrated,'Actual default room must use painted floor plate');
@@ -251,6 +251,20 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
         const traveller=page.locator('.hideoutPlayer');
         await traveller.evaluate(im=>im.decode());
         assert(await traveller.evaluate(im=>im.naturalWidth>0&&im.getAttribute('src').includes('/painted/player-')&&parseFloat(im.style.getPropertyValue('--paw-home-foot'))>=90),'Painted standing traveller and grounded foot');
+       }
+       if(process.env.PAW_HOME_COMPOSITION==='1'){
+        const fold=page.locator('.pawRoomBelongings');
+        assert.equal(await fold.count(),1,'Only one secondary household control group');
+        assert(!(await fold.evaluate(n=>n.open)),'Household controls remain folded on arrival');
+        assert.equal(await page.locator('.hideoutPrimary > button').count(),2,'Only decorating and collections on the room leaf');
+        assert.equal(await fold.locator('.pawRoomExpansionFold').count(),1);
+        assert.equal(await fold.locator('.pawPersonalShelf').count(),1);
+        assert.equal(await fold.locator('.pawRoomSecondary button:visible').count(),0);
+        await fold.locator(':scope > summary').click();
+        assert(await fold.locator('.pawRoomSecondary button:visible').count()>=2,'Original secondary actions remain reachable');
+        await shot('room-belongings-open');
+        await fold.locator(':scope > summary').click();
+        assert(!(await fold.evaluate(n=>n.open)));
        }
        await shot('room-illustrated-starter');
       }
