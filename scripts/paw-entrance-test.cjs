@@ -262,6 +262,30 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
        await page.waitForFunction(was=>!pawHomeWalk&&document.querySelector('.hideoutScene')?.classList.contains('dim')!==was,before,{timeout:12000});
        await shot('room-lamp-arrival');
       }
+      if(process.env.PAW_HOME_SEATING==='1'){
+       const original=await page.evaluate(()=>{
+        const prior=hideoutFurniture.map(v=>({...v}));hideoutFurniture=[{id:'chineseBench',x:50,y:78,r:0,zone:komorebiZone}];
+        pawHomePositions.set(String(komorebiZone),{x:15,y:92});hideoutPage();return prior
+       });
+       await page.waitForFunction(()=>pawRoomImageReady(pawTarotChairImage(avatar??0))&&document.querySelector('.hideoutPlaced[data-furniture-id="chineseBench"]')?.naturalWidth>0);
+       const seat=page.locator('.hideoutPlaced[data-furniture-id="chineseBench"]');
+       await (width<900?seat.tap():seat.click());
+       await page.waitForFunction(()=>document.querySelector('.hideoutPlayer')?.dataset.pawHomeSeat==='chineseBench',null,{timeout:12000});
+       assert(await page.evaluate(()=>document.querySelector('.pawHomeContactShadow').hidden&&document.querySelector('.hideoutPlayer').src.includes('/seated.webp')),'Real seated art, no standing shadow');
+       const geometry=await page.evaluate(()=>{
+        const actor=document.querySelector('.hideoutPlayer'),seat=document.querySelector('.hideoutPlaced[data-furniture-id="chineseBench"]'),a=actor.getBoundingClientRect(),s=seat.getBoundingClientRect(),record=pawTarotChairRecords[avatar??0],scale=Math.min(s.width/seat.naturalWidth,s.height/seat.naturalHeight),w=seat.naturalWidth*scale,h=seat.naturalHeight*scale;
+        return {dx:Math.abs(a.left+a.width*record.hip[0]/record.w-(s.left+(s.width-w)/2+w*.48)),dy:Math.abs(a.top+a.height*record.hip[1]/record.h-(s.top+(s.height-h)/2+h*.18))}
+       });
+       assert(geometry.dx<3&&geometry.dy<3,'Bench contact: '+JSON.stringify(geometry));
+       await shot('room-seated-bench');
+       const stage=page.locator('.hideoutScene'),rect=await stage.boundingBox();
+       const pos={x:rect.width*.15,y:rect.height*.92};
+       await (width<900?stage.tap({position:pos}):stage.click({position:pos}));
+       await page.waitForFunction(()=>!document.querySelector('.hideoutPlayer')?.dataset.pawHomeSeat&&!pawHomeWalk,null,{timeout:12000});
+       assert(await page.evaluate(()=>!document.querySelector('.pawHomeContactShadow').hidden),'Standing foot shadow restored');
+       await shot('room-standing-after-rest');
+       await page.evaluate(prior=>{hideoutFurniture=prior;hideoutPage()},original)
+      }
      }
      if(process.env.PAW_FULL_BOOK==='1')await page.locator('.pawPassportMotion').waitFor({state:'detached',timeout:2500});
      await shot('dock-'+id);
