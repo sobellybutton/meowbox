@@ -30,6 +30,7 @@ jobs:
         run: |
           node scripts/test-yue-input.cjs
           node scripts/consultation-flow-test.cjs
+          node scripts/story-rpg-first-slice-test.cjs
           node scripts/build.cjs
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps ${{ matrix.engine }}
