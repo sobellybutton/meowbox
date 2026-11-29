@@ -90,6 +90,8 @@ fs.mkdirSync('test-results/organic-flow',{recursive:true});
   assert.equal(await page.locator('#back').getAttribute('aria-label'),language==='EN'?'Return to temple hall':'返回大殿');
   for(const id of ['feed','seat']){const r=await page.locator('[data-paw-garden-control="'+id+'"]').boundingBox();assert(r&&r.width>=44&&r.height>=44&&r.y<height*.86,'Physical object hit region '+id)}
   await shot('rear-garden');
+  const idleKoi=await page.evaluate(()=>state.pawRearKoiMotion.map(v=>v.shift));
+  await wait(old=>state.pawRearKoiMotion.some((v,i)=>Math.abs(v.shift-old[i])>.4),idleKoi,5000);
   if(process.env.PAW_RECOVERED_KOI==='1'){
    await page.evaluate(async()=>{await Promise.all(Object.values(pawRearFeedImages).map(im=>im.decode()))});
    const before=await page.evaluate(()=>state.gardenFeedCount);
@@ -105,6 +107,8 @@ fs.mkdirSync('test-results/organic-flow',{recursive:true});
    await wait(()=>t-state.gardenFeedAt>=1.2,null,5000);
    assert.equal(await page.evaluate(()=>state.gardenFeedCount),before+1,'Exactly one feeding reward');
    assert(await page.evaluate(()=>!state.pawGardenWalk.route.length&&Math.hypot(state.pawGardenWalk.pos[0]-pawRearGardenNodes.feed[0],state.pawGardenWalk.pos[1]-pawRearGardenNodes.feed[1])<.001),'Feeding retained traveller position');
+   await wait(()=>state.pawRearKoiMotion.every(v=>v.gather>.85),null,5000);
+   await shot('koi-response');
    await shot('koi-feeding-complete');
   }
   await click(page.locator('[data-paw-garden-control="seat"]'));
