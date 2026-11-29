@@ -5319,7 +5319,7 @@ hideoutPage=function(...args){
  for(const item of stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')){
   const id=item.dataset.furnitureId;
   if(typeof item.onclick!=='function'||item.tagName==='BUTTON')continue;
-  if(!['board','frame','shelf','lamp','shojiLamp','retroTV','displayCabinet','bed','futon'].includes(id))continue;
+  if(!['board','frame','shelf','lamp','shojiLamp','retroTV','displayCabinet','bed','futon','zabuton'].includes(id))continue;
   item.tabIndex=0;item.setAttribute('role','button');item.setAttribute('aria-label',item.alt||id);
   item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();item.click()}});
   if(['board','frame','shelf','retroTV','displayCabinet'].includes(id)){
@@ -5472,8 +5472,52 @@ function pawHomeActorArt(player,direction,walking,distance){
  if(src&&player.getAttribute('src')!==src)player.src=src;
  player.style.setProperty('--paw-home-facing',direction==='left'?'-1':'1')
 }
+/* PAW_HOME_SEATED_CONTACT_BEGIN */
+function pawHomeSeatSpec(id,avatarIndex){
+ const seats={zabuton:[.49,.50],bed:[.60,.65],futon:[.48,.62]};
+ const pivots=[[.34,.72],[.33,.74],[.33,.73],[.35,.74]];
+ const p=pivots[avatarIndex],seat=seats[id];if(!seat||!p)return null;
+ return {seatX:seat[0],seatY:seat[1],pivotX:p[0],pivotY:p[1],scale:.76,path:'assets/visual/staging/2026-11-27-extracted/players/'+avatarIndex+'/seated.webp'}
+}
+function pawHomeSeatPoint(stage,furniture,spec){
+ if(!stage||!furniture||!spec||stage.width<=0||stage.height<=0||furniture.width<=0||furniture.height<=0)return null;
+ const x=(furniture.left-stage.left+furniture.width*spec.seatX)/stage.width*100;
+ const y=(furniture.top-stage.top+furniture.height*spec.seatY)/stage.height*100;
+ return Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&x<=100&&y>=0&&y<=100?{x,y}:null
+}
+/* PAW_HOME_SEATED_CONTACT_END */
+function pawHomeClearSeat(stage,player){
+ stage.pawSeatSerial=(stage.pawSeatSerial||0)+1;
+ stage.querySelector('.pawHomeSeatedActor')?.remove();
+ player.style.visibility='';
+ const shadow=stage.querySelector('.pawHomeContactShadow');if(shadow)shadow.style.visibility='';
+ delete stage.dataset.pawSeat
+}
+function pawHomeSit(stage,player,item,point,note){
+ const id=item.dataset.furnitureId,spec=pawHomeSeatSpec(id,avatar??0),rotation=Number.parseFloat(item.style.rotate)||0;
+ if(!spec)return false;
+ if(Math.abs(rotation%360)>.01){note.textContent=tr('Turn the seat upright before resting here.','把家具转回正向，就可以坐下休息。');return false}
+ const anchor=pawHomeSeatPoint(stage.getBoundingClientRect(),item.getBoundingClientRect(),spec);
+ if(!anchor)return false;
+ pawHomeClearSeat(stage,player);
+ const serial=stage.pawSeatSerial,pose=document.createElement('img');
+ pose.className='pawHomeSeatedActor';pose.alt=tr('Resting traveller','休息中的旅人');
+ pose.style.left=anchor.x+'%';pose.style.top=anchor.y+'%';
+ pose.style.height=(pawHomeActorHeight(point.y)*spec.scale)+'%';pose.style.transform='translate('+(-100*spec.pivotX)+'%,'+(-100*spec.pivotY)+'%)';
+ pose.style.zIndex=String(Math.max(pawHomeLayer(point.y),Number(item.style.zIndex)||0)+2);
+ pose.tabIndex=0;pose.setAttribute('role','button');pose.setAttribute('aria-label',tr('Stand up','站起来'));
+ const stand=()=>{pawHomeClearSeat(stage,player);note.textContent=''};
+ pose.onclick=e=>{e.stopPropagation();stand()};pose.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();stand()}};
+ pose.onload=()=>{
+  if(!stage.isConnected||$('page').style.display!=='block'||hideoutEditing||stage.pawSeatSerial!==serial||pawHomeWalk)return;
+  stage.append(pose);stage.dataset.pawSeat=id;player.style.visibility='hidden';
+  const shadow=stage.querySelector('.pawHomeContactShadow');if(shadow)shadow.style.visibility='hidden';
+  note.textContent=tr('Rest a while. Tap the floor to get up.','休息一下吧。点地板就能起身。')
+ };
+ pose.onerror=()=>{if(stage.isConnected&&stage.pawSeatSerial===serial)note.textContent=tr('This seat is not ready yet.','这个座位暂时还不能坐。')};pose.src=spec.path;return true
+}
 function pawHomeMoveTo(stage,player,point,key,goal,announce,onArrival=null){
- pawHomeStop();
+ pawHomeStop();pawHomeClearSeat(stage,player);
  const blocks=pawHomeStageBlocks(stage),route=pawHomeRoute(point,goal,blocks);
  if(!route?.length)return false;
  const motion={frame:0,at:0,distance:0,direction:'down',point};
@@ -5527,10 +5571,13 @@ hideoutPage=function(...args){
  for(const item of stage.querySelectorAll('.hideoutPlaced[role=button],.figureCabinetInRoom')){
   const old=item.onclick;if(typeof old!=='function')continue;
   item.onclick=function(...args){
+   const seat=pawHomeSeatSpec(item.dataset.furnitureId,avatar??0);
+   if(seat&&stage.dataset.pawSeat===item.dataset.furnitureId){pawHomeClearSeat(stage,player);note.textContent='';return}
+   const act=()=>{if(seat)return pawHomeSit(stage,player,item,point,note);pawHomeClearSeat(stage,player);return old.apply(item,args)};
    const anchor={x:parseFloat(item.style.left),y:parseFloat(item.style.top)};
-   if(!Number.isFinite(anchor.x)||!Number.isFinite(anchor.y)||anchor.y<pawHomeBounds.u||Math.hypot(anchor.x-point.x,anchor.y-point.y)<13){pawHomeStop();return old.apply(this,args)}
+   if(!Number.isFinite(anchor.x)||!Number.isFinite(anchor.y)||anchor.y<pawHomeBounds.u||Math.hypot(anchor.x-point.x,anchor.y-point.y)<13){pawHomeStop();return act()}
    const goal=pawHomeObjectApproach(point,anchor,pawHomeStageBlocks(stage));
-   if(!goal||!pawHomeMoveTo(stage,player,point,key,goal,note,()=>old.apply(item,args))){pawHomeStop();note.textContent=tr('Move a little furniture to reach this spot.','挪一挪家具，才能走到这里。');return}
+   if(!goal||!pawHomeMoveTo(stage,player,point,key,goal,note,act)){pawHomeStop();note.textContent=tr('Move a little furniture to reach this spot.','挪一挪家具，才能走到这里。');return}
   }
  }
  stage.addEventListener('keydown',e=>{
@@ -10402,7 +10449,21 @@ target=function(x,y,w,h,fn,id){
 const pawTarotShuffleGuard=readingShuffle,pawTarotDealGuard=readingDeal,pawTarotRevealGuard=readingReveal,pawTarotShowGuard=readingShow,pawTarotSaveGuard=readingSave;
 readingShuffle=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotShuffleGuard(...args)};
 readingDeal=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotDealGuard(...args)};
-readingReveal=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotRevealGuard(...args)};
+/* PAW_TAROT_REDUCED_REVEAL_BEGIN */
+// readFlip stores the start of the visual flip, not a reading timestamp.
+// For reduced motion, admit a newly revealed face already at its settled frame.
+function pawTarotRevealFrame(previous,started,now,reduced){
+ if(!reduced||!Number.isFinite(previous)||previous>=0||!Number.isFinite(started)||started<0||!Number.isFinite(now))return started;
+ return Math.max(0,now-.73)
+}
+/* PAW_TAROT_REDUCED_REVEAL_END */
+readingReveal=function(...args){
+ if(!pawTarotActive(state,activity)||pawArcadeInputBlocked())return;
+ const run=state,i=args[0],previous=run.readFlip?.[i],result=pawTarotRevealGuard(...args);
+ if(state===run&&Number.isInteger(i)&&run.readFlip&&Number.isFinite(run.readFlip[i])&&run.readFlip[i]>=0)
+  run.readFlip[i]=pawTarotRevealFrame(previous,run.readFlip[i],t,residentReducedMotion.matches);
+ return result
+};
 readingShow=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotShowGuard(...args)};
 readingSave=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotSaveGuard(...args)};
 const pawTarotKeyboard=new WeakMap();
@@ -10811,6 +10872,15 @@ function pawFortuneTransferFrame(q,now,g){
  const duration=Math.max(.8,Math.hypot(b.x-a.x,b.y-a.y)/155),f=Math.max(0,Math.min(1,(now-q.pawFortuneTransferAt)/duration)),u=f*f*(3-2*f);
  return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,done:f>=1,retry,direction:retry?'left':'right'}
 }
+// Keep an interrupted walk at its last visible position. The same clock is
+// sampled by visibility changes, even when requestAnimationFrame is suspended.
+function pawFortuneTransferClock(q,now,blocked){
+ if(!q?.pawFortuneTransfer||!Number.isFinite(q.pawFortuneTransferAt)||!Number.isFinite(now))return false;
+ const prev=q.pawTransferClock;
+ if(prev&&prev.kind===q.pawFortuneTransfer&&prev.start===q.pawFortuneTransferAt&&now>=prev.now&&(prev.blocked||blocked))q.pawFortuneTransferAt+=now-prev.now;
+ q.pawTransferClock={kind:q.pawFortuneTransfer,start:q.pawFortuneTransferAt,now,blocked:!!blocked};
+ return true
+}
 function pawFortuneNext(q,kind,now,blocked){
  if(blocked||!q||q.pawFortuneTransfer||!pawFortuneSlipNumber(q.pawFortuneNumber))return null;
  if(kind==='sticks'&&q.stickDelivered)return 'confirm';
@@ -10893,7 +10963,7 @@ function pawFortuneMove(action,run=state){
  const n=run.pawFortuneNumber,from=activity,to=action==='retry'?'sticks':'moon';
  releaseWalkKeys();joystickReset();
  if(pawAlcoveActive()){
-  run.pawFortuneTransfer=action;run.pawFortuneTransferAt=t;
+  run.pawFortuneTransfer=action;run.pawFortuneTransferAt=t;pawFortuneTransferClock(run,t,false);
   hint(...(action==='retry'?['Return to the holder for another stick.','回到签筒旁，重新摇一支签。']:['Carry your stick to the moon blocks.','拿着签走到筊杯旁。']));mb5AssistSync(true);return true
  }
  activity=null;state={};roomIntro();updateHUD();
@@ -10915,7 +10985,11 @@ function pawFortuneMove(action,run=state){
 function pawFortuneConfirm(run=state){return pawFortuneMove('confirm',run)}
 function pawFortuneRetry(run=state){return pawFortuneMove('retry',run)}
 const pawFortuneWalkLoopBefore=loop;
-loop=function(...args){const result=pawFortuneWalkLoopBefore(...args);pawFortuneWalkTick();return result};
+function pawFortuneTransferTick(now){
+ if(room==='temple'&&['sticks','moon'].includes(activity))pawFortuneTransferClock(state,now,document.hidden||pawArcadeInputBlocked())
+}
+document.addEventListener('visibilitychange',()=>pawFortuneTransferTick(performance.now()/1000));
+loop=function(ms,...args){pawFortuneTransferTick(ms/1000);const result=pawFortuneWalkLoopBefore(ms,...args);pawFortuneWalkTick();return result};
 const pawFortuneAssistSpecBefore=mb5AssistSpec;
 mb5AssistSpec=function(kind,q,now){
  const next=pawFortuneNext(q,kind,now,false);
@@ -15982,6 +16056,8 @@ pawHallHomeComposition.textContent=`
 /* PAW_ROOM_GROUNDING_AND_DOCK_BEGIN */
 const pawRoomGroundingStyle=document.createElement('style');
 pawRoomGroundingStyle.textContent=`
+#game #content .hideoutScene .pawHomeWalker{pointer-events:none!important}
+#game #content .pawHomeSeatedActor{position:absolute;width:auto!important;max-width:35%;object-fit:contain;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 1px 1px #49342244)}
 #game #content .pawHomeContactShadow{position:absolute;width:10%;height:2.5%;border-radius:50%;background:radial-gradient(ellipse,#3f2c235c,transparent 72%);transform:translate(-50%,-50%);pointer-events:none}
 #game #content .hideoutRoomView>h1{margin:5px 0!important}
 #game #content .hideoutRoomView>p.hideoutIntro{margin:2px 0 4px!important}
