@@ -43,7 +43,17 @@ for(const id of ['readingChair','chineseBench']){
   check(box.flip===k.flip&&Math.abs(box.w/box.h-record.w/record.h)<1e-8,'original artwork proportions');
  }
 }
-check(pawHomeSeatKind('futon')===null&&pawHomeSeatKind('bed')===null,'no fabricated lying pose');
+for(const [id,asset] of [['bed','single-bed'],['futon','futon'],['zabuton','floor-cushion']]){
+ const kind=pawHomeSeatKind(id);
+ check(!!kind&&pawHomeObjectInteractive(id),'physical resting interaction '+id);
+ check(pawHomeSeatArtMatches(kind,'assets/visual/staging/2026-11-27-b/room/furniture/'+asset+'.webp'),'calibrated art '+id);
+ check(!pawHomeSeatArtMatches(kind,'data:image/svg+xml,legacy'),'do not use uncalibrated art '+id);
+ for(const record of [{w:206,h:280,hip:[71,214]},{w:215,h:283,hip:[82,225]},{w:222,h:280,hip:[82,223]},{w:239,h:279,hip:[88,225]}]){
+  const a={x:40,y:100,w:100,h:84},b=pawHomeSeatBox(kind,record,a,100);
+  check(Math.abs(b.x+b.w*record.hip[0]/record.w-(a.x+a.w*kind.u))<1e-7&&Math.abs(b.y+b.h*record.hip[1]/record.h-(a.y+a.h*kind.v))<1e-7,'resting hip contact '+id);
+ }
+}
+check(pawHomeSeatKind('rug')===null,'no invented floor sleeping pose');
 check(pawHomeSeatBox(pawHomeSeatKind('readingChair'),{w:206,h:280,hip:[71,214]},{x:0,y:0,w:0,h:100},100)===null,'invalid rendered furniture geometry');
 const wideBed={l:26,r:74,u:75,d:96},bedAnchor={x:50,y:93},walker={x:15,y:90};
 check(pawHomeObjectApproach(walker,bedAnchor,[wideBed])===null,'legacy fixed offsets cannot reach a wide bed');

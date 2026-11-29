@@ -5482,17 +5482,25 @@ function pawHomeContactCandidates(anchor,target,bounds=pawHomeBounds){
 }
 // The accessibility wrapper assigns roles after this walk wrapper has run.
 function pawHomeObjectInteractive(id){
- return ['board','frame','shelf','lamp','shojiLamp','chineseLantern','retroTV','displayCabinet','bed','futon','readingChair','chineseBench'].includes(id)
+ return ['board','frame','shelf','lamp','shojiLamp','chineseLantern','retroTV','displayCabinet','bed','futon','readingChair','chineseBench','zabuton'].includes(id)
 }
 function pawHomeRequiresApproach(id,anchor){
  return pawHomeObjectInteractive(id)&&!['board','frame','chineseLantern'].includes(id)&&Number.isFinite(anchor.x)&&Number.isFinite(anchor.y)&&anchor.y>=pawHomeBounds.u
 }
 // Contact anchors are measured on the existing painted furniture and
 // seated character assets. Arbitrarily rotated furniture has no matching pose.
-function pawHomeSeatKind(id){return id==='readingChair'?{u:.36,v:.55,flip:true}:id==='chineseBench'?{u:.48,v:.18,flip:false}:null}
+function pawHomeSeatKind(id){
+ return id==='readingChair'?{u:.36,v:.55,flip:true}:id==='chineseBench'?{u:.48,v:.18,flip:false}:
+ id==='futon'?{u:.48,v:.54,flip:false,scale:.72,asset:'futon'}:
+ id==='bed'?{u:.58,v:.52,flip:false,scale:.78,asset:'single-bed'}:
+ id==='zabuton'?{u:.46,v:.47,flip:false,scale:.72,asset:'floor-cushion'}:null
+}
+function pawHomeSeatArtMatches(kind,src){
+ return !!kind&&(!kind.asset||typeof src==='string'&&src.endsWith('/room/furniture/'+kind.asset+'.webp'))
+}
 function pawHomeSeatBox(kind,record,art,actorHeight){
  if(!kind||!record||!art||![art.x,art.y,art.w,art.h,actorHeight,record.w,record.h,...record.hip].every(Number.isFinite)||Math.min(art.w,art.h,actorHeight,record.w,record.h)<=0)return null;
- const h=actorHeight*.78,w=h*record.w/record.h,hipX=art.x+art.w*kind.u,hipY=art.y+art.h*kind.v;
+ const h=actorHeight*(kind.scale??.78),w=h*record.w/record.h,hipX=art.x+art.w*kind.u,hipY=art.y+art.h*kind.v;
  return {x:hipX-w*(kind.flip?1-record.hip[0]/record.w:record.hip[0]/record.w),y:hipY-h*record.hip[1]/record.h,w,h,hipX,hipY,flip:kind.flip}
 }
 // First frame records from the checked action manifest. Use the painted
@@ -5536,6 +5544,7 @@ function pawHomeSit(stage,player,item,point,note){
  const id=item.dataset.furnitureId,kind=pawHomeSeatKind(id),record=pawTarotChairRecords[avatar??0],im=pawTarotChairImage(avatar??0);
  const rotation=Number.parseFloat(item.style.rotate)||0;
  if(!kind||Math.abs(rotation%360)>1e-6){note.textContent=tr('Turn the seat upright to sit here.','把座椅转正就能坐啦。');return false}
+ if(!pawHomeSeatArtMatches(kind,item.getAttribute('src'))){note.textContent=tr('The resting spot is still getting ready.','休息的小角落还在准备。');return false}
  if(!record||!pawRoomImageReady(im)||!item.complete||!item.naturalWidth||!item.naturalHeight){note.textContent=tr('The seat is not quite ready. Try again.','座位还没准备好，再试一次吧。');return false}
  const frame=stage.getBoundingClientRect(),r=item.getBoundingClientRect();
  if(!frame.width||!frame.height||!r.width||!r.height)return false;
@@ -5624,7 +5633,7 @@ hideoutPage=function(...args){
  const previous=pawHomePositions.get(key)||fallback,point=pawHomeSafe(previous,blocks)?{...previous}:pawHomeNearest(previous,pawHomeGrid(blocks));
  if(!point){const note=element('small',tr('Move a little furniture to make room for walking.','挪一挪家具，就有地方走动啦。'),q,'pawHomeWalkHint');stage.after(note);return result}
  stage.dataset.pawWalkable='true';player.classList.add('pawHomeWalker');pawHomeActorPosition(player,stage,point);pawHomeActorArt(player,'down',false,0);
- if(stage.querySelector('.hideoutPlaced[data-furniture-id="readingChair"],.hideoutPlaced[data-furniture-id="chineseBench"]'))pawTarotChairImage(avatar??0);
+ if(stage.querySelector('.hideoutPlaced[data-furniture-id="readingChair"],.hideoutPlaced[data-furniture-id="chineseBench"],.hideoutPlaced[data-furniture-id="bed"],.hideoutPlaced[data-furniture-id="futon"],.hideoutPlaced[data-furniture-id="zabuton"]'))pawTarotChairImage(avatar??0);
  // Keep the existing furniture and item click handlers. Only an empty floor
  // tap moves the player, and no saved furniture record is changed.
  for(const im of stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')){
