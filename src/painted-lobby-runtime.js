@@ -29,3 +29,20 @@ pawReadingCamera=function(api,w,h,p=pawReadingPlate){
  }
  return pawTarotLobbyCameraBefore(api,w,h,p)
 };
+
+/* PAW_FORTUNE_LOBBY_SCALE_BEGIN */
+// One screen-space target for walking actors and their dialogue exclusion bounds.
+// Keep feet, camera, hit targets and activity-specific seated/contact poses unchanged.
+function pawFortuneLobbyScale(base,width,height,camera){
+ if(![base,width,height,camera].every(Number.isFinite)||Math.min(base,width,height,camera)<=0)return base;
+ const old=94*base*camera;
+ const cap=Math.min(128,width*.27,height*.22,94*2.4*camera);
+ const preferred=Math.max(68,old*1.12);
+ return Math.min(preferred,cap)/(94*camera)
+}
+const pawFortuneLobbyScaleBefore=travellerRoomScale;
+travellerRoomScale=function(height,camera){
+ const base=pawFortuneLobbyScaleBefore(height,camera);
+ return scene==='fortune'&&!activity&&['temple','tarot','destiny','wishes'].includes(room)?pawFortuneLobbyScale(base,W,height,camera):base
+};
+/* PAW_FORTUNE_LOBBY_SCALE_END */
