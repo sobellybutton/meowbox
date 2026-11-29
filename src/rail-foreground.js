@@ -47,7 +47,7 @@
   const end=finite?travelDistance(duration,duration):travelDistance(9);
   return Math.max(0,Math.min(1,travelDistance(seconds,duration)/end))
  }
- function frame(route,seconds,w,h,reduced=false,duration){
+ function frame(route,seconds,w,h,reduced=false,duration,breeze=0){
   if(!Object.hasOwn(routes,route)||![seconds,w,h].every(Number.isFinite)||w<=0||h<=0)return [];
   const distance=reduced?0:travelDistance(seconds,duration);
   const items=routes[route].map(([id,offset,ratio])=>{
@@ -56,11 +56,17 @@
   });
   // Allow even wide sprites to leave entirely before recycling. A shared
   // span preserves the spacing between props at every viewport aspect.
-  const margin=Math.max(w*.22,...items.map(p=>p.width))+w*.02;
+  const wind=reduced?0:Math.max(-.027,Math.min(.027,Number.isFinite(breeze)?breeze:0));
+  // Reserve the maximum possible flower sway even at an extremely narrow
+  // aspect ratio. Keep the recycling span constant across all wind phases.
+  const margin=Math.max(w*.22,...items.map(p=>p.width+(p.id==='flowers'?p.height*.027:0)))+w*.02;
   const span=Math.max(w*1.5,w+margin+w*.02),result=[];
   for(const {id,offset,height,width} of items){
    const x=(((offset*span-distance*w*.57)%span+span)%span)-margin;
-   if(x+width>=0&&x<=w)result.push({id,x,y:h*.99-height,width,height})
+   // The painted flowers shear around their planted bottom edge. Cull
+   // against the actual transformed bounds, not the unsheared rectangle.
+   const skew=id==='flowers'?-wind*height:0;
+   if(x+width+Math.max(0,skew)>=0&&x+Math.min(0,skew)<=w)result.push({id,x,y:h*.99-height,width,height})
   }
   return result
  }
@@ -116,7 +122,7 @@
     ctx.translate(win.x,win.y);ctx.beginPath();ctx.rect(0,0,win.w,win.h);ctx.clip();
     ctx.drawImage(im,glass.x,glass.y,glass.w,glass.h,0,0,win.w,win.h);
     const air=atmosphere(route,seconds,reduced);windowDaylight(ctx,win.w,win.h,air);
-    for(const p of frame(route,seconds,win.w,win.h,reduced,duration)){
+    for(const p of frame(route,seconds,win.w,win.h,reduced,duration,air.breeze)){
      const sprite=assets[p.id];if(sprite?.naturalWidth)drawTrackside(ctx,sprite,p,air)
     }
    }finally{ctx.restore()}
