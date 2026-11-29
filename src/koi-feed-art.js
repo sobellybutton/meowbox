@@ -23,7 +23,7 @@ const pawKoiFeedArt=(()=>{
  function frame(age,hand,width,targets,lift=30,reduced=false){
   if(!Number.isFinite(age)||age<0||!finitePoint(hand)||!Array.isArray(targets)||targets.length!==5||!targets.every(finitePoint)||!Number.isFinite(lift)||lift<0)return null;
   const origin=bowl(hand,width);if(!origin)return null;
-  const release=.18,duration=.48,interval=.025,end=release+4*interval+duration;
+  const release=.48,duration=.48,interval=.025,end=release+4*interval+duration;
   const particles=targets.map((to,i)=>{
    const start=release+i*interval,land=start+duration,progress=(age-start)/duration;
    if(age<start)return null;
