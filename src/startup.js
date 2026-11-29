@@ -6838,6 +6838,21 @@ function pawDistrictAdvance(points,from,to,dt,speed,velocity=0,queued=false){
  const point=pawDistrictFoot(points,start.x+dx/d*amount,start.y+dy/d*amount);
  return {...point,tx:end.x,ty:end.y,velocity:v,walking:Math.hypot(end.x-point.x,end.y-point.y)>1.25||amount>.035}
 }
+// Recover modest foreground frame delays in bounded 50ms walking
+// increments. Never catch up after a long pause.
+function pawDistrictFrameBudget(dt,elapsed,continuous){
+ const safe=Number.isFinite(dt)?Math.max(0,Math.min(.05,dt)):0;
+ return continuous&&safe>0&&Number.isFinite(elapsed)&&elapsed<=.25?Math.max(safe,Math.min(.15,elapsed)):safe
+}
+function pawDistrictFrameAdvance(points,from,to,dt,speed,velocity=0,queued=false){
+ let left=Math.max(0,Math.min(.15,dt)),q={...from,tx:to.x,ty:to.y,velocity,walking:false};
+ if(left<=.05)return pawDistrictAdvance(points,from,to,left,speed,velocity,queued);
+ while(left>1e-8){
+  const slice=Math.min(.05,left);q=pawDistrictAdvance(points,q,to,slice,speed,q.velocity,queued);left-=slice;
+  if(!q.walking)break
+ }
+ return q
+}
 /* PAW_DISTRICT_GROUND_END */
 const pawDistrictSpines={fortune:pawPlayerStairs,home:paintedResidentPaths.home,island:paintedResidentPaths.island,wonder:paintedResidentPaths.wonder};
 const pawGroundLimitBefore=minY,pawGroundMaxBefore=maxY;
@@ -6875,6 +6890,8 @@ function pawPedestrianLane(points,from,to){
 const pawPedestrianFaces=new WeakMap();
 function pawResidentFacing(n){return pawPedestrianFaces.get(n)?.facing||n.facing||n.paintedFacing||'up'}
 const pawGroundStepBefore=step,pawResidentFootMotion=new WeakMap();
+let pawDistrictPlayerClock=null;
+document.addEventListener('visibilitychange',()=>{pawDistrictPlayerClock=null});
 const pawResidentMovingBefore=residentMoving;
 residentMoving=function(n){return pawResidentMovingBefore(n)&&(!pawResidentFootMotion.has(n)||pawResidentFootMotion.get(n))};
 step=function(n,dt,speed){
@@ -6901,7 +6918,11 @@ step=function(n,dt,speed){
   return result
  }
  const start=pawDistrictFoot(points,n.x,n.y),goal=pawDistrictFoot(points,n.tx,n.ty);
- const next=pawDistrictAdvance(points,start,goal,dt,speed,n.motionSpeed,!!pending);
+ const prior=pawDistrictPlayerClock,active=proposal.hidden&&!transitioning&&!document.hidden&&!talkOpen&&$('page').style.display!=='block';
+ const continuous=active&&prior?.active&&prior.scene===scene;
+ const budget=pawDistrictFrameBudget(dt,t-(prior?.now??t),continuous);
+ pawDistrictPlayerClock={now:t,scene,active};
+ const next=pawDistrictFrameAdvance(points,start,goal,budget,speed,n.motionSpeed,!!pending);
  n.x=next.x;n.y=next.y;n.tx=next.tx;n.ty=next.ty;n.motionSpeed=next.walking?next.velocity:0;
  const dx=n.x-start.x,dy=n.y-start.y,travel=Math.hypot(dx,dy);
  if(travel>.035){n.pawFacing=pawDistrictFacing(n.pawFacing||n.facing,dx,dy);n.facing=n.pawFacing;pawWalkDistance+=travel;pawGaitTravel.set(n,(pawGaitTravel.get(n)||0)+travel)}
