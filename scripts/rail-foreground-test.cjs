@@ -176,3 +176,32 @@ console.log('PASS '+alphaChecks+' measured alpha coverage assertions.');
  verify(a.panoramaProgress(3)===Math.min(1,a.travelDistance(3)/a.travelDistance(9)),'entrance speed unchanged');
  console.log('PASS '+checks+' finite panorama continuity assertions.');
 }
+
+
+{
+ // A flower's transformed tip can still be visible after its unsheared
+ // rectangle leaves the glass. Keep the actual painted bounds in the frame.
+ let checks=0,edgeCases=0;
+ const ck=(v,m)=>{assert.ok(v,m);checks++};
+ for(const [w,h] of [[90,900],[240,500],[390,258],[900,280],[1920,700]])
+ for(const route of Object.keys(a.far))for(let i=0;i<1800;i++){
+  const t=i/100,air=a.atmosphere(route,t);
+  const calm=a.frame(route,t,w,h,false,undefined,0);
+  const wind=a.frame(route,t,w,h,false,undefined,air.breeze);
+  for(const p of wind){
+   const shift=p.id==='flowers'?-air.breeze*p.height:0;
+   ck(p.x+p.width+Math.max(0,shift)>=-1e-8&&p.x+Math.min(0,shift)<=w+1e-8,'actual transformed bounds');
+   const base=calm.find(q=>q.id===p.id);
+   if(base)ck(p.x===base.x&&p.y===base.y,'unchanged planted pivot');
+   else{ck(p.id==='flowers','only flower enters due to sway');edgeCases++}
+  }
+  for(const p of calm){
+   const shift=p.id==='flowers'?-air.breeze*p.height:0;
+   if(p.x+p.width+Math.max(0,shift)>=0&&p.x+Math.min(0,shift)<=w)
+    ck(wind.some(q=>q.id===p.id),'visible plant retained');
+  }
+  ck(JSON.stringify(a.frame(route,t,w,h,true,undefined,air.breeze))===JSON.stringify(a.frame(route,0,w,h,true,undefined,0)),'reduced motion');
+ }
+ ck(edgeCases>0,'exercised actual edge cases');
+ console.log('PASS '+checks+' railway painted sway edge assertions; '+edgeCases+' actual edge cases.');
+}

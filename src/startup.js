@@ -14483,8 +14483,7 @@ yueReadingHub=function(...args){
  say(tr('Master Yue','月师傅'),tr('What shall we look at next?','接下来想看些什么？'),[
  [tr('Year ahead','生肖流年'),()=>pawYueDeskChoose('year')],
  [tr('Birth chart','生辰命盘'),()=>pawYueDeskChoose('chart')],
- [tr('Weekly star signs','本周星座'),()=>pawYueDeskChoose('stars')],
- [tr('Read for someone else','换个人看看'),()=>pawYueChooseSubject()]])
+ [tr('Weekly star signs','本周星座'),()=>pawYueDeskChoose('stars')]])
 };
 destinyConsultMenu=function(){closeTalk();return yueReadingHub()};
 const pawYueDeskPageBefore=page;
@@ -17094,6 +17093,65 @@ html #game #page[data-paw-yue-desk=true] .yueReadingEmblem .yueAlmanacSeal{width
 html #game #page[data-paw-yue-desk=true] .yueReadingEmblem .yueSealSmall{min-width:0!important;font-size:14px!important}
 @media(orientation:portrait){html #game #page[data-paw-yue-desk=true]{width:calc(100% - 12px)!important;max-height:calc(100dvh - 12px)!important}}
 `;document.head.append(pawRoomContinuationStyle);
+
+
+// Weekly reflections belong to the same consultation. They are authored
+// prompts, not astronomical forecasts or a substitute for the birth chart.
+/* PAW_YUE_WEEKLY_BEGIN */
+const pawYueWeeklyTopics=[
+ [["Start the task that matters before volunteering for three more.","先把最重要的事做好，别急着再揽三件。"],["Say what you need without making it a contest.","把需求说清楚，不必争个输赢。"],["Use your energy for a walk, not another imaginary argument.","把精力留给散步，别在脑内继续吵架。"]],
+ [["Finish one practical improvement rather than rearranging everything.","先做好一项实际改进，不必推倒重来。"],["Make time for someone without planning every minute.","陪陪在乎的人，不必把每分钟都安排好。"],["Enjoy something familiar, but leave room for a small change.","享受熟悉的日常，也给一点新鲜感留位置。"]],
+ [["Pick one idea to finish before opening another tab.","先完成一个点子，再打开下一个页面。"],["Listen to the answer instead of preparing your next question.","听完对方的回答，再想下一个问题。"],["A quiet hour can be more interesting than another notification.","安静一小时，也许比新通知更有意思。"]],
+ [["Offer help within your actual capacity.","量力而行地帮忙，不必事事接手。"],["Tell someone how you feel instead of hoping they will notice.","说出自己的感受，不必等别人猜到。"],["Make a small ritual that helps you unwind at home.","给自己留个回家后放松的小仪式。"]],
+ [["Share credit and choose the work you genuinely enjoy.","分享功劳，也选一点自己真心喜欢的事。"],["Give a friend the spotlight without turning it into a performance.","让朋友当一次主角，不必把聊天变成表演。"],["Do something delightful without needing an audience.","做件让自己开心的事，不必有人围观。"]],
+ [["Decide what good enough looks like before you begin.","开始前先想好，做到什么程度就够了。"],["Offer kindness before offering corrections.","先关心对方，再考虑要不要纠正。"],["Leave one small imperfection alone this week.","这周允许一件小事不那么完美。"]],
+ [["Make the decision whose cost and benefit you understand.","选一个自己明白利弊的方案。"],["A clear preference is kinder than a week of indecision.","坦白自己的偏好，比犹豫一星期更体贴。"],["Spend a little time doing exactly what you like.","留一点时间，只做自己喜欢的事。"]],
+ [["Separate useful evidence from assumptions before replying.","回复前先分清事实和自己的猜测。"],["Say what bothered you instead of quietly collecting evidence.","与其默默记账，不如说清楚哪里不舒服。"],["Keep a little space for yourself without disappearing entirely.","给自己留点空间，也不必彻底失联。"]],
+ [["Try one new approach while keeping the important deadline in view.","试个新方法，但别忘了真正重要的截止日期。"],["Make a plan with someone rather than promising a spontaneous adventure.","和朋友约个实际的计划，不必每次都临时起意。"],["A different walking route is enough novelty for today.","今天换条路散步，就已经有新鲜感了。"]],
+ [["Choose a realistic stopping point before starting overtime.","加班前先决定几点收工。"],["Make space for someone without treating the meeting like a task.","留时间陪伴别人，不必把见面当成任务。"],["Rest before you feel you have earned it.","不用等到觉得自己够努力，才允许休息。"]],
+ [["Test one unusual idea on a small scale.","先小范围试试那个与众不同的点子。"],["Explain your perspective and make room for another one.","说说自己的看法，也听听别人的。"],["Spend time on a curiosity that is purely yours.","花点时间研究一个纯粹属于自己的兴趣。"]],
+ [["Turn one appealing idea into a concrete first step.","把一个喜欢的点子变成实际的第一步。"],["Care about someone without taking on their whole problem.","关心别人，不等于要替对方解决所有问题。"],["Write down an idea before the daydream disappears.","趁灵感还没溜走，先把它写下来。"]]
+];
+function pawYueWeeklyValid(i,records=signNotebook){return Number.isInteger(i)&&i>=0&&i<records.length&&!!pawYueWeeklyTopics[i]}
+function pawYueWeeklyReading(i,date,reader=signReading){
+ if(!pawYueWeeklyValid(i))return null;
+ const r=reader(i,date);return {sign:r.sign,opening:r.line,theme:r.sign.theme,topics:pawYueWeeklyTopics[i]}
+}
+/* PAW_YUE_WEEKLY_END */
+const pawYueWeeklyPageBefore=starSignPage;
+function pawYueWeeklyPicker(){
+ if(room!=='destiny')return;
+ const visit=pawHostVisit,subject=yueSubject;
+ pawCloseYueDesk();$('page').style.display='none';closeTalk();
+ const valid=()=>room==='destiny'&&pawHostVisit===visit&&yueSubject===subject;
+ say(tr('Master Yue','月师傅'),tr('Which sun sign shall we look at? Just a little reflection for the week.','想看看哪个星座？聊聊这一周的小提醒。'),signNotebook.map((sign,i)=>[sign.symbol+' '+tr(...sign.name),()=>{if(valid())pawYueWeeklyShow(i)}]));
+ $('dialogue').setAttribute('data-paw-yue-weekly-picker','true')
+}
+function pawYueWeeklyShow(i,topic=-1){
+ if(room!=='destiny'||!pawYueWeeklyValid(i))return;
+ const visit=pawHostVisit,subject=yueSubject,r=pawYueWeeklyReading(i);
+ const valid=()=>room==='destiny'&&pawHostVisit===visit&&yueSubject===subject;
+ yueProfile().sign=i;
+ const choices=[['Work & studies','工作与学习'],['Relationships','人际与感情'],['A little advice','给自己一点建议']].map((v,k)=>[tr(...v),()=>{if(valid())pawYueWeeklyShow(i,k)}]).filter((v,k)=>k!==topic);
+ if(topic>=0)choices.unshift([tr('Weekly overview','本周总览'),()=>{if(valid())pawYueWeeklyShow(i)}]);
+ choices.push([tr('Another sign','换个星座'),()=>{if(valid())pawYueWeeklyPicker()}],[tr('Other readings','看看其他解读'),()=>{if(valid())yueReadingHub()}]);
+ const title=tr(...r.sign.name),words=topic<0?title+' · '+tr(...r.theme)+'\n'+tr(...r.opening):tr(...r.topics[topic]);
+ say(tr('Master Yue','月师傅'),words,choices)
+}
+starSignPage=function(selected=null){
+ if(room!=='destiny')return pawYueWeeklyPageBefore(selected);
+ if(pawYueWeeklyValid(selected))return pawYueWeeklyShow(selected);
+ return pawYueWeeklyPicker()
+};
+const pawYueWeeklySayBefore=say,pawYueWeeklyCloseBefore=closeTalk;
+say=function(...args){$('dialogue').removeAttribute('data-paw-yue-weekly-picker');return pawYueWeeklySayBefore(...args)};
+closeTalk=function(...args){$('dialogue').removeAttribute('data-paw-yue-weekly-picker');return pawYueWeeklyCloseBefore(...args)};
+const pawYueWeeklyStyle=document.createElement('style');pawYueWeeklyStyle.textContent=`
+html #game #dialogue[data-paw-yue-weekly-picker]{max-height:50dvh!important;overflow-y:auto!important}
+html #game #dialogue[data-paw-yue-weekly-picker] #choices{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px!important}
+html #game #dialogue[data-paw-yue-weekly-picker] #choices button{width:100%!important;min-height:44px!important;padding:4px 2px!important;font:13px/1.25 var(--paw-body,system-ui,sans-serif)!important}
+@media(orientation:landscape){html #game #dialogue[data-paw-yue-weekly-picker]{max-height:65dvh!important}html #game #dialogue[data-paw-yue-weekly-picker] #choices{grid-template-columns:repeat(4,minmax(0,1fr))}}
+`;document.head.append(pawYueWeeklyStyle);
 
 // Shared choice geometry, independent of the room's mechanics. Keep short
 // menus balanced; never squeeze a third action into an orphaned second row.

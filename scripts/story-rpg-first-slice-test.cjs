@@ -12,9 +12,10 @@ const talk=new Function(`let activity='love',state={readStage:'topic'},calls=[];
 readingTopic(1);readingTopic(2);return {calls,tone:state.tarotTone};`)();
 assert.deepEqual(talk,{calls:[1],tone:'gentle'});
 const result=new Function(`let room='destiny',activity=null,transitioning=false,pawHostVisit={id:'destiny',ready:true},yueSubject='self',yueReadingHub,destinyConsultMenu,choice,reads=[],clears=0;const tr=(a,b)=>a,say=(n,l,o)=>{choice=o},closeTalk=()=>{},pawCloseYueDesk=()=>{},$=()=>({style:{}}),pawYueAdoptSeatedVisit=()=>{},pawHostFamilyReady=()=>true,pawWarmReadingHost=()=>{},yueClearProfile=s=>{if(s==='other')clears++},destinyPage=()=>reads.push([yueSubject,'chart']),yueZodiacAlmanac=()=>reads.push([yueSubject,'year']),starSignPage=()=>reads.push([yueSubject,'stars']);${excerpt('function pawYueChooseSubject(){','const pawYueDeskPageBefore=page;')}
-yueReadingHub();const initial=choice.map(x=>x[0]);choice[0][1]();const hub=choice.map(x=>x[0]);choice[0][1]();yueReadingHub();choice[1][1]();yueReadingHub();choice[2][1]();yueReadingHub();choice[3][1]();choice[1][1]();choice[1][1]();yueReadingHub();choice[2][1]();yueReadingHub();choice[3][1]();choice[0][1]();choice[0][1]();return {initial,hub,reads,clears};`)();
+yueReadingHub();const initial=choice.map(x=>x[0]);choice[0][1]();const hub=choice.map(x=>x[0]);choice[0][1]();yueReadingHub();choice[1][1]();yueReadingHub();choice[2][1]();pawHostVisit={id:'destiny',ready:true};yueReadingHub();choice[1][1]();choice[1][1]();yueReadingHub();choice[2][1]();pawHostVisit={id:'destiny',ready:true};yueReadingHub();choice[0][1]();choice[0][1]();return {initial,hub,reads,clears};`)();
 assert.equal(result.initial.length,2);
-assert.equal(result.hub.length,4);
+assert.equal(result.hub.length,3);
+assert(!result.hub.some(label=>/someone else/i.test(label)));
 assert.deepEqual(result.reads,[['self','year'],['self','chart'],['self','stars'],['other','chart'],['other','stars'],['self','year']]);
 assert.equal(result.clears,1);
 assert(c.includes('position:sticky!important;top:0!important;z-index:12!important'));

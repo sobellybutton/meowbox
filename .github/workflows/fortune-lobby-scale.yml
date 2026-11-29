@@ -1,0 +1,21 @@
+name: Fortune Valley lobby character proportions
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/painted-lobby-runtime.js'
+      - 'scripts/fortune-lobby-scale-test.cjs'
+      - '.github/workflows/fortune-lobby-scale.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/fortune-lobby-scale-test.cjs
+      - run: node scripts/build.cjs
