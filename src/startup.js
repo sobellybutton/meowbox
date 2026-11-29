@@ -17224,3 +17224,33 @@ const pawYueYearDialogueStyle=document.createElement('style');pawYueYearDialogue
 '#game #dialogue .pawYueYearError:empty{display:none}'+
 '#game #dialogue .pawYueYearAnimal{margin:5px auto;padding:6px;width:58px;text-align:center;border:3px double #995d43;color:#995d43;background:#f3e5c9;font:600 29px/1.2 Georgia,"Songti SC",serif;border-radius:4px}';
 document.head.append(pawYueYearDialogueStyle);
+
+
+/* PAW_TEMPLE_DIALOGUE_OUTCOME_BEGIN */
+function pawTempleDialogueOutcome(kind,q,now,blocked){
+ if(blocked||!q||q.pawTempleOutcomeSpoken)return null;
+ if(kind==='templeWater'&&q.waterStage===3&&q.waterRewarded)return 'water';
+ if(kind==='prayer'&&q.prayerStage==='complete'&&q.prayerRewarded)return 'prayer';
+ if(kind==='templeBell'&&q.bellRung&&Number.isFinite(q.bellAt)&&now-q.bellAt>=2.5)return 'bell';
+ return null
+}
+/* PAW_TEMPLE_DIALOGUE_OUTCOME_END */
+function pawTempleOutcomeDialogue(){
+ if(room!=='temple')return;
+ const run=state,kind=activity,outcome=pawTempleDialogueOutcome(kind,run,t,pawArcadeInputBlocked());
+ if(!outcome)return;
+ run.pawTempleOutcomeSpoken=true;
+ const valid=()=>room==='temple'&&activity===kind&&state===run;
+ const next=fn=>()=>{if(!valid())return;closeTalk();if(valid()&&!pawArcadeInputBlocked())fn()};
+ const stay=[tr('Stay a little longer','再待一会儿'),next(()=>{})];
+ const back=[tr('Return to the hall','返回大殿'),next(()=>$('back').click())];
+ const lines={
+  water:[['That’s it. Clean hands, a little quiet. The altar is just ahead.','净手礼成，心也静一静。香案就在前面。'],['Take your time. The incense can wait.','慢慢来，香案不着急。'],['Leave the outside noise at the gate, if you can.','能放下的话，就把外面的纷扰留在山门外吧。']],
+  prayer:[['Your offering is complete. You can draw a fortune or rest in the garden.','上香礼成。可以去求签，也可以到后院坐坐。'],['Let the incense burn. There is nothing else you need to prove today.','让香慢慢燃着吧。今天不用再证明什么了。'],['If you have something on your mind, the fortune sticks are nearby.','若还有心事，签筒就在旁边。']],
+  bell:[['Listen to the last note. Not every silence needs filling.','听听最后一点余音。安静的时候，不一定要说话。'],['One clear sound. A good moment to stop rushing.','一声清响，正好让脚步慢一点。'],['The bell has done its part. You can take your time.','钟已经响过了，接下来慢慢走就好。']]
+ };
+ const choices=outcome==='prayer'?[[tr('Draw a fortune','求签'),next(()=>pawTempleContinue('sticks'))],[tr('Visit the garden','去后院走走'),next(()=>pawTempleContinue('secretGarden'))],stay]:[back,stay];
+ say(tr('Temple keeper','庙祝'),tr(...townReaction('temple-outcome-'+outcome,lines[outcome])),choices)
+}
+const pawTempleOutcomeLoopPrior=loop;
+loop=function(...args){const result=pawTempleOutcomeLoopPrior(...args);pawTempleOutcomeDialogue();return result};
