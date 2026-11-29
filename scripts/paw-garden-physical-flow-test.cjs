@@ -109,6 +109,8 @@ fs.mkdirSync('test-results/organic-flow',{recursive:true});
   }
   await click(page.locator('[data-paw-garden-control="seat"]'));
   await wait(()=>activity==='secretGarden'&&state.gardenSitting&&!state.pawGardenWalk.route.length,null,20000);
+  await wait(()=>state.pawRearSeatRendered===true&&t-state.gardenSeatAt>=.45,null,8000);
+  assert(await page.evaluate(()=>{const q=state.pawGardenWalk,p=pawRearGardenPlate,a=pawRearBenchPose(p,pawRearContactScale(q.pos[1])),box=pawRearSeatedBox(avatar??0,a.hip,a.scale);return !!box&&Math.abs(box.x+box.w-box.hipX-a.hip.x)<.01&&Math.abs(box.y+box.hipY-a.hip.y)<.01}),'Seated pose must use the painted hip anchor');
   await shot('garden-seated');
   const beforeReturn=await page.evaluate(()=>state.pawGardenWalk.pos.slice());
   const gardenBack=page.locator('#back');await click(gardenBack);

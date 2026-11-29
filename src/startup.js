@@ -12902,6 +12902,7 @@ pawGardenChoose=function(run,kind){
  if(!run?.pawRearGarden)return pawRearGardenChooseBefore(run,kind);
  if(run!==state||!pawRearGardenActive()||pawArcadeInputBlocked()||run.pawGardenLeaving||!['feed','seat'].includes(kind))return;
  const q=run.pawGardenWalk;if(!q||q.route.length||run.pawRearFeedPrepare||t-run.gardenFeedAt<1.2)return;
+ if(run.gardenSitting&&t-run.gardenSeatAt<.45&&!residentReducedMotion.matches)return;
  if(kind==='seat'&&run.gardenSitting){gardenSeat();run.pawRearStandAt=t;return}
  if(run.gardenSitting){gardenSeat();if(run.gardenSitting)return;run.pawRearStandAt=t;run.pawRearPendingKind=kind;return}
  if(Number.isFinite(run.pawRearStandAt)&&t-run.pawRearStandAt<.45)return;
@@ -12971,7 +12972,7 @@ function pawRearObjectRect(p,v,camera,screen,min=44){
 let pawRearControlRun=null,pawRearControlKey='';
 function pawRearObjectControls(run){
  const el=$('gameControls');if(!el||state!==run||!pawRearGardenActive())return;
- const busy=pawArcadeInputBlocked()||document.hidden||run.pawGardenLeaving||run.pawGardenWalk.route.length||run.pawRearPendingKind||run.pawRearFeedPrepare||t-run.gardenFeedAt<1.2||t-(run.pawRearStandAt??-Infinity)<.45;
+ const busy=pawArcadeInputBlocked()||document.hidden||run.pawGardenLeaving||run.pawGardenWalk.route.length||run.pawRearPendingKind||run.pawRearFeedPrepare||run.gardenSitting&&t-run.gardenSeatAt<.45&&!residentReducedMotion.matches||t-run.gardenFeedAt<1.2||t-(run.pawRearStandAt??-Infinity)<.45;
  const key=String(zh)+'|'+run.gardenSitting;
  if(pawRearControlRun!==run||pawRearControlKey!==key||!el.classList.contains('pawRearObjects')){
   el.replaceChildren();el.classList.remove('mb5ActivityAssist');el.classList.add('pawGardenControls','pawRearObjects');pawRearControlRun=run;pawRearControlKey=key;
@@ -13001,17 +13002,39 @@ html #game #gameControls.pawRearObjects button:focus-visible,html #game #gameCon
 html #game #back.pawRearExit:not([hidden]){width:auto!important;min-height:44px!important;padding:5px 10px!important;font-size:12px!important;border-radius:4px!important;box-shadow:none!important}
 `;document.head.append(pawRearObjectStyle);
 
+/* PAW_REAR_CONTACT_CLOCK_BEGIN */
+function pawRearContactClock(q,now,blocked){
+ if(!q||!Number.isFinite(now))return;
+ const last=q.pawRearClock;
+ q.pawRearClock={now,blocked:!!blocked};
+ if(!last||now<last.now||!(last.blocked||blocked))return;
+ const dt=now-last.now;
+ for(const k of ['gardenFeedAt','gardenSeatAt','pawRearStandAt']){
+  if(Number.isFinite(q[k])&&q[k]<=last.now){
+   const age=last.now-q[k],limit=k==='gardenFeedAt'?2.8:.45;
+   if(age>=0&&age<limit){
+    if(k==='gardenFeedAt'&&q.pawRearFeedOrigin?.at===q[k])q.pawRearFeedOrigin.at+=dt;
+    q[k]+=dt;
+   }
+  }
+ }
+ const e=q.pawGardenLeaving;
+ if(Number.isFinite(e?.stoodAt)&&e.stoodAt<=last.now&&last.now-e.stoodAt<.45)e.stoodAt+=dt;
+}
+/* PAW_REAR_CONTACT_CLOCK_END */
+
 const pawRearGardenDrawBefore=drawActivity;
 drawActivity=function(...args){
  if(!pawRearGardenActive())return pawRearGardenDrawBefore(...args);
  const run=state,q=run.pawGardenWalk,p=pawRearGardenPlate,b=livingBounds(),xy=(u,v)=>[p.x+p.w*u,p.y+p.h*v];
  const blocked=pawArcadeInputBlocked()||document.hidden;
- if(run.pawRearExitQueued&&!blocked&&!run.pawRearFeedPrepare&&t-run.gardenFeedAt>=1.2){run.pawGardenLeaving={args:run.pawRearExitQueued};delete run.pawRearExitQueued;pawGardenClearControls()}
+ pawRearContactClock(run,t,blocked);
+ if(run.pawRearExitQueued&&!blocked&&!run.pawRearFeedPrepare&&t-run.gardenFeedAt>=1.2&&(!run.gardenSitting||t-run.gardenSeatAt>=.45||residentReducedMotion.matches)){run.pawGardenLeaving={args:run.pawRearExitQueued};delete run.pawRearExitQueued;pawGardenClearControls()}
  if(run.pawRearPendingKind&&!blocked&&!run.pawGardenLeaving&&t-run.pawRearStandAt>=.45){const kind=run.pawRearPendingKind;delete run.pawRearPendingKind;pawGardenRoute(q,kind)}
  const prior=q.pos.slice(),arrive=pawGardenWalkTick(q,t,blocked,residentReducedMotion.matches);
  if(run.pawGardenLeaving){
   if(arrive==='entry'){pawGardenClearControls();return pawRearGardenExitBefore.apply($('back'),run.pawGardenLeaving.args)}
-  if(!q.route.length&&!pawArcadeInputBlocked()){
+  if(!q.route.length&&!blocked){
    if(run.gardenSitting){gardenSeat();if(!run.gardenSitting)run.pawGardenLeaving.stoodAt=t}
    else if(!Number.isFinite(run.pawGardenLeaving.stoodAt)||t-run.pawGardenLeaving.stoodAt>=.45){
     if(pawGardenRoute(q,'entry'))hint('Walking back to the temple…','沿石径返回大殿……')
@@ -13068,9 +13091,10 @@ drawActivity=function(...args){
    const id=avatar??0,im=pawRearSeatedImage(id),record=pawRearSeatedRecords[id];
    if(seatAmount>=.98&&!run.pawRearSeatArt&&record&&pawPictureDecoded(im)&&im.naturalWidth===record.w&&im.naturalHeight===record.h)run.pawRearSeatArt=true;
    const painted=seatAmount>=.98&&run.pawRearSeatArt&&pawDrawRearSeated(im,id,a.hip,scale);
+   run.pawRearSeatRendered=!!painted;
    if(!painted){ctx.save();try{ctx.translate(sx,sy);ctx.scale(-1,1);drawRitualPose(0,0,scale,{seat:seatAmount,bench:true})}finally{ctx.restore()}}
   }else{
-   delete run.pawRearSeatArt;
+   delete run.pawRearSeatArt;delete run.pawRearSeatRendered;
    if(prep&&hand&&lean){ctx.save();try{ctx.translate(x,y);ctx.rotate(lean);ctx.translate(-x,-y);backHuman(x,y,avatar??0,false,'left',scale)}finally{ctx.restore()}}
    else backHuman(x,y,avatar??0,moving&&!residentReducedMotion.matches,q.dir||'up',scale);
   }
@@ -13100,7 +13124,7 @@ const pawRearGardenExitBefore=$('back').onclick;
 $('back').onclick=function(...args){
  if(!pawRearGardenActive())return pawRearGardenExitBefore.apply(this,args);
  if(pawArcadeInputBlocked()||state.pawGardenLeaving)return;
- if(state.pawRearFeedPrepare||t-state.gardenFeedAt<1.2){state.pawRearExitQueued=args;return}
+ if(state.pawRearFeedPrepare||t-state.gardenFeedAt<1.2||state.gardenSitting&&t-state.gardenSeatAt<.45&&!residentReducedMotion.matches){state.pawRearExitQueued=args;return}
  state.pawGardenLeaving={args};pawGardenClearControls();
  hint('Time to head back along the stone path.','沿石径慢慢走回去吧。')
 };
