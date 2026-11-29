@@ -9832,10 +9832,16 @@ function pawTempleContactScale(camera,base=1.55){
  const c=Number.isFinite(camera)&&camera>0?camera:.65;
  return Math.max(base,Math.min(2.15,100/(94*c)))
 }
+// Reuse only the stock-free wooden face of the recovered painted holder.
+const pawIncenseHolderCrop={x:216,y:232,w:36,h:42,iw:388,ih:391};
+function pawIncenseHolderBox(rack){
+ const w=24,h=w*pawIncenseHolderCrop.h/pawIncenseHolderCrop.w;
+ return {x:rack.x-w/2,y:rack.y+4-h,w,h,lipY:rack.y+4-h}
+}
 function pawIncenseSupply(p,held,stage,age){
  const rack={x:p.x+p.w*.866,y:p.y+p.h*.543},count=Math.max(0,Math.min(3,Math.floor(held||0)));
  const taking=stage==='taking'&&count<3,removed=taking&&age>=.32;
- const slots=Array.from({length:3},(_,i)=>({x:rack.x+(i-1)*6,y:rack.y-8}));
+ const box=pawIncenseHolderBox(rack),slots=Array.from({length:3},(_,i)=>({x:rack.x+(i-1)*6,y:box.lipY}));
  return {rack,slots,count,removed,remaining:slots.slice(count+(removed?1:0)),pick:slots[Math.min(2,count)],flame:{x:rack.x+30,y:rack.y-24}}
 }
 function pawIncenseReturnFoot(p,age){
@@ -9856,17 +9862,25 @@ function pawIncenseLighting(hand,flame,age){
  const contact={x:flame.x-Math.sin(angle)*length,y:flame.y+Math.cos(angle)*length};
  return {angle,reach,grip:{x:hand.x+(contact.x-hand.x)*reach,y:hand.y+(contact.y-hand.y)*reach}};
 }
+// Stand on the clear aisle beside the counter, not in front of the stool.
+function pawIncenseSideFoot(p){return {x:p.x+p.w*.785,y:p.y+p.h*.626}}
+function pawIncenseInsertion(stage,age){
+ const u=stage==='placing'?Math.max(0,Math.min(1,(age-1.9)/.2)):0,f=u*u*(3-2*u);
+ return {length:39-14*f,spacing:3.8-.8*f,fan:.065*(1-f),released:stage==='placing'&&age>=2.1}
+}
 /* PAW_TEMPLE_OWNER_CONTACT_END */
 function pawDrawIncenseSupply(supply){
  const {rack,remaining}=supply,x=rack.x,y=rack.y;
  ctx.save();try{
-  // A shallow lacquered box sits on the existing right counter.
-  ellipse(x,y+4,23,6,'#39291f38');
-  round(x-20,y-20,40,25,2,'#916443','#51382d');
-  round(x-17,y-19,34,12,1,'#59412e','#c9a474');
+  // Keep the existing countertop anchor; do not paste a second stall.
+  const box=pawIncenseHolderBox(rack),crop=pawIncenseHolderCrop,art=pawRecoveredImage('../../staging/2026-11-29-recovered-temple/incense-supply-counter.webp');
+  ellipse(x,y+4,17,5,'#39291f38');
+  ellipse(x,box.lipY,box.w/2,3.5,'#59412e');
   for(const p of remaining)incenseStem(p.x,p.y,0,false,39);
-  round(x-20,y-8,40,13,1,'#a77a4c','#60402e');
-  line(x-16,y-6,x+16,y-6,'#d4ad73',1.3);
+  if(pawRoomImageReady(art)&&art.naturalWidth===crop.iw&&art.naturalHeight===crop.ih){
+   ctx.drawImage(art,crop.x,crop.y,crop.w,crop.h,box.x,box.y,box.w,box.h);
+  }else round(box.x,box.y,box.w,box.h,1,'#a77a4c','#60402e');
+  line(box.x,box.lipY,box.x+box.w,box.lipY,'#c9a474',1.1);
   const cx=x+30;ellipse(cx,y+3,6,2.4,'#5c4533');round(cx-3,y-19,6,22,1,'#bc8053','#93633d');ellipse(cx,y-24,2.7,4.8,'#ffcf81');
  }finally{ctx.restore()}
 }
@@ -9886,7 +9900,7 @@ function pawPrayerStep(){
  // No second deity, table, burner, mat or furniture over the painting.
  if(pawRoomImageReady(pawHallArt())){
   const p=pawHallPlate,xy=(u,v)=>({x:p.x+p.w*u,y:p.y+p.h*v});
-  const side=xy(.76,.655),front=xy(.50,.65),offering=xy(.61,.572),supply=pawIncenseSupply(p,held,stage,age),rack=supply.rack,burner=xy(.50,.495);
+  const side=pawIncenseSideFoot(p),front=xy(.50,.65),offering=xy(.61,.572),supply=pawIncenseSupply(p,held,stage,age),rack=supply.rack,burner=xy(.50,.495);
   const blend=(a,b,v)=>({x:a.x+(b.x-a.x)*v,y:a.y+(b.y-a.y)*v});
   const ratio=duration=>poseEase(Math.max(0,Math.min(1,age/duration)));
   let foot=side,dir='right';
@@ -9901,7 +9915,7 @@ function pawPrayerStep(){
   const lighting=stage==='lighting'?pawIncenseLighting(hand,supply.flame,age):{angle:0,grip:hand};
   const lightAngle=lighting.angle;
   const grip=stage==='placing'?blend(hand,burner,poseEase(Math.max(0,Math.min(1,(age-1.25)/.65)))):lighting.grip;
-  const placed=!!state.prayerOffered||stage==='placing'&&age>=1.98;
+  const insertion=pawIncenseInsertion(stage,age),placed=!!state.prayerOffered||insertion.released;
   const shown=placed||['returnMat','complete'].includes(stage)?0:Math.min(3,held);
   // The empty supply stays on the counter throughout the ritual.
   pawDrawIncenseSupply({...supply,remaining:['walkMat','hold','bow','offer','placing','returnMat','complete'].includes(stage)?[]:supply.remaining});
@@ -9916,9 +9930,8 @@ function pawPrayerStep(){
    if(shown||pick){
     const shoulder={x:foot.x+(dir==='left'?-6:7)*sc,y:foot.y-48*sc+q.bow*9};
     ctx.save();try{
-     if(shown){pawIncenseArm(shoulder,grip,sc,true);for(let j=0;j<shown;j++)incenseStem(grip.x+(j-(shown-1)/2)*3.8,grip.y,lightAngle+(j-(shown-1)/2)*.065,lit,39,j===0)}
-     if(pick&&supply.removed)incenseStem(pick.x,pick.y,0,false,39);
-     pawIncenseArm(shoulder,pick||grip,sc,false)
+     if(shown){pawIncenseArm(shoulder,grip,sc,!!pick);for(let j=0;j<shown;j++)incenseStem(grip.x+(j-(shown-1)/2)*insertion.spacing,grip.y,lightAngle+(j-(shown-1)/2)*insertion.fan,lit,insertion.length,j===0)}
+     if(pick){pawIncenseArm(shoulder,pick,sc,false);if(supply.removed)incenseStem(pick.x,pick.y,0,false,39)}
     }finally{ctx.restore()}
    }
   }
@@ -13799,7 +13812,7 @@ enter=function(id,...args){
  pawWarmRoomAssets=function(id){
   if(room||activity)return pawMappedWarmBefore(id);
   const decode=im=>{if(im&&!pawPictureDecoded(im))pawReadyPicture(im,4500)};
-  if(id==='temple'){decode(pawRecoveredImage('scenes/temple_approach_portrait.webp'));decode(pawHallArt());decode(pawWaterArt());decode(pawRearGardenArt());pawWarmRearSeated(avatar??0);return}
+  if(id==='temple'){decode(pawRecoveredImage('scenes/temple_approach_portrait.webp'));decode(pawHallArt());decode(pawRecoveredImage('../../staging/2026-11-29-recovered-temple/incense-supply-counter.webp'));decode(pawWaterArt());decode(pawRearGardenArt());pawWarmRearSeated(avatar??0);return}
   if(pawReadingRoomIds.includes(id)){pawLoadReadingModule().then(api=>decode(pawReadingImage(api,id)));pawWarmReadingHost(id);if(id==='tarot')pawPrepareTarotArt();return}
   if(Object.hasOwn(pawFoodRoomSpecs,id)){decode(pawFoodImage(id));return}
   if(id==='wishes'){decode(pawWishLobbyArt());return}
