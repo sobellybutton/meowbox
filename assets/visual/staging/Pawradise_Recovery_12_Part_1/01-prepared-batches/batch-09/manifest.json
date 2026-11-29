@@ -1,0 +1,71 @@
+{
+  "batch": 9,
+  "status": "extracted candidate; not integrated",
+  "source": {
+    "path": "journal-open-landscape.webp",
+    "sha256": "47a677a0297d8d6e7a8f460268b9ee58c165d8c72bf08aec0d52909359b2107e",
+    "size": [
+      1536,
+      1024
+    ]
+  },
+  "assets": [
+    {
+      "path": "journal-leaf-left.webp",
+      "source_rect_px": [
+        100,
+        104,
+        765,
+        900
+      ],
+      "size": [
+        665,
+        796
+      ],
+      "hinge_px": [
+        664,
+        0
+      ],
+      "alpha_bbox": [
+        7,
+        5,
+        665,
+        795
+      ],
+      "sha256": "ee7be85bec73b9e688ffec35950061c518d3a4cfe4a58a838f5be7872a43753e",
+      "bytes": 111598
+    },
+    {
+      "path": "journal-leaf-right.webp",
+      "source_rect_px": [
+        764,
+        104,
+        1432,
+        900
+      ],
+      "size": [
+        668,
+        796
+      ],
+      "hinge_px": [
+        0,
+        0
+      ],
+      "alpha_bbox": [
+        0,
+        6,
+        661,
+        795
+      ],
+      "sha256": "d8f3c12bd72110cab6d5ae9121c2bb114503b6b5e0eba8891c61120af56d4f9b",
+      "bytes": 113722
+    }
+  ],
+  "notes": [
+    "Only leaf artwork extracted; original spread and cover unchanged.",
+    "Draw each leaf on top of the exact Batch 08 spread at source_rect_px. Rotate about hinge on the vertical spine; render selected language content on the live leaf and never bake labels into pixels.",
+    "Use left/right art for reverse surfaces as appropriate; do not add duplicate paper textures.",
+    "Reduce motion: replace content immediately, no transition delay.",
+    "Geometry is provisional: original leaf contours traced visually. Full browser page-turn, mobile single-page transition, and cover-opening motion still require integration and visual testing."
+  ]
+}

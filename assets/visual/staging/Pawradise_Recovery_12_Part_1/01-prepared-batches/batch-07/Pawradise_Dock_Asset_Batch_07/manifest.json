@@ -1,0 +1,40 @@
+{
+  "status": "recovered artwork, runtime acceptance pending",
+  "assets": [
+    {
+      "file": "journal-page-portrait.webp",
+      "source": "Watercolor Travel Journal Page.png",
+      "library_file_id": "file_000000004dd48207b78b1974737cc9cc",
+      "size": [
+        1024,
+        1536
+      ],
+      "bytes": 215210,
+      "sha256": "cf597dee74dc545a76b7356d17293115457930e540829da13a98036e936c808e",
+      "alpha_range": [
+        0,
+        254
+      ],
+      "content_safe_area_normalized": [
+        0.11,
+        0.07,
+        0.9,
+        0.93
+      ],
+      "safe_area_status": "provisional, verify at actual mobile viewport",
+      "role": "Shared mobile journal leaf for journey, memories, collectibles and home; render live bilingual text and controls above artwork."
+    }
+  ],
+  "reference_only": [
+    "approved-design-reference.jpg"
+  ],
+  "reuse": [
+    "Existing sage-green journal cover, actual player portraits, world paintings, saved postcards, collectibles and furnishing assets."
+  ],
+  "do_not_ship": [
+    "Flattened concept image, mock data, cat avatar, gem counter or baked labels."
+  ],
+  "pending": [
+    "Check current dock routing, content bounds, page-turn animation, swipe and arrows, desktop spread, live device appearance."
+  ]
+}

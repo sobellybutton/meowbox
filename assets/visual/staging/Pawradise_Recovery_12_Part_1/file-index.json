@@ -1,0 +1,620 @@
+[
+  {
+    "path": "01-prepared-batches/batch-01/assets/visual/staging/2026-11-29-interface/manifest.json",
+    "bytes": 939,
+    "sha256": "eb9b81ac6f8fd5392fa20a400f6f37b40ae52d225da9cf227c6301702d18038a",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-01/assets/visual/staging/2026-11-29-interface/settings-cog.webp",
+    "bytes": 65186,
+    "sha256": "b6d329554cc5822d7fd8454573015012f0357ae4709b5bb49aaf8ac7a5352655",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-02/assets/visual/staging/2026-11-29-hud-batch02/avatar-frame.webp",
+    "bytes": 44458,
+    "sha256": "0d2256f39bf87813ea97f24b7f376403542181df5fe581b0a33cce11d25ca31e",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-02/assets/visual/staging/2026-11-29-hud-batch02/journal-back.webp",
+    "bytes": 50650,
+    "sha256": "4644813d11de3def03301a5410943f01c32a25e4d165d7d885e4987386e43dfc",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-02/assets/visual/staging/2026-11-29-hud-batch02/journal-forward.webp",
+    "bytes": 49792,
+    "sha256": "9cb38bb052829984348eafa6f830cfb739be1f585d757970289484109f411473",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-02/assets/visual/staging/2026-11-29-hud-batch02/manifest.json",
+    "bytes": 1709,
+    "sha256": "d06539e8751530967713853cf5cc903dcdca318796244a34d562df1e7488ba6a",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-02/assets/visual/staging/2026-11-29-hud-batch02/qa-preview.png",
+    "bytes": 54742,
+    "sha256": "9e1962abead477fa0939cca56022336efd44c749f2cf67c00c01ecc9e74b2b27",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-03/assets/visual/staging/2026-11-29-koi-feed/koi-feed-jar-closed.webp",
+    "bytes": 81764,
+    "sha256": "032a0e11dd87dc7a949546a3fa11afc652388a6fc64d3da431bac62a20cb971a",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-03/assets/visual/staging/2026-11-29-koi-feed/koi-feed-jar-open.webp",
+    "bytes": 102328,
+    "sha256": "42676c580993c67b1e8c743d5b82b0c1850364ad6ac661981c58e374bd53b091",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-03/assets/visual/staging/2026-11-29-koi-feed/koi-feed-pellet.webp",
+    "bytes": 6642,
+    "sha256": "b979550088b851fd94813d35e14e59fa04ed795ee46ea667bdcc3da32a3e7f71",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-03/assets/visual/staging/2026-11-29-koi-feed/koi-feed-portion.webp",
+    "bytes": 28126,
+    "sha256": "77c6bc546ed170e3e27a640c3c9a467a2a4527d611249ea022fee617996d7587",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-03/assets/visual/staging/2026-11-29-koi-feed/koi-scoop-empty.webp",
+    "bytes": 45104,
+    "sha256": "ce248a3035e2aaf0a065ff847bde3c3488e2277a10bd760567f9e2b339de9c5f",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-03/assets/visual/staging/2026-11-29-koi-feed/koi-scoop-filled.webp",
+    "bytes": 44246,
+    "sha256": "957f4150b4fc9c793426639809d8db05bff8790a43e7ff5c3146d135d5c76301",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-03/assets/visual/staging/2026-11-29-koi-feed/manifest.json",
+    "bytes": 4073,
+    "sha256": "57f2e2004a0b4e0b2c44975541c71c833b5aa8568501dbe8e16782e99ae324a6",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-03/assets/visual/staging/2026-11-29-koi-feed/qa-preview.png",
+    "bytes": 266466,
+    "sha256": "1f8e61a519d511ff46066be4cedda2e9d36e7d10f4e7e6cc65a962fe556c4bc0",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-04/manifest.json",
+    "bytes": 2824,
+    "sha256": "5036ca3c5009ba94de4cea0279778f1c742c6894bf7f86a737ce72dea6a80560",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-04/player-2-seated-writing-contact.webp",
+    "bytes": 102748,
+    "sha256": "fc7ce3f03d523de70d79411b68745d2c279478d4fc3d9969604f3067e258d983",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-04/player-2-seated-writing-ready.webp",
+    "bytes": 104838,
+    "sha256": "d5a4932061694e34c60df4926bccdbe0d78b1a9d8bd90c98e395f1f9985016bd",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-04/player-3-seated-writing-contact.webp",
+    "bytes": 104022,
+    "sha256": "953f77eb4221fecab4bfd4683de3cb69d49bee6c71799d18eba91ce29c9d7b0e",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-04/player-3-seated-writing-ready.webp",
+    "bytes": 106050,
+    "sha256": "414b98b26ebbeaba82d27e82287e85f0478357bdb145681d474fc4592125f891",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-04/qa-preview.png",
+    "bytes": 146311,
+    "sha256": "c140ce80097cb2aca32c127beab8146a9f1d30db2010765a9e1cc2f5a660e69d",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-05/manifest.json",
+    "bytes": 3880,
+    "sha256": "599e553a35e3dff84588d24cae7f17f6a7dbb468cedd56060c1639dcc4c7443d",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-05/player-0-wave-0.webp",
+    "bytes": 27010,
+    "sha256": "4647cc64d3aa621cff035b061cf8094cd05e7083dc648b99e2e42429724cb780",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-05/player-0-wave-1.webp",
+    "bytes": 27788,
+    "sha256": "6c27863a08a8dd6b07d0edf7a7cc4f8fb56f7db1326d01b81f67389d637e2015",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-05/player-1-wave-0.webp",
+    "bytes": 25886,
+    "sha256": "83d7b6bbac5f8b0454f53bf331af6497b4ce5fa94acddbae6f5543849e861eff",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-05/player-1-wave-1.webp",
+    "bytes": 26556,
+    "sha256": "3deb739fc50adb58104f9a1ad5306bcb03fbc2012089f93a287a4b214d8871ac",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-05/player-2-wave-0.webp",
+    "bytes": 25272,
+    "sha256": "0941fae64b0b4a96383c64d6f4fa0f0a78da9024bdc71384946a7c51a4a9f34b",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-05/player-2-wave-1.webp",
+    "bytes": 25828,
+    "sha256": "66d6faa5071caba3f03f60659eb2f5a491ac5d24b7ce0fb45534afe63843060e",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-05/player-3-wave-0.webp",
+    "bytes": 26508,
+    "sha256": "9cc6be0cf8e70838750723b3ab358b899a8f5d752a5b0956c78f66c4a60d61fa",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-05/player-3-wave-1.webp",
+    "bytes": 27386,
+    "sha256": "ee646e75e77865eafc67ced1f87189be538331c2c62f6766fb4e58addac7711b",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-05/qa-preview.png",
+    "bytes": 152535,
+    "sha256": "a8b91371b5992a80ae38f383720a63b0637bd7ceeae99336a0a70e5d67d7abbc",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-06/assets/visual/staging/2026-11-29-sit-transition/manifest.json",
+    "bytes": 4990,
+    "sha256": "58f8cab6e5699e0dfd510c1a844c3fb9a1630051fc2aacd1745889622a388990",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-06/assets/visual/staging/2026-11-29-sit-transition/player-0-lower-mid.webp",
+    "bytes": 78356,
+    "sha256": "7762499471c17a23def074ce1473226e3ed146b39f82437e91fca3c8af6ab32d",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-06/assets/visual/staging/2026-11-29-sit-transition/player-0-lower-start.webp",
+    "bytes": 77930,
+    "sha256": "7be83c9cb430542a92c4bcfbe0988925df24432dd174920e78a0ce32ff41848a",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-06/assets/visual/staging/2026-11-29-sit-transition/player-1-lower-mid.webp",
+    "bytes": 73114,
+    "sha256": "5da960f133bd202a801c5bf36c05d41d897324e0101dc595e11f746a54cd94d7",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-06/assets/visual/staging/2026-11-29-sit-transition/player-1-lower-start.webp",
+    "bytes": 74546,
+    "sha256": "9c27011d1565216aa83bfd857920ab713cb716d99a444d758093f36890e2992e",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-06/assets/visual/staging/2026-11-29-sit-transition/player-2-lower-mid.webp",
+    "bytes": 78450,
+    "sha256": "92863b174e13c079861b2f7d8248491412d5791c4cf0a4aecbba13596003bea0",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-06/assets/visual/staging/2026-11-29-sit-transition/player-2-lower-start.webp",
+    "bytes": 79808,
+    "sha256": "98ffa93e73c329f978f241bccac583cdb6a87e81e36b72631f2436538cb38195",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-06/assets/visual/staging/2026-11-29-sit-transition/player-3-lower-mid.webp",
+    "bytes": 71500,
+    "sha256": "ad0eee3967eb405f826924416cf67d9d2a5b4ff6f9eefcd9c7ced8655fb5b6ac",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-06/assets/visual/staging/2026-11-29-sit-transition/player-3-lower-start.webp",
+    "bytes": 74894,
+    "sha256": "094a0ad4542e434ee77112a72418d7d7000ce46be2b238c0004aa29ec003a7a7",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-06/assets/visual/staging/2026-11-29-sit-transition/qa-preview.png",
+    "bytes": 219193,
+    "sha256": "77a802df277a554beb693d3962fe4ca51b0887df471cab0743961f14bd435a81",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-07/Pawradise_Dock_Asset_Batch_07/README.txt",
+    "bytes": 348,
+    "sha256": "00606409f5cabd89fcf62c6591ce407964750474c2eacfe4fb3ab7e263b21cb6",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-07/Pawradise_Dock_Asset_Batch_07/approved-design-reference.jpg",
+    "bytes": 328595,
+    "sha256": "a8d04be25b1440e68a6b368c03c3166dfaf678d5c0e26134241a8d966eefc891",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-07/Pawradise_Dock_Asset_Batch_07/journal-page-portrait.webp",
+    "bytes": 215210,
+    "sha256": "cf597dee74dc545a76b7356d17293115457930e540829da13a98036e936c808e",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-07/Pawradise_Dock_Asset_Batch_07/manifest.json",
+    "bytes": 1267,
+    "sha256": "b8384ebff6105674490ef259cbccb2fa4b9b5f88a98af4b47703a551d89c7274",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-08/README.txt",
+    "bytes": 252,
+    "sha256": "c43195b21ab9fa1c3432fe42b9390e6e6f9a82a52bea1db7a0564063cfdc4865",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-08/four-section-layout-reference.jpg",
+    "bytes": 643952,
+    "sha256": "af55a502cb7af701ac619b4b156669813023babfe31d6dd62294698ef73f1584",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-08/journal-open-landscape.webp",
+    "bytes": 321750,
+    "sha256": "47a677a0297d8d6e7a8f460268b9ee58c165d8c72bf08aec0d52909359b2107e",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-08/manifest.json",
+    "bytes": 1515,
+    "sha256": "25a47b946288dbabf67e0c79d4571d20ef92c05aeeb409e8cf9ed9f614ae42e5",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-09/README.txt",
+    "bytes": 252,
+    "sha256": "5c0efd52d597988e03ea5eeac7f2acb7961d81fd854549832158a8b4b736ac06",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-09/journal-leaf-left.webp",
+    "bytes": 111598,
+    "sha256": "ee7be85bec73b9e688ffec35950061c518d3a4cfe4a58a838f5be7872a43753e",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-09/journal-leaf-right.webp",
+    "bytes": 113722,
+    "sha256": "d8f3c12bd72110cab6d5ae9121c2bb114503b6b5e0eba8891c61120af56d4f9b",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-09/manifest.json",
+    "bytes": 1786,
+    "sha256": "7dcd327f0a911b3581a35755708d221d2d6cec89df9ac530a73661042d77e16f",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-09/qa-preview.jpg",
+    "bytes": 72363,
+    "sha256": "34db1e30b75945fb3c6e4de7b592926d7c161980c0f77020176212cd657422dd",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-11/README.txt",
+    "bytes": 411,
+    "sha256": "9fd958954fd2344aa1cc567a79ba586a76ea49a787a1e541a8c814da6a58c840",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-11/consolidated-index.json",
+    "bytes": 14061,
+    "sha256": "c84d683aaaa5543cac63dea401a53d0c027b8fd2bb39adc137a506aa6a9e1018",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-11/entrance-title-portrait.webp",
+    "bytes": 359260,
+    "sha256": "164b888a7b932835e0a98240d684c4a8d5750824aef455ff86c0a3e4c04fb6b0",
+    "identical_to": null
+  },
+  {
+    "path": "01-prepared-batches/batch-11/manifest.json",
+    "bytes": 689,
+    "sha256": "43ba797249bdff0d4dab00f8f925d2ff57cd4a2a3ba68bf2635f2550f4a9e30a",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/blank-hanging-tag.webp",
+    "bytes": 13528,
+    "sha256": "9267f657e74c13ea5d2dba1e13adfbcc2a975515acd45c6d759834d046c51037",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/blank-photo-mount-clip.webp",
+    "bytes": 21150,
+    "sha256": "6ec3ed3e9f62dac2f4bd2aa550c281c1b27cff3f38897ef79b6f9d36314cc684",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/blank-photo-mount.webp",
+    "bytes": 17420,
+    "sha256": "f4641d3ba190312b2b5ecadbe189b331e2b17d9c60a32e0904e4a3ec3cc8b0d9",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/blank-scalloped-stamp-frame.webp",
+    "bytes": 16238,
+    "sha256": "d136261f39cbf95f8bad9d7b254314bb7dd07a9cce64483d83e4f3b731387bcf",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/blank-taped-heading.webp",
+    "bytes": 23518,
+    "sha256": "d28af68db9827bf421fcb838687c8c479e0e60f326e606e80f892feedd193630",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/blank-taped-note.webp",
+    "bytes": 15790,
+    "sha256": "a981c6e74343abc6b25116da84dde35741e6b95686a3f13915c10ba744dab282",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/passport-rubber-stamp.webp",
+    "bytes": 33214,
+    "sha256": "e0fa040e428274f21872015bd1a14b47abadbaab7fa8725615be99970a74796f",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/paw-coin-alternate.webp",
+    "bytes": 38398,
+    "sha256": "c062cd579ea3a187c59c7e3c38c08f0a837d7e6af5d65a9757de15cf3dbc52ce",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/railway-postage-stamp.webp",
+    "bytes": 76954,
+    "sha256": "bcbf7ffee948589049e1fbcff4986f3e9973286f7a6ff0d72a65b1906fdc9e5f",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/stamp-boba.webp",
+    "bytes": 13392,
+    "sha256": "4e1d141a0d8f2b874282e81d6eb14de556d446e8a17d09d54bb5aaf7b9668812",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/stamp-island.webp",
+    "bytes": 13912,
+    "sha256": "ff4d06d2d796889257b3f637a39a39fe602f4dd5d83da44e7a65fc857e065d52",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/stamp-mountain.webp",
+    "bytes": 13698,
+    "sha256": "f6c94aee4c6fe8613d9fa33220aab28490f4db4d61329157a60f465302e5ae21",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/stamp-paw.webp",
+    "bytes": 11262,
+    "sha256": "34ab954fc4a11b0906b2a6ea5575bf37dc6f88efa89cc4d97bd10a88357427e9",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/stamp-telescope.webp",
+    "bytes": 13464,
+    "sha256": "872bf5c00094b2adea5e408556a47f7184dff115710bf122d35ce9ec68979be7",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/stamp-temple.webp",
+    "bytes": 14346,
+    "sha256": "642031652563195270c5739cfa6bf375c0ad5615cbc86d1003a0189da257e23e",
+    "identical_to": null
+  },
+  {
+    "path": "02-salvaged-candidates/stamp-torii.webp",
+    "bytes": 13796,
+    "sha256": "304b6c5b880024ed9f5f32af6693c458f6269f3f5a3b1625d78463cabf52412a",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/00-a_beautifully_detailed_hand_painted_watercolor_il.png",
+    "bytes": 3255486,
+    "sha256": "1ddd0feaf66a23200732c938e82aec9c7c0e19d5bbefeb23c7b76b3c47e2d43b",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/01-a_clean_high_quality_game_illustration_asset_shee.png",
+    "bytes": 2161851,
+    "sha256": "421ced0546784cb5570cbc6fd7b5f9b99873061a6aa6f55f6c83bb338a0c2de2",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/02-a_clean_png_like_illustration_scene_on_a_transpare.png",
+    "bytes": 2039288,
+    "sha256": "81bb9fc7df13f975d7a1b1e23035ec4054f215dde0abdf42eceb21031631cd3b",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/03-a_clean_png_style_transparent_background_asset_set.png",
+    "bytes": 2493970,
+    "sha256": "b982e1e7863d25b5e79d73c0a04d3fd5373abf948d6d2225c2d5cceb1294dc9e",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/04-a_clean_png_style_transparent_background_illustrat.png",
+    "bytes": 2299165,
+    "sha256": "a1d2a02ffa4892b1f53fa8f616b3be1766719d9b0fa9cb35b1de2d8f1af26f8a",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/05-a_clean_transparent_background_illustration_sheet.png",
+    "bytes": 1911219,
+    "sha256": "88f64d1fe5ee2fbaa53c1cf16ef1202dcaca5a0b57abad4797e85bb585f067ef",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/06-a_clean_transparent_background_png_style_image_com.png",
+    "bytes": 1123482,
+    "sha256": "0e454c0dc80b5f52367352442e4a15ef0c51d4130c9a20525239da7fc7ed799e",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/07-a_clean_transparent_background_sprite_sheet_illust.png",
+    "bytes": 1961493,
+    "sha256": "e98533f1cfd75799e74a89fb4eb10b73e61894f4aecb827f1adbd602acba055d",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/08-a_clean_transparent_png_sprite_sheet_on_a_checkerb.png",
+    "bytes": 2238175,
+    "sha256": "8bbb96e43052cff24812897508b8ec95f64682f3d4a143947f77b1f9093981b4",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/09-a_cohesive_illustrated_asset_sheet_collage_in_wa.png",
+    "bytes": 3040867,
+    "sha256": "668c8284fc403868b2867a8a6817540e9d4b2e8a09e7706728f4376faef53174",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/10-a_detailed_clean_illustrated_asset_sheet_in_warm.png",
+    "bytes": 3574234,
+    "sha256": "5f3c4f8896eb3d11fae1e9c73080094a6e394e00416e52f82e8769e84f280292",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/11-a_detailed_clean_png_style_illustration_a_single.png",
+    "bytes": 1995175,
+    "sha256": "240b40d40450e7a794c88dfd5d0bb2091f79ee1ddb40b3895cad45caaacc9307",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/12-a_detailed_cohesive_watercolor_styled_game_asset.png",
+    "bytes": 2833991,
+    "sha256": "2c2038b02999dc48e6e5cd0c24759243b69820402038ad90eba3b1ff6398abd1",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/13-a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "bytes": 3682307,
+    "sha256": "46080a5738f1440e3a7ac93d941542b8d7c5d1263703056d8b663084fd5f0f7e",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/14-a_detailed_warm_watercolor_hand_painted_illustrat.png",
+    "bytes": 3373128,
+    "sha256": "9a7d7dfbc712916d90dec7e25e501963501504cebc2461da3cb5122a636e5553",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/15-a_detailed_watercolor_style_background_scene_for_a.png",
+    "bytes": 3052067,
+    "sha256": "db0bce03af07f236b47b1b449826eb886b38d6d4872c28526880968181209ea1",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/16-a_high_resolution_watercolor_style_illustration_of.png",
+    "bytes": 1491894,
+    "sha256": "8fc1ab32fdfb2dd1ef054f080c8770a75414098912cd60aa84920f4f8e8094af",
+    "identical_to": null
+  },
+  {
+    "path": "03-original-source-archive/17-a_standalone_watercolor_style_illustration_of_an_o.png",
+    "bytes": 2735450,
+    "sha256": "f73cf97e2397fb1985b46d38a3dea33531c1bb20b91014838dde39d21275ea83",
+    "identical_to": null
+  },
+  {
+    "path": "04-design-references/Sage Green Pawprint Journal.png",
+    "bytes": 1823377,
+    "sha256": "d9f6e662f324b11cc52c677f1c497eea827fb1c292536dc75751417eae6a7556",
+    "identical_to": null
+  },
+  {
+    "path": "04-design-references/Watercolor Travel Journal Page.png",
+    "bytes": 2504227,
+    "sha256": "ad8e071d69ae47b26795be0df93a5b63555b5e261950356f0d9e86c6807848d0",
+    "identical_to": null
+  },
+  {
+    "path": "04-design-references/bilingual_pawradise_travel_journal_ui.png",
+    "bytes": 2824760,
+    "sha256": "ff6339f46a6be24555249cd5cee3c7a90716d15a177da9e9051f417210b9ac9b",
+    "identical_to": null
+  },
+  {
+    "path": "04-design-references/image(20261129-034429).png",
+    "bytes": 2257813,
+    "sha256": "6a680baad5fbea3c99b999a9391db1a71efb60b720fe59d0011c8230a08d46fd",
+    "identical_to": null
+  },
+  {
+    "path": "04-design-references/pawradise_travel_dock_scrapbook.png",
+    "bytes": 3057307,
+    "sha256": "1803c1e310176bcff6af73f9a7eb90bc349b75d420a33d7b5d6c49c9a12ee585",
+    "identical_to": null
+  },
+  {
+    "path": "04-design-references/review_contact.jpg",
+    "bytes": 236272,
+    "sha256": "1dea1bede0cc02c0e4fc31c5ab731eadfd08cf228399aafbea93ac6d136f3f38",
+    "identical_to": null
+  },
+  {
+    "path": "README.txt",
+    "bytes": 1734,
+    "sha256": "ff6373251adfd6be21358546248f49a22f3d7efefb7832d1c44c1a52d1c1176f",
+    "identical_to": null
+  },
+  {
+    "path": "salvage-manifest.json",
+    "bytes": 8638,
+    "sha256": "a7a6c9694d37de98e6eb844a716c1ea1083827808e49b74b0dfed3bbf8b46abd",
+    "identical_to": null
+  },
+  {
+    "path": "salvage-preview.jpg",
+    "bytes": 106124,
+    "sha256": "778d520f3b8a206134fb27f61a73d4620a490fc0892ad19c1b4f34a9c23a172c",
+    "identical_to": null
+  },
+  {
+    "path": "source-review.csv",
+    "bytes": 6456,
+    "sha256": "c663b0593b9131809b4ab4e81a6c76b72ccee75a01f0d3824e1924b935701c04",
+    "identical_to": null
+  },
+  {
+    "path": "source-review.json",
+    "bytes": 8295,
+    "sha256": "54310445e432e77552b7e911b96ab89efcc0eb8a80e545c60cda20942c6c1991",
+    "identical_to": null
+  }
+]

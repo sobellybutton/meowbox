@@ -1,0 +1,11 @@
+{
+  "name": "entrance-title-portrait.webp",
+  "source": "a_detailed_watercolor_style_background_scene_for_a.png",
+  "sha256": "164b888a7b932835e0a98240d684c4a8d5750824aef455ff86c0a3e4c04fb6b0",
+  "width": 1053,
+  "height": 1493,
+  "bytes": 359260,
+  "status": "candidate; not integrated or render-tested",
+  "placement": "Title screen only. Keep existing station and gateway gameplay art.",
+  "layout_notes": "Use aspect-preserving cover; top open sky is the title safe area, but test contrast and crop at native mobile sizes. Start control in lower safe area with live text and contrast backing as required. No text baked into artwork. Do not change gameplay paths or station geometry."
+}

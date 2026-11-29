@@ -1,0 +1,306 @@
+[
+  {
+    "path": "02-salvaged-candidates/paw-coin-alternate.webp",
+    "source": "a_cohesive_illustrated_asset_sheet_collage_in_wa.png",
+    "source_crop": [
+      265,
+      44,
+      434,
+      220
+    ],
+    "size": [
+      160,
+      166
+    ],
+    "sha256": "c062cd579ea3a187c59c7e3c38c08f0a837d7e6af5d65a9757de15cf3dbc52ce",
+    "workstream": "UX-COHESION-01",
+    "usage": "HUD balance icon candidate; compare with current coin before adoption",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/passport-rubber-stamp.webp",
+    "source": "a_cohesive_illustrated_asset_sheet_collage_in_wa.png",
+    "source_crop": [
+      855,
+      28,
+      1030,
+      234
+    ],
+    "size": [
+      160,
+      195
+    ],
+    "sha256": "e0fa040e428274f21872015bd1a14b47abadbaab7fa8725615be99970a74796f",
+    "workstream": "UX-01",
+    "usage": "Physical stamp animation prop; check existing stamp artwork",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/railway-postage-stamp.webp",
+    "source": "a_cohesive_illustrated_asset_sheet_collage_in_wa.png",
+    "source_crop": [
+      1054,
+      12,
+      1330,
+      249
+    ],
+    "size": [
+      272,
+      232
+    ],
+    "sha256": "bcbf7ffee948589049e1fbcff4986f3e9973286f7a6ff0d72a65b1906fdc9e5f",
+    "workstream": "UX-01",
+    "usage": "Memories or travel album decoration; not a real earned reward",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/stamp-paw.webp",
+    "source": "a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "source_crop": [
+      778,
+      755,
+      865,
+      852
+    ],
+    "size": [
+      89,
+      87
+    ],
+    "sha256": "34ab954fc4a11b0906b2a6ea5575bf37dc6f88efa89cc4d97bd10a88357427e9",
+    "workstream": "UX-01",
+    "usage": "General passport stamp design",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/stamp-torii.webp",
+    "source": "a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "source_crop": [
+      866,
+      754,
+      960,
+      855
+    ],
+    "size": [
+      99,
+      98
+    ],
+    "sha256": "304b6c5b880024ed9f5f32af6693c458f6269f3f5a3b1625d78463cabf52412a",
+    "workstream": "UX-01",
+    "usage": "Fortune Valley stamp",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/stamp-temple.webp",
+    "source": "a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "source_crop": [
+      960,
+      754,
+      1053,
+      855
+    ],
+    "size": [
+      98,
+      97
+    ],
+    "sha256": "642031652563195270c5739cfa6bf375c0ad5615cbc86d1003a0189da257e23e",
+    "workstream": "UX-01",
+    "usage": "Temple milestone stamp",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/stamp-island.webp",
+    "source": "a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "source_crop": [
+      1054,
+      754,
+      1140,
+      855
+    ],
+    "size": [
+      94,
+      96
+    ],
+    "sha256": "ff4d06d2d796889257b3f637a39a39fe602f4dd5d83da44e7a65fc857e065d52",
+    "workstream": "UX-01",
+    "usage": "Lazy Island stamp",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/stamp-boba.webp",
+    "source": "a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "source_crop": [
+      1141,
+      754,
+      1227,
+      855
+    ],
+    "size": [
+      94,
+      96
+    ],
+    "sha256": "4e1d141a0d8f2b874282e81d6eb14de556d446e8a17d09d54bb5aaf7b9668812",
+    "workstream": "UX-01",
+    "usage": "Munch & Play stamp",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/stamp-telescope.webp",
+    "source": "a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "source_crop": [
+      1228,
+      754,
+      1319,
+      855
+    ],
+    "size": [
+      95,
+      97
+    ],
+    "sha256": "872bf5c00094b2adea5e408556a47f7184dff115710bf122d35ce9ec68979be7",
+    "workstream": "UX-01",
+    "usage": "Discovery Station stamp",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/stamp-mountain.webp",
+    "source": "a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "source_crop": [
+      1320,
+      754,
+      1408,
+      855
+    ],
+    "size": [
+      94,
+      97
+    ],
+    "sha256": "f6c94aee4c6fe8613d9fa33220aab28490f4db4d61329157a60f465302e5ae21",
+    "workstream": "UX-01",
+    "usage": "Scenic travel stamp",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/blank-taped-heading.webp",
+    "source": "a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "source_crop": [
+      278,
+      896,
+      568,
+      959
+    ],
+    "size": [
+      288,
+      70
+    ],
+    "sha256": "d28af68db9827bf421fcb838687c8c479e0e60f326e606e80f892feedd193630",
+    "workstream": "UX-COHESION-01",
+    "usage": "Live bilingual heading overlay",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/blank-photo-mount-clip.webp",
+    "source": "a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "source_crop": [
+      580,
+      886,
+      710,
+      1015
+    ],
+    "size": [
+      124,
+      125
+    ],
+    "sha256": "6ec3ed3e9f62dac2f4bd2aa550c281c1b27cff3f38897ef79b6f9d36314cc684",
+    "workstream": "UX-COHESION-01",
+    "usage": "Photo mount for actual memories; existing photo covers centre",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/blank-photo-mount.webp",
+    "source": "a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "source_crop": [
+      711,
+      890,
+      817,
+      1005
+    ],
+    "size": [
+      106,
+      115
+    ],
+    "sha256": "f4641d3ba190312b2b5ecadbe189b331e2b17d9c60a32e0904e4a3ec3cc8b0d9",
+    "workstream": "UX-COHESION-01",
+    "usage": "Photo mount for actual memories",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/blank-scalloped-stamp-frame.webp",
+    "source": "a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "source_crop": [
+      821,
+      895,
+      920,
+      1005
+    ],
+    "size": [
+      100,
+      103
+    ],
+    "sha256": "d136261f39cbf95f8bad9d7b254314bb7dd07a9cce64483d83e4f3b731387bcf",
+    "workstream": "UX-COHESION-01",
+    "usage": "Frame for actual destination art",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/blank-taped-note.webp",
+    "source": "a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "source_crop": [
+      925,
+      893,
+      1029,
+      1005
+    ],
+    "size": [
+      102,
+      106
+    ],
+    "sha256": "a981c6e74343abc6b25116da84dde35741e6b95686a3f13915c10ba744dab282",
+    "workstream": "UX-COHESION-01",
+    "usage": "Live short diary text overlay",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  },
+  {
+    "path": "02-salvaged-candidates/blank-hanging-tag.webp",
+    "source": "a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "source_crop": [
+      1033,
+      885,
+      1108,
+      1006
+    ],
+    "size": [
+      69,
+      122
+    ],
+    "sha256": "9267f657e74c13ea5d2dba1e13adfbcc2a975515acd45c6d759834d046c51037",
+    "workstream": "UX-COHESION-01",
+    "usage": "Collection label with live text; sparse floral detail",
+    "status": "salvaged candidate; compare with existing repository art; not integrated",
+    "native_resolution": true
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "workstream": "UX-COHESION-01 / UX-01",
+  "date": "2026-11-29",
+  "assets": [
+    {
+      "file": "settings-cog.webp",
+      "proposed_path": "assets/visual/staging/2026-11-29-interface/settings-cog.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "b6d329554cc5822d7fd8454573015012f0357ae4709b5bb49aaf8ac7a5352655",
+      "status": "processed candidate; requires live HUD integration and rendered acceptance",
+      "placement": "Replace existing settings gear artwork only; retain existing accessible button and settings behavior; do not stack old icon or additional box. Render 32\u201336 CSS px inside 44px minimum target; use existing safe-area placement."
+    }
+  ],
+  "source": "new isolated illustration; existing interface staging manifest records settings cog as missing",
+  "excluded": "No new journal, portrait or other prop artwork in this batch. Previous invalid composites excluded."
+}

@@ -1,0 +1,50 @@
+{
+  "batch": 8,
+  "status": "prepared candidate, not integrated",
+  "source": "new generated open spread; existing portrait journal page and closed cover retained",
+  "assets": [
+    {
+      "path": "journal-open-landscape.webp",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "bytes": 321750,
+      "sha256": "47a677a0297d8d6e7a8f460268b9ee58c165d8c72bf08aec0d52909359b2107e",
+      "alpha": true,
+      "safe_content_rects_px": {
+        "left": [
+          145,
+          155,
+          710,
+          825
+        ],
+        "right": [
+          825,
+          155,
+          1390,
+          825
+        ]
+      },
+      "spine_x_px": 765,
+      "notes": "Use native aspect ratio with live bilingual HTML content. Safe rectangles are provisional and require device testing. Page turn/open animation not included."
+    }
+  ],
+  "reference_only": [
+    {
+      "path": "four-section-layout-reference.jpg",
+      "notes": "Unexpected output from handoff generation. Retain as four-section layout reference only. No baked text, icons, sample stats, characters, or artwork from it are approved runtime assets."
+    }
+  ],
+  "existing_reuse": [
+    "journal-page-portrait.webp (Batch 07)",
+    "Sage Green Pawprint Journal.png",
+    "existing back/forward navigation art (Batch 02)",
+    "existing map, room, item and memory artwork"
+  ],
+  "open": [
+    "physical cover and page turn motion",
+    "actual phone and desktop integration",
+    "four original traveller paper receive/handoff poses"
+  ]
+}

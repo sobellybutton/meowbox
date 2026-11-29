@@ -1,0 +1,1 @@
+Batch 09: two matching isolated leaf layers recovered from Batch 08. No new image-generation credit used. See manifest for source rectangles and hinge. The QA preview is not runtime art. Opening cover and actual interactive animation are not included.

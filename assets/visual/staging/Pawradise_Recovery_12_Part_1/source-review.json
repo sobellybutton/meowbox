@@ -1,0 +1,128 @@
+[
+  {
+    "source": "a_beautifully_detailed_hand_painted_watercolor_il.png",
+    "archive_path": "03-original-source-archive/00-a_beautifully_detailed_hand_painted_watercolor_il.png",
+    "classification": "reference-only",
+    "review": "Two stacked landscape scenes; top and bottom could serve as cropped concept art, but not a seamless mobile background. Existing full railway title candidate preferred.",
+    "sha256": "1ddd0feaf66a23200732c938e82aec9c7c0e19d5bbefeb23c7b76b3c47e2d43b"
+  },
+  {
+    "source": "a_clean_high_quality_game_illustration_asset_shee.png",
+    "archive_path": "03-original-source-archive/01-a_clean_high_quality_game_illustration_asset_shee.png",
+    "classification": "archive-only",
+    "review": "Generic dark fantasy environment/UI board, incompatible art direction and heavily duplicated generic props. No production use recommended.",
+    "sha256": "421ced0546784cb5570cbc6fd7b5f9b99873061a6aa6f55f6c83bb338a0c2de2"
+  },
+  {
+    "source": "a_clean_png_like_illustration_scene_on_a_transpare.png",
+    "archive_path": "03-original-source-archive/02-a_clean_png_like_illustration_scene_on_a_transpare.png",
+    "classification": "alternate-only",
+    "review": "Six coherent floral koi feed variants; usable if selected set fails matching, but duplicates Batch 03. Do not import both.",
+    "sha256": "81bb9fc7df13f975d7a1b1e23035ec4054f215dde0abdf42eceb21031631cd3b"
+  },
+  {
+    "source": "a_clean_png_style_transparent_background_asset_set.png",
+    "archive_path": "03-original-source-archive/03-a_clean_png_style_transparent_background_asset_set.png",
+    "classification": "alternate-only",
+    "review": "Simpler avatar ring and paired arrows; usable alternative to Batch 02, with background haze cleanup required.",
+    "sha256": "b982e1e7863d25b5e79d73c0a04d3fd5373abf948d6d2225c2d5cceb1294dc9e"
+  },
+  {
+    "source": "a_clean_png_style_transparent_background_illustrat.png",
+    "archive_path": "03-original-source-archive/04-a_clean_png_style_transparent_background_illustrat.png",
+    "classification": "prepared-source",
+    "review": "Seated writing for players 2 and 3; Batch 04 contains accepted crop candidates. Ready and finish nearly identical.",
+    "sha256": "a1d2a02ffa4892b1f53fa8f616b3be1766719d9b0fa9cb35b1de2d8f1af26f8a"
+  },
+  {
+    "source": "a_clean_transparent_background_illustration_sheet.png",
+    "archive_path": "03-original-source-archive/05-a_clean_transparent_background_illustration_sheet.png",
+    "classification": "prepared-source",
+    "review": "Six koi feed objects already extracted in Batch 03.",
+    "sha256": "88f64d1fe5ee2fbaa53c1cf16ef1202dcaca5a0b57abad4797e85bb585f067ef"
+  },
+  {
+    "source": "a_clean_transparent_background_png_style_image_com.png",
+    "archive_path": "03-original-source-archive/06-a_clean_transparent_background_png_style_image_com.png",
+    "classification": "prepared-source",
+    "review": "Avatar frame and arrow set already extracted in Batch 02.",
+    "sha256": "0e454c0dc80b5f52367352442e4a15ef0c51d4130c9a20525239da7fc7ed799e"
+  },
+  {
+    "source": "a_clean_transparent_background_sprite_sheet_illust.png",
+    "archive_path": "03-original-source-archive/07-a_clean_transparent_background_sprite_sheet_illust.png",
+    "classification": "prepared-source",
+    "review": "Eight wave frames already extracted in Batch 05.",
+    "sha256": "e98533f1cfd75799e74a89fb4eb10b73e61894f4aecb827f1adbd602acba055d"
+  },
+  {
+    "source": "a_clean_transparent_png_sprite_sheet_on_a_checkerb.png",
+    "archive_path": "03-original-source-archive/08-a_clean_transparent_png_sprite_sheet_on_a_checkerb.png",
+    "classification": "prepared-source",
+    "review": "Eight sit/stand frames already extracted in Batch 06.",
+    "sha256": "8bbb96e43052cff24812897508b8ec95f64682f3d4a143947f77b1f9093981b4"
+  },
+  {
+    "source": "a_cohesive_illustrated_asset_sheet_collage_in_wa.png",
+    "archive_path": "03-original-source-archive/09-a_cohesive_illustrated_asset_sheet_collage_in_wa.png",
+    "classification": "partial-salvage",
+    "review": "Coin, stamp tool and rail postage illustration extracted. Other recognizable shrine, animal, food and ambient pieces are possible alternates, but largely overlap existing props; pond and bench have baked scenery, fish and contact geometry.",
+    "sha256": "668c8284fc403868b2867a8a6817540e9d4b2e8a09e7706728f4376faef53174"
+  },
+  {
+    "source": "a_detailed_clean_illustrated_asset_sheet_in_warm.png",
+    "archive_path": "03-original-source-archive/10-a_detailed_clean_illustrated_asset_sheet_in_warm.png",
+    "classification": "reference-only",
+    "review": "Fortune Valley choreography: purification, incense, bell, sticks, blocks, slips, wish hanging, coin toss, deer feeding, consultation, Tarot, tea. Baked scenery and partial bodies prevent extracting the intended isolated handover sprites; bottom strip repeats existing props.",
+    "sha256": "5f3c4f8896eb3d11fae1e9c73080094a6e394e00416e52f82e8769e84f280292"
+  },
+  {
+    "source": "a_detailed_clean_png_style_illustration_a_single.png",
+    "archive_path": "03-original-source-archive/11-a_detailed_clean_png_style_illustration_a_single.png",
+    "classification": "alternate-only",
+    "review": "Ornate single portrait ring; usable after haze cleanup if simpler existing frame unsuitable; no need to import a second frame now.",
+    "sha256": "240b40d40450e7a794c88dfd5d0bb2091f79ee1ddb40b3895cad45caaacc9307"
+  },
+  {
+    "source": "a_detailed_cohesive_watercolor_styled_game_asset.png",
+    "archive_path": "03-original-source-archive/12-a_detailed_cohesive_watercolor_styled_game_asset.png",
+    "classification": "reference-only",
+    "review": "HUD and temple sheet: envelope, bag, icons, ticket, signs and props mostly overlap existing assets; decorative dialogue surround may guide styling, not necessary as a large baked panel.",
+    "sha256": "2c2038b02999dc48e6e5cd0c24759243b69820402038ad90eba3b1ff6398abd1"
+  },
+  {
+    "source": "a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "archive_path": "03-original-source-archive/13-a_detailed_illustrated_ui_asset_sheet_for_pawradis.png",
+    "classification": "partial-salvage",
+    "review": "Four-section dock design reference retained; seven stamp designs and six blank mounts/labels extracted. Baked bilingual headings, dummy counts and static home preview must not ship as UI.",
+    "sha256": "46080a5738f1440e3a7ac93d941542b8d7c5d1263703056d8b663084fd5f0f7e"
+  },
+  {
+    "source": "a_detailed_warm_watercolor_hand_painted_illustrat.png",
+    "archive_path": "03-original-source-archive/14-a_detailed_warm_watercolor_hand_painted_illustrat.png",
+    "classification": "reference-only",
+    "review": "Garden/temple sheet: shrine gates, bell, basin, incense, slips, bench, lantern and koi pond are recognizable but overlap existing candidates; baked water/fish and foliage unsuitable as independent animation layers. Compass and wind chime are possible alternatives only.",
+    "sha256": "9a7d7dfbc712916d90dec7e25e501963501504cebc2461da3cb5122a636e5553"
+  },
+  {
+    "source": "a_detailed_watercolor_style_background_scene_for_a.png",
+    "archive_path": "03-original-source-archive/15-a_detailed_watercolor_style_background_scene_for_a.png",
+    "classification": "prepared-source",
+    "review": "Single railway landscape already optimized in Batch 11 for title candidate.",
+    "sha256": "db0bce03af07f236b47b1b449826eb886b38d6d4872c28526880968181209ea1"
+  },
+  {
+    "source": "a_high_resolution_watercolor_style_illustration_of.png",
+    "archive_path": "03-original-source-archive/16-a_high_resolution_watercolor_style_illustration_of.png",
+    "classification": "prepared-source",
+    "review": "Settings cog already extracted in Batch 01; compare to existing GitHub settings sprite before adoption.",
+    "sha256": "8fc1ab32fdfb2dd1ef054f080c8770a75414098912cd60aa84920f4f8e8094af"
+  },
+  {
+    "source": "a_standalone_watercolor_style_illustration_of_an_o.png",
+    "archive_path": "03-original-source-archive/17-a_standalone_watercolor_style_illustration_of_an_o.png",
+    "classification": "prepared-source",
+    "review": "Blank open journal prepared in Batch 08 and turning page layers derived in Batch 09.",
+    "sha256": "f73cf97e2397fb1985b46d38a3dea33531c1bb20b91014838dde39d21275ea83"
+  }
+]

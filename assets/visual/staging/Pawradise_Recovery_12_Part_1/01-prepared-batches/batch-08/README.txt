@@ -1,0 +1,1 @@
+One reusable blank landscape spread for Journey, Memories, Collectibles and Home. Use dynamic localized text, actual player data, existing images and visible swipe arrows. Reference only: four-section layout illustration. No screenshots as runtime UI.

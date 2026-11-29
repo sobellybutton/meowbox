@@ -1,0 +1,1 @@
+Reuse one illustrated journal page for all four scrapbook sections. Preserve aspect ratio and keep content within the page interior. Render real text and game data independently. The JPEG is a design reference only, never a runtime background. Existing journal cover and item artwork are not duplicated. Design recorded on PR #198, commit ad7fd4f.

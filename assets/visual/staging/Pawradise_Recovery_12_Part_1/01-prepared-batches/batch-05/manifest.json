@@ -1,0 +1,185 @@
+{
+  "batch": 5,
+  "workstreams": [
+    "ART-02",
+    "ENT-01"
+  ],
+  "source_sha256": "e98533f1cfd75799e74a89fb4eb10b73e61894f4aecb827f1adbd602acba055d",
+  "status": "staged candidates only; match native identity, scale and feet in gameplay before activation",
+  "notes": [
+    "One atlas; no alternate versions retained.",
+    "First and second gestures show different hand angles, not a complete raise/lower animation. Use existing idle art for entry and return only after verifying identity and scale.",
+    "Both poses contain painted hands, no additional waving hand overlay. Foot anchor estimated by median of lowest 20 opaque rows.",
+    "Candidate body proportions and accessories differ slightly from original map sprites, particularly skirt length for player 0. Compare before runtime use."
+  ],
+  "assets": [
+    {
+      "file": "player-0-wave-0.webp",
+      "player": 0,
+      "frame": 0,
+      "size": [
+        320,
+        384
+      ],
+      "foot_anchor": [
+        160,
+        362
+      ],
+      "alpha_bounds": [
+        77,
+        29,
+        230,
+        365
+      ],
+      "sha256": "4647cc64d3aa621cff035b061cf8094cd05e7083dc648b99e2e42429724cb780",
+      "bytes": 27010
+    },
+    {
+      "file": "player-0-wave-1.webp",
+      "player": 0,
+      "frame": 1,
+      "size": [
+        320,
+        384
+      ],
+      "foot_anchor": [
+        160,
+        362
+      ],
+      "alpha_bounds": [
+        65,
+        28,
+        230,
+        365
+      ],
+      "sha256": "6c27863a08a8dd6b07d0edf7a7cc4f8fb56f7db1326d01b81f67389d637e2015",
+      "bytes": 27788
+    },
+    {
+      "file": "player-1-wave-0.webp",
+      "player": 1,
+      "frame": 0,
+      "size": [
+        320,
+        384
+      ],
+      "foot_anchor": [
+        160,
+        362
+      ],
+      "alpha_bounds": [
+        76,
+        28,
+        211,
+        364
+      ],
+      "sha256": "83d7b6bbac5f8b0454f53bf331af6497b4ce5fa94acddbae6f5543849e861eff",
+      "bytes": 25886
+    },
+    {
+      "file": "player-1-wave-1.webp",
+      "player": 1,
+      "frame": 1,
+      "size": [
+        320,
+        384
+      ],
+      "foot_anchor": [
+        160,
+        362
+      ],
+      "alpha_bounds": [
+        60,
+        28,
+        211,
+        364
+      ],
+      "sha256": "3deb739fc50adb58104f9a1ad5306bcb03fbc2012089f93a287a4b214d8871ac",
+      "bytes": 26556
+    },
+    {
+      "file": "player-2-wave-0.webp",
+      "player": 2,
+      "frame": 0,
+      "size": [
+        320,
+        384
+      ],
+      "foot_anchor": [
+        160,
+        362
+      ],
+      "alpha_bounds": [
+        76,
+        28,
+        227,
+        364
+      ],
+      "sha256": "0941fae64b0b4a96383c64d6f4fa0f0a78da9024bdc71384946a7c51a4a9f34b",
+      "bytes": 25272
+    },
+    {
+      "file": "player-2-wave-1.webp",
+      "player": 2,
+      "frame": 1,
+      "size": [
+        320,
+        384
+      ],
+      "foot_anchor": [
+        160,
+        362
+      ],
+      "alpha_bounds": [
+        67,
+        28,
+        228,
+        364
+      ],
+      "sha256": "66d6faa5071caba3f03f60659eb2f5a491ac5d24b7ce0fb45534afe63843060e",
+      "bytes": 25828
+    },
+    {
+      "file": "player-3-wave-0.webp",
+      "player": 3,
+      "frame": 0,
+      "size": [
+        320,
+        384
+      ],
+      "foot_anchor": [
+        160,
+        362
+      ],
+      "alpha_bounds": [
+        75,
+        28,
+        216,
+        364
+      ],
+      "sha256": "9cc6be0cf8e70838750723b3ab358b899a8f5d752a5b0956c78f66c4a60d61fa",
+      "bytes": 26508
+    },
+    {
+      "file": "player-3-wave-1.webp",
+      "player": 3,
+      "frame": 1,
+      "size": [
+        320,
+        384
+      ],
+      "foot_anchor": [
+        160,
+        362
+      ],
+      "alpha_bounds": [
+        56,
+        28,
+        215,
+        364
+      ],
+      "sha256": "ee646e75e77865eafc67ced1f87189be538331c2c62f6766fb4e58addac7711b",
+      "bytes": 27386
+    }
+  ]
+}

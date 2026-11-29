@@ -1,0 +1,56 @@
+{
+  "assets": [
+    {
+      "file": "avatar-frame.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 44458,
+      "sha256": "0d2256f39bf87813ea97f24b7f376403542181df5fe581b0a33cce11d25ca31e",
+      "alpha_bounds": [
+        19,
+        10,
+        237,
+        246
+      ],
+      "source_cell": 0,
+      "status": "staged candidate, not runtime verified"
+    },
+    {
+      "file": "journal-back.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 50650,
+      "sha256": "4644813d11de3def03301a5410943f01c32a25e4d165d7d885e4987386e43dfc",
+      "alpha_bounds": [
+        10,
+        29,
+        246,
+        226
+      ],
+      "source_cell": 1,
+      "status": "staged candidate, not runtime verified"
+    },
+    {
+      "file": "journal-forward.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 49792,
+      "sha256": "9cb38bb052829984348eafa6f830cfb739be1f585d757970289484109f411473",
+      "alpha_bounds": [
+        10,
+        30,
+        246,
+        226
+      ],
+      "source_cell": 2,
+      "status": "staged candidate, not runtime verified"
+    }
+  ],
+  "source": "first generated transparent three-cell atlas; other outputs excluded",
+  "placement": {
+    "avatar-frame": "Overlay on existing clipped avatar; verify actual portrait aperture alignment; keep profile control accessible.",
+    "journal-back": "Existing back or previous-page control only; preserve action semantics.",
+    "journal-forward": "Existing next-page control only; preserve action semantics."
+  },
+  "limitations": "Not integrated. Frame decorations may require in-game scale adjustment; arrows are candidates, not proof no prior arrow exists. Do not add new controls solely to use art."
+}

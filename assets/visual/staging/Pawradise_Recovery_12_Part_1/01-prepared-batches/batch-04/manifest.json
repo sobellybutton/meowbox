@@ -1,0 +1,85 @@
+{
+  "batch": 4,
+  "source_sha256": "a1d2a02ffa4892b1f53fa8f616b3be1766719d9b0fa9cb35b1de2d8f1af26f8a",
+  "confirmed_gap": "assets/visual/staging/2026-11-28-traveller-writing/manifest.json: players 2 and 3 seated writing",
+  "assets": [
+    {
+      "file": "player-2-seated-writing-ready.webp",
+      "player": 2,
+      "pose": "seated-writing-ready",
+      "size": [
+        384,
+        440
+      ],
+      "alpha_bounds": [
+        82,
+        40,
+        302,
+        424
+      ],
+      "nominal_floor_y": 424,
+      "sha256": "d5a4932061694e34c60df4926bccdbe0d78b1a9d8bd90c98e395f1f9985016bd",
+      "status": "staged candidate, not integrated",
+      "note": "Ready pose, no furniture. Seat contact must be calibrated; no claim of animation."
+    },
+    {
+      "file": "player-2-seated-writing-contact.webp",
+      "player": 2,
+      "pose": "seated-writing-contact",
+      "size": [
+        384,
+        440
+      ],
+      "alpha_bounds": [
+        87,
+        43,
+        296,
+        424
+      ],
+      "nominal_floor_y": 424,
+      "sha256": "fc7ce3f03d523de70d79411b68745d2c279478d4fc3d9969604f3067e258d983",
+      "status": "staged candidate, not integrated",
+      "note": "Identity compared to original front sprite; desk, chair, scale and seat/hand anchors require in-game calibration. Writing contact has baked pen; do not render a duplicate pen."
+    },
+    {
+      "file": "player-3-seated-writing-ready.webp",
+      "player": 3,
+      "pose": "seated-writing-ready",
+      "size": [
+        384,
+        440
+      ],
+      "alpha_bounds": [
+        78,
+        29,
+        305,
+        424
+      ],
+      "nominal_floor_y": 424,
+      "sha256": "414b98b26ebbeaba82d27e82287e85f0478357bdb145681d474fc4592125f891",
+      "status": "staged candidate, not integrated",
+      "note": "Ready pose, no furniture. Seat contact must be calibrated; no claim of animation."
+    },
+    {
+      "file": "player-3-seated-writing-contact.webp",
+      "player": 3,
+      "pose": "seated-writing-contact",
+      "size": [
+        384,
+        440
+      ],
+      "alpha_bounds": [
+        83,
+        32,
+        300,
+        424
+      ],
+      "nominal_floor_y": 424,
+      "sha256": "953f77eb4221fecab4bfd4683de3cb69d49bee6c71799d18eba91ce29c9d7b0e",
+      "status": "staged candidate, not integrated",
+      "note": "Identity compared to original front sprite; desk, chair, scale and seat/hand anchors require in-game calibration. Writing contact has baked pen; do not render a duplicate pen."
+    }
+  ],
+  "excluded": "Third cell in each row is near duplicate of ready; discarded. Koi cycle generation off-brief and rejected.",
+  "integration": "Retain original identities and existing player 0/1 artwork. Use only after matching seat, wrist/pen, head size and ground anchors in native room. Not a complete animation."
+}

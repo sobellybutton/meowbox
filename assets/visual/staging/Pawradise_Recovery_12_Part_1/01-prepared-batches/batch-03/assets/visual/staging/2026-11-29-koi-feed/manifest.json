@@ -1,0 +1,160 @@
+{
+  "project": "Pawradise",
+  "batch": "03",
+  "workstream": "ROOM-02",
+  "source_register": "https://github.com/sobellybutton/meowbox/blob/main/assets/visual/staging/2026-11-28-project-art-b02/manifest.json",
+  "source_sha256": "88f64d1fe5ee2fbaa53c1cf16ef1202dcaca5a0b57abad4797e85bb585f067ef",
+  "notes": "One selected source set, alternate discarded. Optional koi feeding only; do not replace existing koi, pool, ritual props, avatar or backgrounds. Align ground and hand anchors, test apparent scale and alpha, water bounds, no duplicate props. No code or repository integration performed.",
+  "assets": [
+    {
+      "path": "koi-feed-jar-closed.webp",
+      "size": [
+        352,
+        320
+      ],
+      "alpha_bounds": [
+        28,
+        29,
+        230,
+        294
+      ],
+      "anchor": [
+        130,
+        294
+      ],
+      "source_anchor": [
+        235,
+        458
+      ],
+      "anchor_notes": "Ground contact, jar body center; keep same world pivot for both jar states.",
+      "sha256": "032a0e11dd87dc7a949546a3fa11afc652388a6fc64d3da431bac62a20cb971a",
+      "bytes": 81764,
+      "status": "candidate; visual runtime verification required"
+    },
+    {
+      "path": "koi-feed-jar-open.webp",
+      "size": [
+        352,
+        320
+      ],
+      "alpha_bounds": [
+        28,
+        32,
+        328,
+        294
+      ],
+      "anchor": [
+        130,
+        294
+      ],
+      "source_anchor": [
+        733,
+        479
+      ],
+      "anchor_notes": "Ground contact, jar body center; lid is baked into open state, not separately animated.",
+      "sha256": "42676c580993c67b1e8c743d5b82b0c1850364ad6ac661981c58e374bd53b091",
+      "bytes": 102328,
+      "status": "candidate; visual runtime verification required"
+    },
+    {
+      "path": "koi-scoop-empty.webp",
+      "size": [
+        352,
+        320
+      ],
+      "alpha_bounds": [
+        53,
+        17,
+        331,
+        271
+      ],
+      "anchor": [
+        298,
+        44
+      ],
+      "source_anchor": [
+        1450,
+        150
+      ],
+      "anchor_notes": "Provisional hand-grip pivot near handle tip; check actual character hand.",
+      "sha256": "ce248a3035e2aaf0a065ff847bde3c3488e2277a10bd760567f9e2b339de9c5f",
+      "bytes": 45104,
+      "status": "candidate; visual runtime verification required"
+    },
+    {
+      "path": "koi-scoop-filled.webp",
+      "size": [
+        352,
+        320
+      ],
+      "alpha_bounds": [
+        51,
+        19,
+        327,
+        253
+      ],
+      "anchor": [
+        298,
+        44
+      ],
+      "source_anchor": [
+        474,
+        632
+      ],
+      "anchor_notes": "Provisional hand-grip pivot; size normalized against empty scoop. Shape differs slightly; use discrete state switch.",
+      "sha256": "957f4150b4fc9c793426639809d8db05bff8790a43e7ff5c3146d135d5c76301",
+      "bytes": 44246,
+      "status": "candidate; visual runtime verification required"
+    },
+    {
+      "path": "koi-feed-portion.webp",
+      "size": [
+        256,
+        192
+      ],
+      "alpha_bounds": [
+        25,
+        29,
+        237,
+        167
+      ],
+      "anchor": [
+        128,
+        167
+      ],
+      "source_anchor": [
+        824,
+        913
+      ],
+      "anchor_notes": "Portion footprint; particle scale should match jar and scoop; no fixed game score.",
+      "sha256": "77c6bc546ed170e3e27a640c3c9a467a2a4527d611249ea022fee617996d7587",
+      "bytes": 28126,
+      "status": "candidate; visual runtime verification required"
+    },
+    {
+      "path": "koi-feed-pellet.webp",
+      "size": [
+        96,
+        96
+      ],
+      "alpha_bounds": [
+        16,
+        23,
+        82,
+        80
+      ],
+      "anchor": [
+        48,
+        80
+      ],
+      "source_anchor": [
+        1304,
+        836
+      ],
+      "anchor_notes": "Single particle ground/water contact; resize in gameplay to feed scale.",
+      "sha256": "b979550088b851fd94813d35e14e59fa04ed795ee46ea667bdcc3da32a3e7f71",
+      "bytes": 6642,
+      "status": "candidate; visual runtime verification required"
+    }
+  ]
+}

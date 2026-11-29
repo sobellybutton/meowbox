@@ -1,0 +1,213 @@
+{
+  "batch": 6,
+  "source_sha256": "8bbb96e43052cff24812897508b8ec95f64682f3d4a143947f77b1f9093981b4",
+  "purpose": "Two intermediate sit/stand frames per original traveller; use existing standing and seated endpoint art, reverse for standing. Not a complete verified animation.",
+  "processing": "Largest opaque connected component, three-pixel edge support, sole anchor, unchanged source scale. Removed broad translucent background haze.",
+  "assets": [
+    {
+      "path": "player-0-lower-start.webp",
+      "player": 0,
+      "phase": "lower-start",
+      "size": [
+        384,
+        416
+      ],
+      "source_cell": [
+        0,
+        0
+      ],
+      "foot_anchor": [
+        192,
+        400
+      ],
+      "alpha_bounds": [
+        107,
+        31,
+        304,
+        404
+      ],
+      "sha256": "7be83c9cb430542a92c4bcfbe0988925df24432dd174920e78a0ce32ff41848a",
+      "status": "candidate; chair contact, identity scale, and motion need rendered validation"
+    },
+    {
+      "path": "player-0-lower-mid.webp",
+      "player": 0,
+      "phase": "lower-mid",
+      "size": [
+        384,
+        416
+      ],
+      "source_cell": [
+        0,
+        1
+      ],
+      "foot_anchor": [
+        192,
+        400
+      ],
+      "alpha_bounds": [
+        96,
+        60,
+        294,
+        404
+      ],
+      "sha256": "7762499471c17a23def074ce1473226e3ed146b39f82437e91fca3c8af6ab32d",
+      "status": "candidate; chair contact, identity scale, and motion need rendered validation"
+    },
+    {
+      "path": "player-1-lower-start.webp",
+      "player": 1,
+      "phase": "lower-start",
+      "size": [
+        384,
+        416
+      ],
+      "source_cell": [
+        1,
+        0
+      ],
+      "foot_anchor": [
+        192,
+        400
+      ],
+      "alpha_bounds": [
+        117,
+        32,
+        304,
+        404
+      ],
+      "sha256": "9c27011d1565216aa83bfd857920ab713cb716d99a444d758093f36890e2992e",
+      "status": "candidate; chair contact, identity scale, and motion need rendered validation"
+    },
+    {
+      "path": "player-1-lower-mid.webp",
+      "player": 1,
+      "phase": "lower-mid",
+      "size": [
+        384,
+        416
+      ],
+      "source_cell": [
+        1,
+        1
+      ],
+      "foot_anchor": [
+        192,
+        400
+      ],
+      "alpha_bounds": [
+        103,
+        61,
+        292,
+        404
+      ],
+      "sha256": "5da960f133bd202a801c5bf36c05d41d897324e0101dc595e11f746a54cd94d7",
+      "status": "candidate; chair contact, identity scale, and motion need rendered validation"
+    },
+    {
+      "path": "player-2-lower-start.webp",
+      "player": 2,
+      "phase": "lower-start",
+      "size": [
+        384,
+        416
+      ],
+      "source_cell": [
+        2,
+        0
+      ],
+      "foot_anchor": [
+        192,
+        400
+      ],
+      "alpha_bounds": [
+        119,
+        28,
+        306,
+        404
+      ],
+      "sha256": "98ffa93e73c329f978f241bccac583cdb6a87e81e36b72631f2436538cb38195",
+      "status": "candidate; chair contact, identity scale, and motion need rendered validation"
+    },
+    {
+      "path": "player-2-lower-mid.webp",
+      "player": 2,
+      "phase": "lower-mid",
+      "size": [
+        384,
+        416
+      ],
+      "source_cell": [
+        2,
+        1
+      ],
+      "foot_anchor": [
+        192,
+        400
+      ],
+      "alpha_bounds": [
+        108,
+        56,
+        293,
+        404
+      ],
+      "sha256": "92863b174e13c079861b2f7d8248491412d5791c4cf0a4aecbba13596003bea0",
+      "status": "candidate; chair contact, identity scale, and motion need rendered validation"
+    },
+    {
+      "path": "player-3-lower-start.webp",
+      "player": 3,
+      "phase": "lower-start",
+      "size": [
+        384,
+        416
+      ],
+      "source_cell": [
+        3,
+        0
+      ],
+      "foot_anchor": [
+        192,
+        400
+      ],
+      "alpha_bounds": [
+        111,
+        28,
+        296,
+        404
+      ],
+      "sha256": "094a0ad4542e434ee77112a72418d7d7000ce46be2b238c0004aa29ec003a7a7",
+      "status": "candidate; chair contact, identity scale, and motion need rendered validation"
+    },
+    {
+      "path": "player-3-lower-mid.webp",
+      "player": 3,
+      "phase": "lower-mid",
+      "size": [
+        384,
+        416
+      ],
+      "source_cell": [
+        3,
+        1
+      ],
+      "foot_anchor": [
+        192,
+        400
+      ],
+      "alpha_bounds": [
+        102,
+        72,
+        293,
+        404
+      ],
+      "sha256": "ad0eee3967eb405f826924416cf67d9d2a5b4ff6f9eefcd9c7ced8655fb5b6ac",
+      "status": "candidate; chair contact, identity scale, and motion need rendered validation"
+    }
+  ],
+  "integration_notes": [
+    "Use same scale for both frames and existing endpoints after head-size calibration.",
+    "Verify hip contact against actual bench/chair, and adjust world position rather than stretching art.",
+    "Do not replace existing seated art or enable these candidates without phone visual test."
+  ]
+}

@@ -1,0 +1,400 @@
+{
+  "scope": "local prepared batches 01\u201309 and recovered title candidate; not full repository inventory",
+  "unique_webp_count": 35,
+  "exact_binary_duplicates": [],
+  "assets": [
+    {
+      "archive": "Pawradise_Dock_Asset_Batch_07.zip",
+      "member": "Pawradise_Dock_Asset_Batch_07/journal-page-portrait.webp",
+      "sha256": "cf597dee74dc545a76b7356d17293115457930e540829da13a98036e936c808e",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Dock_Asset_Batch_08.zip",
+      "member": "journal-open-landscape.webp",
+      "sha256": "47a677a0297d8d6e7a8f460268b9ee58c165d8c72bf08aec0d52909359b2107e",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Dock_Asset_Batch_09.zip",
+      "member": "journal-leaf-left.webp",
+      "sha256": "ee7be85bec73b9e688ffec35950061c518d3a4cfe4a58a838f5be7872a43753e",
+      "size": [
+        665,
+        796
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Dock_Asset_Batch_09.zip",
+      "member": "journal-leaf-right.webp",
+      "sha256": "d8f3c12bd72110cab6d5ae9121c2bb114503b6b5e0eba8891c61120af56d4f9b",
+      "size": [
+        668,
+        796
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_HUD_Batch_02.zip",
+      "member": "assets/visual/staging/2026-11-29-hud-batch02/avatar-frame.webp",
+      "sha256": "0d2256f39bf87813ea97f24b7f376403542181df5fe581b0a33cce11d25ca31e",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_HUD_Batch_02.zip",
+      "member": "assets/visual/staging/2026-11-29-hud-batch02/journal-forward.webp",
+      "sha256": "9cb38bb052829984348eafa6f830cfb739be1f585d757970289484109f411473",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_HUD_Batch_02.zip",
+      "member": "assets/visual/staging/2026-11-29-hud-batch02/journal-back.webp",
+      "sha256": "4644813d11de3def03301a5410943f01c32a25e4d165d7d885e4987386e43dfc",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Interface_Asset_2026-11-29.zip",
+      "member": "assets/visual/staging/2026-11-29-interface/settings-cog.webp",
+      "sha256": "b6d329554cc5822d7fd8454573015012f0357ae4709b5bb49aaf8ac7a5352655",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Koi_Feeding_Batch_03.zip",
+      "member": "assets/visual/staging/2026-11-29-koi-feed/koi-feed-jar-closed.webp",
+      "sha256": "032a0e11dd87dc7a949546a3fa11afc652388a6fc64d3da431bac62a20cb971a",
+      "size": [
+        352,
+        320
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Koi_Feeding_Batch_03.zip",
+      "member": "assets/visual/staging/2026-11-29-koi-feed/koi-feed-jar-open.webp",
+      "sha256": "42676c580993c67b1e8c743d5b82b0c1850364ad6ac661981c58e374bd53b091",
+      "size": [
+        352,
+        320
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Koi_Feeding_Batch_03.zip",
+      "member": "assets/visual/staging/2026-11-29-koi-feed/koi-feed-pellet.webp",
+      "sha256": "b979550088b851fd94813d35e14e59fa04ed795ee46ea667bdcc3da32a3e7f71",
+      "size": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Koi_Feeding_Batch_03.zip",
+      "member": "assets/visual/staging/2026-11-29-koi-feed/koi-feed-portion.webp",
+      "sha256": "77c6bc546ed170e3e27a640c3c9a467a2a4527d611249ea022fee617996d7587",
+      "size": [
+        256,
+        192
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Koi_Feeding_Batch_03.zip",
+      "member": "assets/visual/staging/2026-11-29-koi-feed/koi-scoop-empty.webp",
+      "sha256": "ce248a3035e2aaf0a065ff847bde3c3488e2277a10bd760567f9e2b339de9c5f",
+      "size": [
+        352,
+        320
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Koi_Feeding_Batch_03.zip",
+      "member": "assets/visual/staging/2026-11-29-koi-feed/koi-scoop-filled.webp",
+      "sha256": "957f4150b4fc9c793426639809d8db05bff8790a43e7ff5c3146d135d5c76301",
+      "size": [
+        352,
+        320
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Sit_Batch_06.zip",
+      "member": "assets/visual/staging/2026-11-29-sit-transition/player-0-lower-mid.webp",
+      "sha256": "7762499471c17a23def074ce1473226e3ed146b39f82437e91fca3c8af6ab32d",
+      "size": [
+        384,
+        416
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Sit_Batch_06.zip",
+      "member": "assets/visual/staging/2026-11-29-sit-transition/player-0-lower-start.webp",
+      "sha256": "7be83c9cb430542a92c4bcfbe0988925df24432dd174920e78a0ce32ff41848a",
+      "size": [
+        384,
+        416
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Sit_Batch_06.zip",
+      "member": "assets/visual/staging/2026-11-29-sit-transition/player-1-lower-mid.webp",
+      "sha256": "5da960f133bd202a801c5bf36c05d41d897324e0101dc595e11f746a54cd94d7",
+      "size": [
+        384,
+        416
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Sit_Batch_06.zip",
+      "member": "assets/visual/staging/2026-11-29-sit-transition/player-1-lower-start.webp",
+      "sha256": "9c27011d1565216aa83bfd857920ab713cb716d99a444d758093f36890e2992e",
+      "size": [
+        384,
+        416
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Sit_Batch_06.zip",
+      "member": "assets/visual/staging/2026-11-29-sit-transition/player-2-lower-mid.webp",
+      "sha256": "92863b174e13c079861b2f7d8248491412d5791c4cf0a4aecbba13596003bea0",
+      "size": [
+        384,
+        416
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Sit_Batch_06.zip",
+      "member": "assets/visual/staging/2026-11-29-sit-transition/player-2-lower-start.webp",
+      "sha256": "98ffa93e73c329f978f241bccac583cdb6a87e81e36b72631f2436538cb38195",
+      "size": [
+        384,
+        416
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Sit_Batch_06.zip",
+      "member": "assets/visual/staging/2026-11-29-sit-transition/player-3-lower-mid.webp",
+      "sha256": "ad0eee3967eb405f826924416cf67d9d2a5b4ff6f9eefcd9c7ced8655fb5b6ac",
+      "size": [
+        384,
+        416
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Sit_Batch_06.zip",
+      "member": "assets/visual/staging/2026-11-29-sit-transition/player-3-lower-start.webp",
+      "sha256": "094a0ad4542e434ee77112a72418d7d7000ce46be2b238c0004aa29ec003a7a7",
+      "size": [
+        384,
+        416
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Wave_Batch_05.zip",
+      "member": "player-0-wave-0.webp",
+      "sha256": "4647cc64d3aa621cff035b061cf8094cd05e7083dc648b99e2e42429724cb780",
+      "size": [
+        320,
+        384
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Wave_Batch_05.zip",
+      "member": "player-0-wave-1.webp",
+      "sha256": "6c27863a08a8dd6b07d0edf7a7cc4f8fb56f7db1326d01b81f67389d637e2015",
+      "size": [
+        320,
+        384
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Wave_Batch_05.zip",
+      "member": "player-1-wave-0.webp",
+      "sha256": "83d7b6bbac5f8b0454f53bf331af6497b4ce5fa94acddbae6f5543849e861eff",
+      "size": [
+        320,
+        384
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Wave_Batch_05.zip",
+      "member": "player-1-wave-1.webp",
+      "sha256": "3deb739fc50adb58104f9a1ad5306bcb03fbc2012089f93a287a4b214d8871ac",
+      "size": [
+        320,
+        384
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Wave_Batch_05.zip",
+      "member": "player-2-wave-0.webp",
+      "sha256": "0941fae64b0b4a96383c64d6f4fa0f0a78da9024bdc71384946a7c51a4a9f34b",
+      "size": [
+        320,
+        384
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Wave_Batch_05.zip",
+      "member": "player-2-wave-1.webp",
+      "sha256": "66d6faa5071caba3f03f60659eb2f5a491ac5d24b7ce0fb45534afe63843060e",
+      "size": [
+        320,
+        384
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Wave_Batch_05.zip",
+      "member": "player-3-wave-0.webp",
+      "sha256": "9cc6be0cf8e70838750723b3ab358b899a8f5d752a5b0956c78f66c4a60d61fa",
+      "size": [
+        320,
+        384
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Wave_Batch_05.zip",
+      "member": "player-3-wave-1.webp",
+      "sha256": "ee646e75e77865eafc67ced1f87189be538331c2c62f6766fb4e58addac7711b",
+      "size": [
+        320,
+        384
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Writing_Batch_04.zip",
+      "member": "player-2-seated-writing-contact.webp",
+      "sha256": "fc7ce3f03d523de70d79411b68745d2c279478d4fc3d9969604f3067e258d983",
+      "size": [
+        384,
+        440
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Writing_Batch_04.zip",
+      "member": "player-2-seated-writing-ready.webp",
+      "sha256": "d5a4932061694e34c60df4926bccdbe0d78b1a9d8bd90c98e395f1f9985016bd",
+      "size": [
+        384,
+        440
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Writing_Batch_04.zip",
+      "member": "player-3-seated-writing-contact.webp",
+      "sha256": "953f77eb4221fecab4bfd4683de3cb69d49bee6c71799d18eba91ce29c9d7b0e",
+      "size": [
+        384,
+        440
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Pawradise_Writing_Batch_04.zip",
+      "member": "player-3-seated-writing-ready.webp",
+      "sha256": "414b98b26ebbeaba82d27e82287e85f0478357bdb145681d474fc4592125f891",
+      "size": [
+        384,
+        440
+      ],
+      "mode": "RGBA",
+      "status": "prepared candidate; confirm repository presence and visual fit before integration"
+    },
+    {
+      "archive": "Batch 11",
+      "member": "entrance-title-portrait.webp",
+      "sha256": "164b888a7b932835e0a98240d684c4a8d5750824aef455ff86c0a3e4c04fb6b0",
+      "size": [
+        1053,
+        1493
+      ],
+      "mode": "RGB",
+      "status": "candidate; not integrated or render-tested"
+    }
+  ],
+  "known_unresolved": [
+    "Paper handover poses",
+    "Actual purification and fortune stick contact",
+    "Wish hanging poses",
+    "Consistent koi swimming cycle",
+    "Journal opening and turning implementation"
+  ],
+  "warning": "Exact hash deduplication is not visual/semantic deduplication. Keep existing production art until runtime comparison; no asset here is claimed deployed."
+}
