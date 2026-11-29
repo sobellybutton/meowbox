@@ -44,3 +44,18 @@ Checked main's 37-ID catalogue audit against actual paths: all 27 placeable IDs 
 - Blank cork board reconstructed from current board.webp frame and unobstructed cork texture. 497x377 RGBA, SHA256 587dff2ac6ce35b5f221637c6231057e5e2d10f6a18d3202c84ec53c7505d083, Git blob SHA1 a1de14a1d320dc407d9cb7135d8d6076efe7ae65 in local package; minor top trim decoration remains, no baked notes/photos in dynamic content area. Existing decorated board remains intact. Use for live notices/memories only if runtime needs a physical board; keep full-screen dock booklet presentation. Do not generate another generic board.
 - Script recover-interactive-room-assets.py creates blank board and five candidate floor/wall masks from exact checksum-pinned existing art: starter, side, studio and balcony floor masks and starter right wall mask. New workflow prepares separate files on the recovery branch, not runtime. All masks require visual overlay calibration; window/left wall, remaining extension walls and foreground railing masks still need tracing where required. These are not new painted shells.
 - Second image-generation attempt returned unrelated duplicate composite artwork, file_0000000065b48211aaad4d3882d8ed1d. Reject; do not upload or use. Only one new generation accepted this round; no further generation for existing room furniture, dock books or temple art.
+
+## Dock artwork reconciliation follow-up
+
+Latest main includes the newly uploaded `assets/visual/staging/Pawradise_Recovery_12_Part_1/` archive. It already contains portrait journal page (batch 07), open landscape journal (08), left/right page leaves (09), matching navigation arrows and avatar frame (02), settings cog (01), blank taped notes/photo mounts/stamp frames, seven stamp motifs and design references. Do not regenerate them; promote existing candidates only after inspecting their real pixels and source manifests. Existing four root destinations in scripts/test-dock-root.cjs are travel, today, town, home.
+
+Recovered the original matching four icon set from Library `Pawradise Cozy Watercolour UI Asset Sheet.png` (file_0000000017b48211bf43e894e502f7c9, source SHA256 7c788032154d12e780a08bcd63ce0bd43077f3a074be74dc3edf8556c0b6f1f1). Original RGBA 1536x1024; cropped English labels out, cleaned alpha, fitted 128x112 transparent canvases. Visual check passed on neutral background, no baked text. Local package Pawradise_Dock_Icons.zip file_00000000f8bc821191202894e3508f2d contains four separate WebP files and manifest. Prefer as a coherent set, do not replace unrelated map/calendar utility icons. Binary upload not yet done.
+
+| File | Crop | Git blob SHA1 |
+|---|---|---|
+| explore.webp | 18,204,145,293 | a5f610a8ece7765c0aeee49a47b7e8233f88969d |
+| today.webp | 172,202,288,293 | c38f34ebb8cd33a6d78df3fd171f6d562e2e5569 |
+| town-hall.webp | 325,197,438,293 | 623b8455062d85e53598c4e3fa9f54156e930cf3 |
+| my-room.webp | 463,205,599,293 | 569d9d174895911ff8a0ad45bb0a61cd9e31ccff |
+
+My Room workflow initially failed on alpha coverage and an outdated studio digest. Changed independent mask coverage support and pinned L-shaped shell to verified Git blob 0737dfee76a40cf8d2abef0a76b28a209180fbbb in 3858bbecd2f1bfc548e8118f4f6b63c9ba127164; rerun required before claiming staging. No new image generation in this pass. Prioritise existing dock assets and remaining necessary room contact artwork.
