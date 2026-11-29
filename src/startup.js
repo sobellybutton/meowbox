@@ -10402,7 +10402,21 @@ target=function(x,y,w,h,fn,id){
 const pawTarotShuffleGuard=readingShuffle,pawTarotDealGuard=readingDeal,pawTarotRevealGuard=readingReveal,pawTarotShowGuard=readingShow,pawTarotSaveGuard=readingSave;
 readingShuffle=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotShuffleGuard(...args)};
 readingDeal=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotDealGuard(...args)};
-readingReveal=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotRevealGuard(...args)};
+/* PAW_TAROT_REDUCED_REVEAL_BEGIN */
+// readFlip stores the start of the visual flip, not a reading timestamp.
+// For reduced motion, admit a newly revealed face already at its settled frame.
+function pawTarotRevealFrame(previous,started,now,reduced){
+ if(!reduced||!Number.isFinite(previous)||previous>=0||!Number.isFinite(started)||started<0||!Number.isFinite(now))return started;
+ return Math.max(0,now-.73)
+}
+/* PAW_TAROT_REDUCED_REVEAL_END */
+readingReveal=function(...args){
+ if(!pawTarotActive(state,activity)||pawArcadeInputBlocked())return;
+ const run=state,i=args[0],previous=run.readFlip?.[i],result=pawTarotRevealGuard(...args);
+ if(state===run&&Number.isInteger(i)&&run.readFlip&&Number.isFinite(run.readFlip[i])&&run.readFlip[i]>=0)
+  run.readFlip[i]=pawTarotRevealFrame(previous,run.readFlip[i],t,residentReducedMotion.matches);
+ return result
+};
 readingShow=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotShowGuard(...args)};
 readingSave=function(...args){if(pawTarotActive(state,activity)&&!pawArcadeInputBlocked())return pawTarotSaveGuard(...args)};
 const pawTarotKeyboard=new WeakMap();
