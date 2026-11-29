@@ -16627,6 +16627,7 @@ const pawRecoveryBookArt=document.createElement('style');pawRecoveryBookArt.text
  }
  html #game #page[data-paw-full-book] #content{padding:0 0 10px!important;background:transparent!important;min-width:0!important}
  html #game #page[data-paw-full-book] #content>.pawPassportHeader{background:#f4e7ca!important}
+ html #game #page[data-paw-full-book] #content>.pawPassportHeader::before{height:calc(max(5dvh,env(safe-area-inset-top,0px)) + 2px);left:0;right:0;z-index:-1}
 }
 html #game .pawPassportTurningPaper{border:0;box-shadow:none;background-position:center}
 `;document.head.append(pawRecoveryBookArt);
