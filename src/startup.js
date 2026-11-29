@@ -16590,10 +16590,18 @@ function pawWishPhysicalGeometry(p){
  return {paper,path,slots,rack:point(.58,.205),writeLabel:point(.31,.755)}
 }
 function pawWishPhysicalWalk(path,age,reduced=false,reverse=false){
- if(!path?.length)return null;
+ if(!Array.isArray(path)||path.length<2||!Number.isFinite(age)||!path.every(q=>q&&[q.x,q.y,q.scale].every(Number.isFinite)&&q.scale>0))return null;
  const p=reverse?path.slice().reverse():path;
- const f=reduced?1:Math.max(0,Math.min(1,age/2.8)),n=p.length-1,k=Math.min(n-1,Math.floor(f*n)),a=p[Math.max(0,k)],b=p[Math.min(n,Math.max(0,k)+1)],u=f>=1?1:f*n-Math.floor(f*n);
- return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,scale:a.scale+(b.scale-a.scale)*u,done:f>=1,facing:b.x<a.x?'left':b.x>a.x?'right':'up'}
+ // Distance weighted by local perspective: small distant footsteps cover
+ // less projected distance. Follow the same path without sudden speed jumps.
+ const lengths=p.slice(1).map((b,i)=>Math.hypot(b.x-p[i].x,b.y-p[i].y)/((p[i].scale+b.scale)/2));
+ const total=lengths.reduce((a,b)=>a+b,0),duration=Math.max(2.8,total/210);
+ const f=reduced?1:Math.max(0,Math.min(1,age/duration));
+ let remaining=total*f,k=0;
+ while(k<lengths.length-1&&remaining>=lengths[k]){remaining-=lengths[k];k++}
+ const a=p[k],b=p[k+1],u=f>=1?1:lengths[k]>0?Math.min(1,remaining/lengths[k]):0;
+ const dx=b.x-a.x,dy=b.y-a.y,facing=Math.abs(dy)>=Math.abs(dx)*1.1?(dy<0?'up':'down'):(dx<0?'left':'right');
+ return {x:a.x+dx*u,y:a.y+dy*u,scale:a.scale+(b.scale-a.scale)*u,done:f>=1,facing}
 }
 function pawWishPhysicalAssigned(records,carrying){
  const used=new Set();
