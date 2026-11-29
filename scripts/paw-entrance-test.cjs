@@ -469,6 +469,30 @@ fs.mkdirSync('test-results/entrance',{recursive:true});
        await page.evaluate(prior=>{hideoutFurniture=prior;hideoutPage()},original)
       }
      }
+     if(id==='dockOwnHome'&&process.env.PAW_SHARED_JOURNAL==='1'){
+      await page.evaluate(()=>furnitureMarket('room'));
+      const catalogue=page.locator('.komorebiBook .komorebiGrid');
+      await catalogue.waitFor({state:'visible'});
+      await page.waitForFunction(()=>$('page').dataset.pawFullBook==='home');
+      const tile=catalogue.locator('.komorebiTile:visible').first();
+      await tile.waitFor({state:'visible'});
+      const search=page.locator('#mbFurnitureSearch');
+      assert(await search.isVisible(),'Catalogue retains search field');
+      await shot('room-journal-catalogue');
+      const item=await tile.getAttribute('data-furniture-id');
+      assert(item,'Catalogue tile must retain item identity');
+      const balance=await page.evaluate(()=>hideoutBalance());
+      await page.evaluate(id=>furnitureConfirm(id,'room'),item);
+      const detail=page.locator('.komorebiConfirm');
+      await detail.waitFor({state:'visible'});
+      assert.equal(await page.locator('#page').getAttribute('data-paw-full-book'),'home','Purchase detail left journal');
+      await shot('room-journal-catalogue-detail');
+      await page.locator('#content > .row button').first().click();
+      await catalogue.waitFor({state:'visible'});
+      assert.equal(await page.evaluate(()=>hideoutBalance()),balance,'Opening and returning must not purchase furniture');
+      await page.locator('#content > .row button').first().click();
+      await page.locator('.hideoutScene').waitFor({state:'visible'});
+     }
      if(process.env.PAW_FULL_BOOK==='1')await page.locator('.pawPassportMotion').waitFor({state:'detached',timeout:2500});
      await shot('dock-'+id);
      const back=page.locator('#content > .row button').first();

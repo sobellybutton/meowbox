@@ -16483,7 +16483,7 @@ function pawBookDecorate(){
   const route=[key,q.querySelector(':scope > h1')?.textContent||'',selected?.dataset.district||selected?.textContent||''].join('|');
   pawBookLeaf=leaf;pawBookPrevious=key;
   // A saved diary entry, refreshed notices or other same-leaf rerender is not a new page.
-  if(route!==pawBookRouteSignature){pawBookRouteSignature=route;pane.scrollTop=0;if(key==='home'&&q.querySelector('.hideoutScene')){pawBookRemoveMotion();$('game').dataset.pawBookLastMotion='direct'}else if(!(old===key&&pawBookMotion?.dataset.motion==='open'))pawBookAnimate(!old,!!old&&order.indexOf(key)<order.indexOf(old))}
+  if(route!==pawBookRouteSignature){pawBookRouteSignature=route;pane.scrollTop=0;q.scrollTop=0;if(key==='home'&&q.querySelector('.hideoutScene')){pawBookRemoveMotion();$('game').dataset.pawBookLastMotion='direct'}else if(!(old===key&&pawBookMotion?.dataset.motion==='open'))pawBookAnimate(!old,!!old&&order.indexOf(key)<order.indexOf(old))}
  }
 }
 const pawBookPageObserver=new MutationObserver(pawBookDecorate);
@@ -17271,14 +17271,46 @@ html #game #page[data-paw-full-book] #content .goodCompanyBook textarea{
  html #game #page[data-paw-full-book=today] #content:has(.pawDiaryFold)>.pawDiaryFold{
   min-width:0!important
  }
- html #game #page[data-paw-full-book=town]:not(:has(#content .pawTownFront)){
+ html #game #page[data-paw-full-book=town]:has(#content):not(:has(#content .pawTownFront)){
   background:url('assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-07/Pawradise_Dock_Asset_Batch_07/journal-page-portrait.webp') center/ min(760px,100%) 100% no-repeat,#536049 url('${pawBookPaperPath}') center/220px auto repeat!important;
   border:0!important;box-shadow:none!important;padding:8dvh 0 9dvh!important;overflow:hidden!important
  }
- html #game #page[data-paw-full-book=town]:not(:has(#content .pawTownFront)) #content{
+ html #game #page[data-paw-full-book=town]:has(#content):not(:has(#content .pawTownFront)) #content{
   width:min(570px,72vw)!important;max-width:min(570px,72vw)!important;min-height:0!important;height:100%!important;max-height:100%!important;
   padding:0 6px 10px!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin
  }
 }
 `;document.head.append(pawJournalAcceptanceStyle);
 /* PAW_JOURNAL_VISUAL_ACCEPTANCE_END */
+
+/* PAW_CATALOGUE_JOURNAL_FINISH_BEGIN */
+// Shop and item detail remain consecutive leaves, without an independent
+// modal or a second scroll container. Preserve search, balance and callbacks.
+const pawCatalogueJournalFinish=document.createElement('style');
+pawCatalogueJournalFinish.textContent=`
+html #game #page[data-paw-full-book=home] #content .komorebiBook .mbFurnitureMat,
+html #game #page[data-paw-full-book=home] #content .komorebiConfirm .mbFurnitureDetailMat{
+ background:transparent!important;border:0!important;box-shadow:none!important
+}
+html #game #page[data-paw-full-book=home] #content .komorebiBook .mbCatalogueSearch input{
+ background:#fff8e477!important;border:0!important;border-bottom:1px solid #aa906b!important;border-radius:0!important
+}
+html #game #page[data-paw-full-book=home] #content .komorebiConfirm .mbFurnitureQuote{
+ background:transparent!important;border:0!important;border-bottom:1px dashed #aa9670!important
+}
+html #game #page[data-paw-full-book=home] #content .komorebiConfirm h2{
+ font:600 clamp(20px,5vw,30px)/1.25 var(--paw-display,Georgia,serif)!important;color:#46543f!important
+}
+@media(min-width:780px) and (orientation:landscape){
+ html #game #page[data-paw-full-book=home]:has(#content .komorebiBook .komorebiGrid),
+ html #game #page[data-paw-full-book=home]:has(#content .komorebiConfirm){
+  background:#536049 url('assets/visual/staging/Pawradise_Recovery_12_Part_1/01-prepared-batches/batch-07/Pawradise_Dock_Asset_Batch_07/journal-page-portrait.webp') center top / min(820px,100%) 100% no-repeat!important;
+  padding:7dvh 0 10dvh!important;border:0!important;box-shadow:none!important
+ }
+ html #game #page[data-paw-full-book=home]:has(#content .komorebiBook .komorebiGrid) #content,
+ html #game #page[data-paw-full-book=home]:has(#content .komorebiConfirm) #content{
+  width:min(600px,68vw)!important;max-width:min(600px,68vw)!important;background:#f2e5c800!important;padding:0 8px 12px!important
+ }
+}
+`;document.head.append(pawCatalogueJournalFinish);
+/* PAW_CATALOGUE_JOURNAL_FINISH_END */
