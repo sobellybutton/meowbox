@@ -500,10 +500,10 @@ if(indoorStages.tarot?.stations?.tarot)indoorStages.tarot.stations.tarot=[400,44
 const curatedDiscoveryActionBefore=action;
 action=function(id){
  if(room==='tarot'&&id==='tarot'){
-  closeTalk();return say(tr('Fortune Teller','占卜师'),tr('Something on your mind? Take your time. The cards aren’t going anywhere.','心里有事？慢慢来，牌又不会跑。'),[
-   [tr('Daily guidance · 1 card','今日指引 · 一张牌'),()=>{closeTalk();start('tarot')}],
-   [tr('Find some clarity · 3 cards','三牌解惑 · 三张牌'),()=>{closeTalk();start('love')}],
-   [tr('Keep exploring','继续逛逛'),closeTalk]
+  closeTalk();return say(tr('Fortune Teller','占卜师'),tr('Something on your mind? Let’s see what the cards say.','心里有事？来，看看牌怎么说。'),[
+   [tr('1 card · Guidance','一张牌 · 指引'),()=>{closeTalk();start('tarot')}],
+   [tr('3 cards · Clarity','三张牌 · 解惑'),()=>{closeTalk();start('love');if(activity==='love')state.readSpreadSize=3}],
+   [tr('5 cards · Reflection','五张牌 · 深思'),()=>{closeTalk();start('love');if(activity==='love')state.readSpreadSize=5}]
   ])
  }
  if(room==='quiz'&&id==='quiz'){
@@ -14238,21 +14238,27 @@ function pawCloseYueDesk(){
  pane.style.display='none';delete pane.dataset.pawYueDesk;delete pane.dataset.pawYueExpanded;
  $('content').replaceChildren();return true
 }
+function pawYueChooseSubject(){
+ if(room!=='destiny')return;
+ const visit=pawHostVisit;
+ function choose(subject){if(room!=='destiny'||pawHostVisit!==visit)return;if(subject==='other')yueClearProfile('other');yueSubject=subject;if(visit)visit.subjectChosen=true;yueReadingHub()}
+ say(tr('Master Yue','月师傅'),tr('Whose fortune are we looking into today?','今天想替谁看看？'),[[tr('Mine','我自己'),()=>choose('self')],[tr('Someone else’s','其他人'),()=>choose('other')]])
+}
 function pawYueDeskChoose(kind){
  if(room!=='destiny')return;
- function open(subject){if(room!=='destiny')return;yueSubject=subject;closeTalk();if(kind==='chart')destinyPage();else if(kind==='year')yueZodiacAlmanac();else starSignPage()}
- say(tr('Master Yue','月师傅'),tr('Is this reading for you, or someone else?','这次是想看看自己，还是替别人看看？'),[[tr('For me','看自己'),()=>open('self')],[tr('For someone else','帮别人看看'),()=>open('other')],[tr('Back','返回'),()=>yueReadingHub()]])
+ closeTalk();if(kind==='chart')destinyPage();else if(kind==='year')yueZodiacAlmanac();else starSignPage()
 }
 yueReadingHub=function(...args){
  if(room!=='destiny'){pawCloseYueDesk();return}
  pawCloseYueDesk();$('page').style.display='none';closeTalk();
  pawYueAdoptSeatedVisit(pawHostVisit,room,activity,transitioning,()=>pawHostFamilyReady('destiny'));
  if(!pawHostVisit?.ready)pawWarmReadingHost('destiny');
- say(tr('Master Yue','月师傅'),tr('What shall we look at today?','今天想看些什么？'),[
- [tr('My year ahead','生肖流年'),()=>pawYueDeskChoose('year')],
- [tr('My birth chart','生辰命盘'),()=>pawYueDeskChoose('chart')],
+ if(pawHostVisit?.id==='destiny'&&!pawHostVisit.subjectChosen)return pawYueChooseSubject();
+ say(tr('Master Yue','月师傅'),tr('What shall we look at next?','接下来想看些什么？'),[
+ [tr('Year ahead','生肖流年'),()=>pawYueDeskChoose('year')],
+ [tr('Birth chart','生辰命盘'),()=>pawYueDeskChoose('chart')],
  [tr('Weekly star signs','本周星座'),()=>pawYueDeskChoose('stars')],
- [tr('Just visiting','只是来坐坐'),closeTalk]])
+ [tr('Read for someone else','换个人看看'),()=>pawYueChooseSubject()]])
 };
 destinyConsultMenu=function(){closeTalk();return yueReadingHub()};
 const pawYueDeskPageBefore=page;
@@ -14393,7 +14399,7 @@ function pawYueDeskPresent(kind){
  const q=$('content'),pane=$('page'),form=q.querySelector(kind==='year'?'.yueAlmanacForm':'.astroForm'),out=q.querySelector(kind==='year'?'.yueAlmanacPaper':'.astroResult');
  pane.dataset.pawYueDesk='true';
  q.querySelector('.yueCompactHost')?.remove();
- const nav=q.querySelector(':scope > .row button:first-child');if(nav){nav.textContent=tr('‹ Talk to Yue','‹ 与月师傅聊');nav.onclick=()=>yueReadingHub()}
+ const nav=q.querySelector(':scope > .row button:first-child');if(nav){nav.textContent='×';nav.classList.add('pawYueCloseReading');nav.setAttribute('aria-label',tr('Return to Master Yue','返回月师傅对话'));nav.title=tr('Return to Master Yue','返回月师傅对话');nav.parentElement.classList.add('pawYueReadingHeader');nav.onclick=()=>yueReadingHub()}
  if(form&&['year','chart'].includes(kind)){
   pawYueQuestionSteps(form,out,kind);
   // A consultation starts with the relevant question, not repeated menus.
@@ -16687,3 +16693,15 @@ const pawRecoveryBookArt=document.createElement('style');pawRecoveryBookArt.text
 html #game .pawPassportTurningPaper{border:0;box-shadow:none;background-position:center}
 `;document.head.append(pawRecoveryBookArt);
 /* PAW_RECOVERY_BOOK_ART_END */
+
+/* PAW_STORY_RPG_FIRST_SLICE: keep the existing room navigation callback and compact the presentation. */
+const pawStoryRpgStyle=document.createElement('style');pawStoryRpgStyle.textContent=`
+html #game #dialogue[data-paw-chat-bar]:not(.pawWishWriting){left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(100%,720px)!important;max-width:720px!important;border-radius:10px 10px 0 0!important;padding-top:16px!important}
+html #game #dialogue[data-paw-chat-bar] #choices button{flex:1 1 125px!important;min-width:0!important;border-radius:5px!important;overflow-wrap:anywhere!important}
+html #game #dialogue[data-paw-chat-bar] #choices button:first-child{background:#f0dfba12!important;color:#fff2d8!important;border-color:#e2c99980!important}
+html #game #dialogue[data-paw-chat-bar] #choices button:focus-visible{outline:2px solid #f6d79a!important;outline-offset:-3px}
+html #game #page[data-paw-yue-desk=true] #content>.pawYueReadingHeader{position:sticky!important;top:0!important;z-index:12!important;display:flex!important;justify-content:flex-end!important;background:#f0e4cd!important;border-bottom:1px solid #ad9876!important}
+html #game #page[data-paw-yue-desk=true] .pawYueCloseReading{min-width:44px!important;min-height:44px!important;width:44px!important;padding:0!important;font-size:26px!important;line-height:1!important;border-radius:5px!important;box-shadow:none!important}
+html #game.pawExitView #back:not([hidden]){position:absolute!important;top:max(8px,env(safe-area-inset-top,0px))!important;bottom:auto!important;left:max(8px,calc(50% - 340px))!important;right:auto!important;transform:none!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;font-size:0!important;border-radius:7px!important;background:#29382fe8!important;color:#f2e2c2!important;border:1px solid #d4bd92!important;box-shadow:0 2px 6px #30251d44!important}
+html #game.pawExitView #back:not([hidden])::before{content:'';display:inline-block;width:24px;height:24px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 3h10v18H4zM11 12h10m-4-4 4 4-4 4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+`;document.head.append(pawStoryRpgStyle);
