@@ -142,23 +142,23 @@ console.log('Catalogue return and blind box scene ownership passed.');
 }
 
 
-// Every throw input shares the same pickup/flight/completion state.
+// All throw paths share pickup, flight and completion state. The retired aiming panel is not part of the contract.
 {
  const source=fs.readFileSync(path.resolve(__dirname,'../src/town-access.js'),'utf8');
  const sync=source.split('const syncToss=()=>{')[1].split('};')[0];
- const apply=new Function('busy','done','bankReady','held','gentle','takeCoin','keyboardButtons','pond',sync);
+ const apply=new Function('busy','done','bankReady','held','gentle','takeCoin','nextWish','returnGarden','again','landed','pawWishRitualProgress','pond',sync);
  let n=0;
- for(const busy of [false,true])for(const done of [false,true])for(const bankReady of [false,true])for(const held of [false,true]){
-  const gentle={},takeCoin={},keyboardButtons=Array.from({length:5},()=>({})),pond={setAttribute(k,v){this[k]=v}};
-  apply(busy,done,bankReady,held,gentle,takeCoin,keyboardButtons,pond);
-  const unavailable=busy||done||!bankReady||!held;
-  assert.equal(gentle.disabled,unavailable);n++;
-  for(const button of keyboardButtons){assert.equal(button.disabled,unavailable);n++}
-  assert.equal(takeCoin.hidden,held||done);assert.equal(takeCoin.disabled,!bankReady||busy);assert.equal(pond['aria-busy'],String(busy));n+=3
+ for(const busy of [false,true])for(const done of [false,true])for(const bankReady of [false,true])for(const held of [false,true])for(const landed of [false,true])for(const lantern of [false,true]){
+  const gentle={},takeCoin={},nextWish={},returnGarden={},again={},pond={setAttribute(k,v){this[k]=v}};
+  apply(busy,done,bankReady,held,gentle,takeCoin,nextWish,returnGarden,again,landed,{lantern},pond);
+  assert.equal(gentle.hidden,!held||busy||done);assert.equal(gentle.disabled,!bankReady||busy||done);
+  assert.equal(takeCoin.hidden,held||done||!bankReady||busy);assert.equal(takeCoin.disabled,!bankReady||busy);
+  assert.equal(nextWish.hidden,!landed||busy||lantern);assert.equal(returnGarden.hidden,!landed||busy);
+  assert.equal(again.hidden,!done||busy);assert.equal(pond['aria-busy'],String(busy));n+=8
  }
- assert.ok(source.includes("keyboardButtons.push(btn)"));
- assert.ok(source.includes("keyboardButtons.push(b(controls,tr('Throw','投币')"));
- console.log('PASS '+n+' pickup/throw control state checks and keyboard wiring');
+ assert.ok(!source.includes("keyboardButtons.push(btn)"));
+ assert.ok(source.includes("gentle=b(q,tr('Toss gently','轻轻投币')"));
+ console.log('PASS '+n+' pickup, toss and connected ritual control checks');
 }
 
 

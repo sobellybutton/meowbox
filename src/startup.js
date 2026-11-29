@@ -4234,7 +4234,7 @@ pawThreeSceneCss.textContent=`
 #game #content:has(.pawWishGarden){position:relative!important;display:block!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;isolation:isolate;color:#fff1d4!important}
 #game #content:has(.pawWishGarden)>.row{position:absolute;z-index:4;top:max(8px,env(safe-area-inset-top,0px));left:12px;right:12px;margin:0!important;display:flex;justify-content:space-between}
 #game #content:has(.pawWishGarden)>.row button{background:#35493eea!important;color:#fff1d4!important;border:1px solid #b69c71!important;min-height:44px!important;height:44px!important;min-width:44px!important;width:auto!important;max-width:44%!important;flex:0 0 auto!important;padding:6px 11px!important;font:500 13px/1.15 Georgia,"Songti SC",serif!important;box-sizing:border-box!important;white-space:normal!important}
-#game #content:has(.pawWishGarden)>h1{position:absolute;z-index:2;top:61px;left:14px;right:14px;margin:0!important;text-align:center;color:#fff2d3!important;font:600 clamp(22px,5vw,34px)/1.2 Georgia,"Songti SC",serif;text-shadow:0 2px 5px #24382e;border:0!important;pointer-events:none}
+#game #content:has(.pawWishGarden)>h1{position:absolute;z-index:2;top:61px;left:14px;right:14px;margin:0!important;text-align:center;color:#fff2d3!important;font:600 clamp(22px,5vw,34px)/1.2 Georgia,"Songti SC",serif;text-shadow:0 1px 2px #24382e,0 2px 6px #172b24,0 0 12px #172b24;border:0!important;pointer-events:none}
 #game #content:has(.pawWishGarden)>p{display:none!important}
 #game #content .pawWishGarden{position:absolute!important;inset:0!important;display:grid!important;place-items:center;width:100%!important;height:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(#253a2d22,#283d3155),var(--pawGardenArt,url('assets/visual/daydream-park.svg')) center/cover no-repeat!important}
 #game #content .pawWishGarden .wishRitual{box-sizing:border-box!important;width:min(97%,calc((100dvh - 162px) * .83),610px)!important;height:auto!important;max-height:none!important;min-height:0!important;aspect-ratio:4/5!important;transform:translateY(-12px);margin:0!important;border:clamp(7px,2vw,13px) solid #999781!important;border-radius:45% 45% 27% 27% / 19% 19% 17% 17%!important;box-shadow:0 10px 20px #263b2c80,inset 0 0 15px #203b31aa!important;background-color:#345f56!important}
@@ -13816,7 +13816,7 @@ enter=function(id,...args){
   if(!pawFoodAdmissionValid(request,pawWishLobbyAdmission,pawFoodAdmissionView())){if(pawWishLobbyAdmission===request)pawWishLobbyAdmission=null;return}
   pawWishLobbyAdmission=null;
   if(!ready||!pawRoomImageReady(im)){hint('The garden painting could not load. Tap its gate to try again.','花园画面暂未加载成功，请再次点击入口重试。');return}
-  pawWishLobbyVisit=true;return pawWishLobbyEnterBefore(id,...args)
+  pawWishLobbyVisit=true;pawWishResetRituals();return pawWishLobbyEnterBefore(id,...args)
  })
 };
 const pawWishLobbyLoopBefore=loop;
@@ -14435,7 +14435,7 @@ pawPaintedPoolCss.textContent=`
 #game #content .pawWishGarden[data-paw-painted-pool="true"] .pawCoinTray,#game #content .pawWishGarden[data-paw-painted-pool="true"] .waterLight{display:none!important}
 #game #content .pawWishGarden[data-paw-painted-pool="true"] .wishBowl{left:50%!important;top:39%!important;width:16.8%!important;height:12%!important;min-height:0!important}
 #game #content .pawWishGarden[data-paw-painted-pool="true"] .livingKoi{width:12%!important;height:17%!important}
-#game #content .pawWishGarden[data-paw-painted-pool="true"] .ritualCoin{width:44px!important;height:44px!important;object-fit:contain!important}
+#game #content .pawWishGarden[data-paw-painted-pool="true"] .ritualCoin{width:44px!important;height:44px!important;box-sizing:border-box!important;padding:10px!important;object-fit:contain!important}
 #game #content .pawWishGarden .pawWaterfallMotion{display:none}
 #game #content .pawWishGarden[data-paw-painted-pool="true"] .pawWaterfallMotion{display:block;position:absolute;pointer-events:none;left:var(--paw-pool-fallX);top:var(--paw-pool-fallY);width:var(--paw-pool-fallW);height:var(--paw-pool-fallH);background:repeating-linear-gradient(180deg,transparent 0px,#fff8dc48 18px,transparent 40px);background-size:100% 80px;clip-path:polygon(23% 4%,88% 1%,76% 20%,57% 24%,64% 38%,67% 61%,59% 74%,77% 95%,14% 97%,28% 73%,31% 47%,21% 30%);mix-blend-mode:screen;opacity:.42;animation:pawPoolWaterFlow 2.5s linear infinite;z-index:1}
 @keyframes pawPoolWaterFlow{from{background-position:0 0}to{background-position:0 80px}}
@@ -16820,7 +16820,7 @@ drawActivity=function(...args){
   if(!atRack||!pawWishHookCurrent(run,state,'wishes',room,activity,pawArcadeInputBlocked())||used.has(slot))return;
   gardenWishes.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),text:run.pendingGardenWish,date:new Date().toLocaleDateString(),slot});save('gardenWishesV1',gardenWishes);
   run.pendingGardenWish='';run.gardenStage='rise';run.gardenRise=t;run.gardenSlot=slot;run.pawWishRiseFrom={...held};delete run.pawWishWalkAt;pawWishPhysicalClock(run,t,false);
-  addItem('Wishing lantern','许愿灯');sound(660)
+  addItem('Wishing lantern','许愿灯');pawWishRitualProgress.lantern=true;run.pawWishFollowup=true;sound(660)
  };
  ctx.save();try{
   ctx.fillStyle='#526b57';ctx.fillRect(view.x,view.y,view.w,view.h);ctx.drawImage(im,plate.x,plate.y,plate.w,plate.h);
@@ -16846,7 +16846,18 @@ drawActivity=function(...args){
    if(lantern)gardenLantern(lantern.x,lantern.y,run.gardenSlot,lantern.scale);
    if(f>=1&&canTap&&!document.hidden){run.gardenStage='write';run.pawWishReturnAt=t;pawWishPhysicalClock(run,t,false);delete run.pawWishRiseFrom;hint('Your wish has found its place.','心愿找到自己的位置了。')}
   }else if(!returning||pose.done){
-   if(returning&&canTap&&!document.hidden)delete run.pawWishReturnAt;
+   if(returning&&canTap&&!document.hidden){
+    delete run.pawWishReturnAt;
+    if(run.pawWishFollowup){
+     delete run.pawWishFollowup;
+     const valid=()=>room==='wishes'&&activity==='wishes'&&state===run;
+     if(!pawWishRitualProgress.coin)say(tr('Garden keeper','守园人'),tr('Your lantern is in good company. Shall we toss a Paw Coin too?','心愿灯找到伴了。要不要再投一枚爪爪币？'),[
+      [tr('Toss a Paw Coin','投一枚爪爪币'),()=>{if(!valid())return;closeTalk();activity=null;action('coin')}],
+      [tr('Stay in the garden','在花园多待一会儿'),closeTalk]
+     ]);
+     else say(tr('Garden keeper','守园人'),tr('Both wishes are with the garden now. No need to chase the universe for a reply.','两份心愿都留在花园啦。不用催宇宙回消息。'),[[tr('Thank you','谢谢'),closeTalk]]);
+    }
+   }
    const q=g.paper;
    ctx.save();ctx.translate(q.x,q.y);ctx.scale(q.scale,q.scale);ctx.rotate(-.08);
    round(-52,-62,104,124,3,'#f6e6c2','#b99a67');for(let i=0;i<5;i++)line(-35,-30+i*14,34,-30+i*14,'#cfb98f',.8);txt('願',0,-39,22,'#9d5e44');ctx.restore();

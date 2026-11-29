@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   pond-mobile:
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/wishing-pond-current-foundation-20261128'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/wishing-pond-current-foundation-20261128' || github.head_ref == 'fix/wishing-garden-connected-rituals-20261129'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
