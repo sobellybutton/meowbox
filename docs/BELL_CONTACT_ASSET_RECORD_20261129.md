@@ -14,3 +14,16 @@ Pink-haired original traveller: four new isolated empty-handed full-body frames,
 Local package Pawradise_Bell_Pink_Sequence.zip, separate frames, manifest and preview. Binary upload not completed; candidate only. Verify the actual grip, relative striker position, stable ground contact and bell impact with real rendered gameplay before admission.
 
 Reject unrelated composite outputs file_0000000052508211af7633e6ca62845f and file_000000001b988207a99b8b6b857c0640; they contain wrong identities or hanging rope bells, baked scenes and labels. Do not upload them or retry repeatedly. Remaining bell poses: curly glasses, cap/headphones, blond hiker. Earlier incense set complete locally (PR #250); don't regenerate. Next distinct gaps after bell: coin release, wish hanging, fortune stick drawing, purification contact. Routine art review belongs to assistant, not owner.
+
+## Curly glasses traveller, second accepted sequence
+
+Recovered sources were checked again before generation. New source file_000000009be0821193891e5c3d65d4d1, 2172x724 RGBA, SHA256 b688fc744fffba5f6afc0ff682d41d1d37244c28f2c12820fa34b5a09c74c962. Four isolated 320x384 lossless WebP candidates, source scale .51 and nominal foot anchor (110,372). Actual contact sheet visually inspected against the existing pink-haired sequence, with identity and stable foot baseline retained. Both character sequences packaged separately in Pawradise_Bell_Two_Travellers.zip (8 frames, two manifests and preview). No binary transfer or runtime integration yet.
+
+| Frame | Crop | SHA256 |
+|---|---|---|
+| reach | 123,12,488,714 | d002a809d64999ccdaa88bf9df81efad4026ee96b588fed67b8befae32424205 |
+| grasp | 627,11,988,714 | a4624d97fc82443f5e735be5ff2e4a3a30547566d67645dab7a483a59cfe9519 |
+| pull | 1140,28,1429,714 | 65a5c4382d0bfd44d822ef5163ab97346a0d803dcd77fc75903620038b81e3e1 |
+| push | 1598,35,2084,711 | 161b5f38693a20b4d91ac5a2000ee73faf5007a7acea76c1ba96e238d5779d92 |
+
+Rejected file_0000000010a48211a134d4e321a09a33 and file_00000000ccbc82119b7a3454bd8548e1: baked-in temple scenery and striker, incorrect character designs and cropped bodies. Do not import. Remaining genuine gap: cap/headphones and blond hiker full-body two-handed reach/grip/pull/push; avoid regenerating existing two accepted sequences, bell or striker. Grip calibration and actual bell impact remain unverified.
