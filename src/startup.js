@@ -5319,7 +5319,7 @@ hideoutPage=function(...args){
  for(const item of stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')){
   const id=item.dataset.furnitureId;
   if(typeof item.onclick!=='function'||item.tagName==='BUTTON')continue;
-  if(!['board','frame','shelf','lamp','shojiLamp','chineseLantern','retroTV','displayCabinet','bed','futon'].includes(id))continue;
+  if(!pawHomeObjectInteractive(id))continue;
   item.tabIndex=0;item.setAttribute('role','button');item.setAttribute('aria-label',item.alt||id);
   item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();item.click()}});
   if(['board','frame','shelf','retroTV','displayCabinet'].includes(id)){
@@ -5434,10 +5434,18 @@ function pawHomeObjectApproach(start,anchor,blocks,bounds=pawHomeBounds){
 }
 // The accessibility wrapper assigns roles after this walk wrapper has run.
 function pawHomeObjectInteractive(id){
- return ['board','frame','shelf','lamp','shojiLamp','chineseLantern','retroTV','displayCabinet','bed','futon'].includes(id)
+ return ['board','frame','shelf','lamp','shojiLamp','chineseLantern','retroTV','displayCabinet','bed','futon','readingChair','chineseBench'].includes(id)
 }
 function pawHomeRequiresApproach(id,anchor){
  return pawHomeObjectInteractive(id)&&!['board','frame','chineseLantern'].includes(id)&&Number.isFinite(anchor.x)&&Number.isFinite(anchor.y)&&anchor.y>=pawHomeBounds.u
+}
+// Contact anchors are measured on the existing painted furniture and
+// seated character assets. Arbitrarily rotated furniture has no matching pose.
+function pawHomeSeatKind(id){return id==='readingChair'?{u:.36,v:.55,flip:true}:id==='chineseBench'?{u:.48,v:.18,flip:false}:null}
+function pawHomeSeatBox(kind,record,art,actorHeight){
+ if(!kind||!record||!art||![art.x,art.y,art.w,art.h,actorHeight,record.w,record.h,...record.hip].every(Number.isFinite)||Math.min(art.w,art.h,actorHeight,record.w,record.h)<=0)return null;
+ const h=actorHeight*.78,w=h*record.w/record.h,hipX=art.x+art.w*kind.u,hipY=art.y+art.h*kind.v;
+ return {x:hipX-w*(kind.flip?1-record.hip[0]/record.w:record.hip[0]/record.w),y:hipY-h*record.hip[1]/record.h,w,h,hipX,hipY,flip:kind.flip}
 }
 function pawHomeDirection(a,b,aspect=1){
  const dx=(b.x-a.x)*aspect,dy=b.y-a.y;
@@ -5446,6 +5454,32 @@ function pawHomeDirection(a,b,aspect=1){
 /* PAW_HOME_WALK_END */
 const pawHomePositions=new Map();
 let pawHomeWalk=null;
+function pawHomeStand(stage,player,point){
+ if(!player.dataset.pawHomeSeat)return false;
+ delete player.dataset.pawHomeSeat;player.style.removeProperty('--paw-home-seat-width');
+ const shadow=stage.querySelector('.pawHomeContactShadow');if(shadow)shadow.hidden=false;
+ pawHomeActorPosition(player,stage,point);pawHomeActorArt(player,'down',false,0);return true
+}
+function pawHomeSit(stage,player,item,point,note){
+ const id=item.dataset.furnitureId,kind=pawHomeSeatKind(id),record=pawTarotChairRecords[avatar??0],im=pawTarotChairImage(avatar??0);
+ const rotation=Number.parseFloat(item.style.rotate)||0;
+ if(!kind||Math.abs(rotation%360)>1e-6){note.textContent=tr('Turn the seat upright to sit here.','把座椅转正就能坐啦。');return false}
+ if(!record||!pawRoomImageReady(im)||!item.complete||!item.naturalWidth||!item.naturalHeight){note.textContent=tr('The seat is not quite ready. Try again.','座位还没准备好，再试一次吧。');return false}
+ const frame=stage.getBoundingClientRect(),r=item.getBoundingClientRect();
+ if(!frame.width||!frame.height||!r.width||!r.height)return false;
+ const factor=Math.min(r.width/item.naturalWidth,r.height/item.naturalHeight),w=item.naturalWidth*factor,h=item.naturalHeight*factor;
+ const art={x:r.left-frame.left+(r.width-w)/2,y:r.top-frame.top+(r.height-h)/2,w,h};
+ const box=pawHomeSeatBox(kind,record,art,pawHomeActorHeight(point.y)*frame.height/100);
+ if(!box||box.x<0||box.y<0||box.x+box.w>frame.width||box.y+box.h>frame.height){note.textContent=tr('Move the seat a little to make room.','把座椅挪一挪，留点位置。');return false}
+ player.src=im.src;player.dataset.pawHomeSeat=id;
+ player.style.setProperty('--paw-home-height',box.h/frame.height*100+'%');
+ player.style.setProperty('--paw-home-seat-width',box.w/frame.width*100+'%');
+ player.style.setProperty('--paw-home-facing',box.flip?'-1':'1');
+ player.style.left=box.x/frame.width*100+'%';player.style.top=box.y/frame.height*100+'%';
+ player.style.zIndex=String((Number(item.style.zIndex)||pawHomeLayer(point.y))+1);
+ const shadow=stage.querySelector('.pawHomeContactShadow');if(shadow)shadow.hidden=true;
+ note.textContent=tr('Taking a little break. Tap the floor to get up.','歇一会儿。点地板就能起身。');return true
+}
 function pawHomeStop(){if(pawHomeWalk){cancelAnimationFrame(pawHomeWalk.frame);pawHomeWalk=null}}
 function pawHomeStageBlocks(stage){
  const aspect=stage.clientWidth/Math.max(1,stage.clientHeight),catalogue=furnitureCatalogue(),blocks=[];
@@ -5483,6 +5517,7 @@ function pawHomeMoveTo(stage,player,point,key,goal,announce,onArrival=null){
  pawHomeStop();
  const blocks=pawHomeStageBlocks(stage),route=pawHomeRoute(point,goal,blocks);
  if(!route?.length)return false;
+ pawHomeStand(stage,player,point);
  const motion={frame:0,at:0,distance:0,direction:'down',point};
  pawHomeWalk=motion;const reduced=residentReducedMotion.matches;
  function finish(){
@@ -5514,6 +5549,7 @@ hideoutPage=function(...args){
  const previous=pawHomePositions.get(key)||fallback,point=pawHomeSafe(previous,blocks)?{...previous}:pawHomeNearest(previous,pawHomeGrid(blocks));
  if(!point){const note=element('small',tr('Move a little furniture to make room for walking.','挪一挪家具，就有地方走动啦。'),q,'pawHomeWalkHint');stage.after(note);return result}
  stage.dataset.pawWalkable='true';player.classList.add('pawHomeWalker');pawHomeActorPosition(player,stage,point);
+ if(stage.querySelector('.hideoutPlaced[data-furniture-id="readingChair"],.hideoutPlaced[data-furniture-id="chineseBench"]'))pawTarotChairImage(avatar??0);
  // Keep the existing furniture and item click handlers. Only an empty floor
  // tap moves the player, and no saved furniture record is changed.
  for(const im of stage.querySelectorAll('.hideoutPlaced,.figureCabinetInRoom')){
@@ -5524,6 +5560,7 @@ hideoutPage=function(...args){
  for(const display of stage.querySelectorAll('.hideoutDisplay')){const y=Number.isFinite(shelfY)?shelfY:parseFloat(display.style.top);if(Number.isFinite(y))display.style.zIndex=String(21+Math.round(y*4))}
  const note=element('small',tr('Tap the floor to walk around.','点地板，走走自己的小窝。'),q,'pawHomeWalkHint');stage.after(note);
  note.setAttribute('role','status');note.setAttribute('aria-live','polite');
+ const playerClick=player.onclick;player.onclick=function(...a){if(pawHomeStand(stage,player,point)){note.textContent='';return}return playerClick?.apply(this,a)};
  stage.tabIndex=0;stage.setAttribute('aria-label',tr('My room. Tap the floor or use arrow keys to walk.','我的小窝。点击地板或使用方向键行走。'));
  stage.addEventListener('click',e=>{
   if(e.target.closest('.hideoutPlaced,.hideoutDisplay,.figureCabinetInRoom,.hideoutPlayer,button,[role=button]'))return;
@@ -5539,9 +5576,10 @@ hideoutPage=function(...args){
   // same collision-checked approach even when already visually nearby.
   item.onclick=function(...args){
    const anchor={x:parseFloat(item.style.left),y:parseFloat(item.style.top)};
-   if(!pawHomeRequiresApproach(id,anchor)){pawHomeStop();return old.apply(this,args)}
+   if(pawHomeSeatKind(id)&&player.dataset.pawHomeSeat===id){pawHomeStop();pawHomeStand(stage,player,point);note.textContent='';return}
+   if(!pawHomeRequiresApproach(id,anchor)){pawHomeStop();if(pawHomeSeatKind(id)){note.textContent=tr('Place the seat on the floor first.','先把座椅放到地板上。');return}return old.apply(this,args)}
    const goal=pawHomeObjectApproach(point,anchor,pawHomeStageBlocks(stage));
-   if(!goal||!pawHomeMoveTo(stage,player,point,key,goal,note,()=>{if(item.isConnected&&stage.contains(item))old.apply(item,args)})){pawHomeStop();note.textContent=tr('Move a little furniture to reach this spot.','挪一挪家具，才能走到这里。');return}
+   if(!goal||!pawHomeMoveTo(stage,player,point,key,goal,note,()=>{if(item.isConnected&&stage.contains(item)){if(pawHomeSeatKind(id))pawHomeSit(stage,player,item,point,note);else old.apply(item,args)}})){pawHomeStop();note.textContent=tr('Move a little furniture to reach this spot.','挪一挪家具，才能走到这里。');return}
   }
  }
  stage.addEventListener('keydown',e=>{
@@ -15982,6 +16020,8 @@ pawHallHomeComposition.textContent=`
 #game #content:has(.pawPavilionScene)>p{margin:4px 0!important}
 #game #content:has(.pawPavilionScene)>h1{margin:6px 0!important}
 #game #content .hideoutScene .hideoutPlayer{width:auto!important;height:var(--paw-home-height,27%)!important;max-height:30%!important;max-width:28%!important;object-fit:contain!important;filter:none!important}
+#game #content .hideoutScene .hideoutPlayer[data-paw-home-seat]{width:var(--paw-home-seat-width)!important;max-width:none!important;max-height:none!important;transform:scaleX(var(--paw-home-facing,1))!important;transform-origin:50% 50%!important}
+#game #content .pawHomeContactShadow[hidden]{display:none!important}
 #game #content .hideoutRoomView .hideoutScene{margin:4px 0!important}
 #game #content .komorebiRoomTabs{margin:4px 0!important;gap:6px}
 #game #content .komorebiRoomTabs button{min-height:44px!important;font-size:13px!important;padding:5px 9px!important}
