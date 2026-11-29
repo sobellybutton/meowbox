@@ -45,6 +45,16 @@ for(const id of ['readingChair','chineseBench']){
 }
 check(pawHomeSeatKind('futon')===null&&pawHomeSeatKind('bed')===null,'no fabricated lying pose');
 check(pawHomeSeatBox(pawHomeSeatKind('readingChair'),{w:206,h:280,hip:[71,214]},{x:0,y:0,w:0,h:100},100)===null,'invalid rendered furniture geometry');
+const wideBed={l:26,r:74,u:75,d:96},bedAnchor={x:50,y:93},walker={x:15,y:90};
+check(pawHomeObjectApproach(walker,bedAnchor,[wideBed])===null,'legacy fixed offsets cannot reach a wide bed');
+const bedGoal=pawHomeObjectApproach(walker,bedAnchor,[wideBed],pawHomeBounds,wideBed);
+check(!!bedGoal&&pawHomeSafe(bedGoal,[wideBed])&&!!pawHomeRoute(walker,bedGoal,[wideBed]),'wide furniture side is reachable');
+for(const target of [{l:25,r:75,u:80,d:96},{l:7,r:40,u:69,d:81},{l:65,r:93,u:70,d:90},{l:38,r:62,u:66,d:78}]){
+ const anchor={x:(target.l+target.r)/2,y:(target.u+target.d)/2};
+ for(const p of pawHomeContactCandidates(anchor,target)){check(pawHomeSafe(p,[target]),'contact candidate outside furniture and on floor')}
+}
+check(pawHomeContactCandidates(bedAnchor,{l:0,r:100,u:0,d:100}).length===0,'fully occupied room has no interaction point');
+check(pawHomeObjectApproach(walker,{x:NaN,y:80},[],pawHomeBounds,wideBed)===null,'invalid furniture anchor rejected');
 const now=100000000;
 check(pawTopicSeen('exchange','flowers',[['hong','bouquet',now-1]],now),'semantic topic across dialogue modes');
 check(!pawTopicSeen('exchange','flowers',[['hong','bouquet',now-86400001]],now),'topic expires');
